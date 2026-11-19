@@ -20,6 +20,14 @@ const slideRightOfClosed = (layout: Layout[], closedItem: Layout): Layout[] => {
   return slidLayout;
 };
 
+const hasSameWidthBelow = (layout: Layout[], closedItem: Layout): boolean =>
+  layout.some(
+    (item) =>
+      item.y === closedItem.y + closedItem.h &&
+      item.x === closedItem.x &&
+      item.w === closedItem.w,
+  );
+
 export const slideLeftOnClose = (
   layout: Layout[],
   closedItemId: string,
@@ -32,6 +40,9 @@ export const slideLeftOnClose = (
   const remainingItems = compactedLayout.filter(
     (item) => item.i !== closedItemId,
   );
+  if (hasSameWidthBelow(remainingItems, closedItem)) {
+    return compact(remainingItems, 'vertical', columns);
+  }
   const firstPass = slideRightOfClosed(remainingItems, closedItem);
   const secondPass = slideRightOfClosed(
     compact(firstPass, 'vertical', columns),
