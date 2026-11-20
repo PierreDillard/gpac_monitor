@@ -192,6 +192,18 @@ describe('detached widgets reflow', () => {
     expect(findDetached(state, 1)).toMatchObject({ x: 8, y: 12 });
   });
 
+  it('moves a same-width widget from another column when the closed one ends its row', () => {
+    const state = createPresetStateWithDetachedFilters([]);
+    closeWidgetOfType(state, WidgetType.LOGS);
+    detach(state, 0);
+    detach(state, 1);
+    expect(findDetached(state, 1)).toMatchObject({ x: 0, y: 12 });
+
+    removeDetached(state, 0);
+
+    expect(findDetached(state, 1)).toMatchObject({ x: 16, y: 6 });
+  });
+
   it('keeps Metrics and Logs below when Graph is closed on Dashboard', () => {
     const state = createPresetStateWithDetachedFilters([], 'Dashboard');
 
