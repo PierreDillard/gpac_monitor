@@ -31,7 +31,8 @@ pnpm-debug.log*
 *.pdf
 *.txt
 doc
-docs
+!docs/**/*.md
+!CONTRIBUTING.md
 tasks
 dash
 server/scripts
