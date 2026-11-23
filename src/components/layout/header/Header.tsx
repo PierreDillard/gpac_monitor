@@ -9,6 +9,7 @@ import {
 } from 'react-icons/lu';
 import { LayoutManager } from '../header/LayoutManager';
 import BuildVersion from './BuildVersion';
+import HelpLink from './HelpLink';
 import WidgetSelector from '../../widget/WidgetSelector';
 import ConnectionSelector from '../connection/ConnectionSelector';
 import LogCounters from './LogCounters';
@@ -72,6 +73,7 @@ const Header = () => {
           </div>
 
           <div className="h-6 w-px bg-gray-700 shrink-0" />
+          <HelpLink />
 
           {!isHistory && (
             <button
