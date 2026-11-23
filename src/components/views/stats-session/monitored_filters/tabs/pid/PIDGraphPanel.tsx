@@ -13,18 +13,19 @@ import {
   PID_METRICS_BY_KEY,
 } from '../../charts/config/pidHistoryChartConfig';
 import { formatCompactTime, formatAxisTime } from '@/utils/formatting';
+import { sliceToTimeWindow } from '@/utils/charts/duration';
 import LineHistoryChart from '../../charts/LineHistoryChart';
 
 interface PIDGraphPanelProps {
   filterIdx: number;
   mode: PIDMetricMode;
   showEndLabels: boolean;
-  maxPoints?: number;
+  windowDuration: number;
   showSessionTimeLabel?: boolean;
 }
 
 const PIDGraphPanel = memo(
-  ({ filterIdx, mode, showEndLabels, maxPoints }: PIDGraphPanelProps) => {
+  ({ filterIdx, mode, showEndLabels, windowDuration }: PIDGraphPanelProps) => {
     const allSamples = useAppSelector((state) =>
       selectAllSelectedPidSamplesByFilter(state, filterIdx),
     );
@@ -35,8 +36,11 @@ const PIDGraphPanel = memo(
           const typeStr = target.streamTypeLabel
             ? ` (${target.streamTypeLabel})`
             : '';
-          const sliced =
-            maxPoints != null ? pidHistory.slice(-maxPoints) : pidHistory;
+          const sliced = sliceToTimeWindow(
+            pidHistory,
+            windowDuration,
+            (sample) => sample.sessionTimeUs,
+          );
           return {
             pidHistory: sliced,
             label: `PID ${target.pidIndex}${typeStr}`,
@@ -44,7 +48,7 @@ const PIDGraphPanel = memo(
             color: PID_SELECTION_COLORS[index],
           };
         }),
-      [allSamples, mode, maxPoints],
+      [allSamples, mode, windowDuration],
     );
 
     const chartHeight = useAdaptiveChartHeight();

@@ -24,16 +24,15 @@ const StatusGraphCard = memo(
     );
     const isDetached = useIsDetached();
     const chartHeight = useAdaptiveChartHeight();
-    const { duration, setDuration, maxPoints } = useChartDuration(
+    const { duration, setDuration, windowDuration } = useChartDuration(
       'status_graph_duration',
       '5min',
-      1000,
     );
 
     const { series, data } = useStatusMetricChartData(
       filterIdx,
       selectedKeys,
-      maxPoints,
+      windowDuration,
     );
 
     return (
