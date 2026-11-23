@@ -63,6 +63,20 @@ describe('formatCpuMemoryTimeLabel', () => {
     expect(formatCpuMemoryTimeLabel(points, 1, formatAxisTime)).toBe('1m 30s');
   });
 
+  it('keeps relative time when the first visible point has no session time', () => {
+    const points = [
+      { timestamp: 1000, cpu_percent: 10, memory_mb: 50 },
+      {
+        timestamp: 61_000,
+        sessionTimeUs: 500_000,
+        cpu_percent: 20,
+        memory_mb: 60,
+      },
+    ];
+
+    expect(formatCpuMemoryTimeLabel(points, 1, formatAxisTime)).toBe('1m');
+  });
+
   it('returns an empty label for an index outside the data', () => {
     expect(formatCpuMemoryTimeLabel([], 3, formatAxisTime)).toBe('');
   });

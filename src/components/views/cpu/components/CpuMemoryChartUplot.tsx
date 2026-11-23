@@ -14,21 +14,12 @@ import {
 import { selectSystemStatsHistory } from '@/shared/store/selectors/sessionDetails/sessionDetailsSelectors';
 
 interface CpuMemoryChartUplotProps {
-  currentCPUPercent: number;
   currentMemoryBytes: number;
-  animating: boolean;
   maxPoints?: number;
-  windowDuration?: number;
 }
 
 export const CpuMemoryChartUplot = memo(
-  ({
-    currentCPUPercent,
-    currentMemoryBytes,
-    animating,
-    maxPoints = 400,
-    windowDuration,
-  }: CpuMemoryChartUplotProps) => {
+  ({ currentMemoryBytes, maxPoints = 400 }: CpuMemoryChartUplotProps) => {
     const { isHistory } = useDataMode();
     const systemStatsHistory = useSelector(selectSystemStatsHistory);
     const dataPointsRef = useRef<CpuMemoryDataPoint[]>([]);
@@ -56,25 +47,10 @@ export const CpuMemoryChartUplot = memo(
       if (next > stableYMax) setStableYMax(next);
     }, [currentMemoryMB, stableYMax]);
 
-    const { dataPoints: liveDataPoints } = useChartData(
-      currentCPUPercent,
-      currentMemoryMB,
-      animating,
-      maxPoints,
-      windowDuration,
-      150,
+    const dataPoints = useChartData(
+      systemStatsHistory,
+      isHistory ? null : maxPoints,
     );
-
-    const historyDataPoints = useMemo((): CpuMemoryDataPoint[] => {
-      return systemStatsHistory.map((s) => ({
-        timestamp: s.timestamp / 1000,
-        sessionTimeUs: s.sessionTimeUs,
-        cpu_percent: s.process_cpu_usage,
-        memory_mb: s.process_memory / (1024 * 1024),
-      }));
-    }, [systemStatsHistory]);
-
-    const dataPoints = isHistory ? historyDataPoints : liveDataPoints;
 
     const options = useMemo(
       () =>
