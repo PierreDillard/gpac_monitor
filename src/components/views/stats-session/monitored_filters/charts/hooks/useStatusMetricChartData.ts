@@ -5,6 +5,7 @@ import { type SeriesDef } from '@/components/common/charts';
 import { buildStatusMetricKey } from '../../../types/statusMetric';
 import { makeStatusValueFormatter } from '../config/statusMetricChartConfig';
 import { PID_SELECTION_COLORS } from '../../tabs/pid/utils/pidColors';
+import { sliceToTimeWindow } from '@/utils/charts/duration';
 
 interface StatusMetricChartData {
   series: SeriesDef[];
@@ -14,7 +15,7 @@ interface StatusMetricChartData {
 export function useStatusMetricChartData(
   filterIdx: number,
   selectedKeys: string[],
-  maxPoints: number | null,
+  windowDuration: number,
 ): StatusMetricChartData {
   const statusMetricSamples = useAppSelector(
     (state) => state.monitoredFilter.statusMetricSamples,
@@ -39,7 +40,11 @@ export function useStatusMetricChartData(
     const allSamples = selectedKeys.map((key) => {
       const storeKey = buildStatusMetricKey(filterIdx, key);
       const samples = statusMetricSamples[storeKey] ?? [];
-      return maxPoints != null ? samples.slice(-maxPoints) : samples;
+      return sliceToTimeWindow(
+        samples,
+        windowDuration,
+        (sample) => sample.sessionTimeUs,
+      );
     });
 
     const maxLen = Math.max(...allSamples.map((samples) => samples.length), 0);
@@ -69,7 +74,7 @@ export function useStatusMetricChartData(
     });
 
     return [xValues, ...valueCols] as uPlot.AlignedData;
-  }, [selectedKeys, statusMetricSamples, filterIdx, maxPoints]);
+  }, [selectedKeys, statusMetricSamples, filterIdx, windowDuration]);
 
   return { series, data };
 }

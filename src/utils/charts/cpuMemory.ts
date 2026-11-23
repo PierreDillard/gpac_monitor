@@ -42,7 +42,7 @@ export function formatCpuMemoryTimeLabel(
 ): string {
   const point = dataPoints[index];
   if (!point) return '';
-  if (point.sessionTimeUs != null)
+  if (point.sessionTimeUs != null && dataPoints[0].sessionTimeUs != null)
     return formatSessionTime(point.sessionTimeUs);
   return formatChartSeconds((point.timestamp - dataPoints[0].timestamp) / 1000);
 }

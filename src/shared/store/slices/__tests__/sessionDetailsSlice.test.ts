@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest';
 import reducer, {
   setCommandLine,
   setSystemStats,
+  bulkAddSystemStats,
   hydrateSessionDetails,
   clearSessionDetails,
   SessionDetailsState,
 } from '../sessionDetailsSlice';
 import type { CPUStats } from '@/types/domain/system';
+import { UNLIMITED_MAX_POINTS } from '@/utils/charts/duration';
 
 const initialState: SessionDetailsState = {
   commandLine: null,
@@ -30,6 +32,12 @@ const mockStats: CPUStats = {
   cpu_efficiency: 95,
 };
 
+const makeStatsSeries = (count: number): CPUStats[] =>
+  Array.from({ length: count }, (_value, index) => ({
+    ...mockStats,
+    timestamp: index,
+  }));
+
 describe('sessionDetailsSlice', () => {
   it('should return initial state', () => {
     expect(reducer(undefined, { type: '@@INIT' })).toEqual(initialState);
@@ -51,6 +59,30 @@ describe('sessionDetailsSlice', () => {
   it('setSystemStats updates systemStats', () => {
     const state = reducer(initialState, setSystemStats(mockStats));
     expect(state.systemStats).toEqual(mockStats);
+  });
+
+  it('setSystemStats evicts the oldest point beyond the bound', () => {
+    const full: SessionDetailsState = {
+      ...initialState,
+      systemStatsHistory: makeStatsSeries(UNLIMITED_MAX_POINTS),
+    };
+    const state = reducer(
+      full,
+      setSystemStats({ ...mockStats, timestamp: UNLIMITED_MAX_POINTS }),
+    );
+    expect(state.systemStatsHistory).toHaveLength(UNLIMITED_MAX_POINTS);
+    expect(state.systemStatsHistory[0].timestamp).toBe(1);
+    expect(state.systemStatsHistory.at(-1)?.timestamp).toBe(
+      UNLIMITED_MAX_POINTS,
+    );
+  });
+
+  it('bulkAddSystemStats trims the overflow and keeps the last point', () => {
+    const batch = makeStatsSeries(UNLIMITED_MAX_POINTS + 3);
+    const state = reducer(initialState, bulkAddSystemStats(batch));
+    expect(state.systemStatsHistory).toHaveLength(UNLIMITED_MAX_POINTS);
+    expect(state.systemStatsHistory[0].timestamp).toBe(3);
+    expect(state.systemStats?.timestamp).toBe(UNLIMITED_MAX_POINTS + 2);
   });
 
   it('hydrateSessionDetails sets both fields', () => {

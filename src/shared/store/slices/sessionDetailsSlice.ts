@@ -1,5 +1,11 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { CPUStats } from '@/types/domain/system';
+import { UNLIMITED_MAX_POINTS } from '@/utils/charts/duration';
+
+const trimSystemStatsHistory = (history: CPUStats[]) => {
+  const overflow = history.length - UNLIMITED_MAX_POINTS;
+  if (overflow > 0) history.splice(0, overflow);
+};
 
 export interface SessionDetailsState {
   commandLine: string | null;
@@ -23,6 +29,7 @@ const sessionDetailsSlice = createSlice({
     setSystemStats(state, action: PayloadAction<CPUStats>) {
       state.systemStats = action.payload;
       state.systemStatsHistory.push(action.payload);
+      trimSystemStatsHistory(state.systemStatsHistory);
     },
     resetSystemStatsHistory(state) {
       state.systemStatsHistory = [];
@@ -41,6 +48,7 @@ const sessionDetailsSlice = createSlice({
     /** Bulk-push CPU stats (used by seek flush). */
     bulkAddSystemStats(state, action: PayloadAction<CPUStats[]>) {
       state.systemStatsHistory.push(...action.payload);
+      trimSystemStatsHistory(state.systemStatsHistory);
       const last = action.payload[action.payload.length - 1];
       if (last) state.systemStats = last;
     },

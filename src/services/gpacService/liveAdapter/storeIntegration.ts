@@ -9,6 +9,7 @@ import {
   updateSessionStats,
   setMetricDefinitions,
 } from '@/shared/store/slices/sessionStatsSlice';
+import { setSystemStats } from '@/shared/store/slices/sessionDetailsSlice';
 import {
   setMonitorConfig,
   setServerProtocolVersion,
@@ -74,6 +75,16 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
       );
       for (const point of perfSamples)
         store.dispatch(addCombinedNetworkPoint(point));
+    },
+    onCpuStats: (stats) => {
+      const sessionStartUs = selectSessionStartUs(store.getState());
+      store.dispatch(
+        setSystemStats(
+          sessionStartUs === null
+            ? stats
+            : { ...stats, sessionTimeUs: stats.timestamp - sessionStartUs },
+        ),
+      );
     },
     onUpdateFilterStats: (payload) => {
       const state = store.getState();

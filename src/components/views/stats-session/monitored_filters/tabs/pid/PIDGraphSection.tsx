@@ -32,10 +32,9 @@ const PIDGraphSection = memo(
 
     const isDetached = useIsDetached();
     const { isHistory } = useDataMode();
-    const { duration, setDuration, maxPoints } = useChartDuration(
+    const { duration, setDuration, windowDuration } = useChartDuration(
       'pid_graph_duration',
       '5min',
-      1000,
     );
 
     const usesGraphMetricSelector = totalPids >= 4 || targets.length >= 4;
@@ -140,7 +139,7 @@ const PIDGraphSection = memo(
             filterIdx={filterIdx}
             mode={mode}
             showEndLabels={shouldShowEndLabels}
-            maxPoints={maxPoints}
+            windowDuration={windowDuration}
             showSessionTimeLabel={isHistory}
           />
         </CardContent>

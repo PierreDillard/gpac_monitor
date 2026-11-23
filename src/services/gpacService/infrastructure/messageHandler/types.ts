@@ -9,6 +9,7 @@ import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice'
 import type { GraphFilterData } from '@/types/domain/gpac/model';
 import type { SessionEndMessage } from '@/services/ws/types';
 import type { GpacMessage } from '@/types/communication/shared';
+import type { CPUStats } from '@/types/domain/system';
 
 export interface FilterStatsPayload {
   idx: number;
@@ -29,6 +30,7 @@ export interface MessageHandlerCallbacks {
   onUpdateGraphData: (data: GraphFilterData[]) => void;
   onSetLoading: (loading: boolean) => void;
   onUpdateSessionStats: (stats: SessionStatsUpdate) => void;
+  onCpuStats: (stats: CPUStats) => void;
   onLogsUpdate: (logs: GpacLogEntry[]) => void;
   onLogSubscriptionChange: (isSubscribed: boolean) => void;
   onPidReconfigured: (indexes: number[]) => void;

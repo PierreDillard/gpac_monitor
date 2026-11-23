@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useOptimizedResize } from '@/shared/hooks/ui/useOptimizedResize';
-import { useDataMode } from '@/shared/hooks/data/useDataMode';
 
 import { CpuMemoryChartUplot } from './components/CpuMemoryChartUplot';
 import { CpuMemoryOverview } from './components/CpuMemoryOverview';
@@ -32,10 +31,9 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   const cpuStatsInterval = useAppSelector(selectCpuStatsInterval);
 
   // Chart duration management (encapsulated logic)
-  const { duration, setDuration, windowDuration, maxPoints } = useChartDuration(
+  const { duration, setDuration, windowDuration } = useChartDuration(
     CPU_HISTORY_STORAGE_KEY,
     DEFAULT_CPU_HISTORY,
-    cpuStatsInterval,
   );
 
   // Optimize resize performance
@@ -46,8 +44,6 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
     throttle: true,
   }) as { ref: React.RefObject<HTMLElement> };
   const containerRef = ref as React.RefObject<HTMLDivElement>;
-
-  const { isHistory } = useDataMode();
 
   const { isSubscribed, currentCPU, currentMemory, totalCores } = useCPUStats(
     true,
@@ -71,15 +67,14 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   );
 
   const statusBadge = useMemo(
-    () =>
-      isHistory ? null : (
-        <WindowDurationBadge
-          value={duration}
-          onChange={setDuration}
-          options={CPU_DURATION_OPTIONS}
-        />
-      ),
-    [isHistory, duration, setDuration],
+    () => (
+      <WindowDurationBadge
+        value={duration}
+        onChange={setDuration}
+        options={CPU_DURATION_OPTIONS}
+      />
+    ),
+    [duration, setDuration],
   );
 
   return (
@@ -95,13 +90,7 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
         </div>
 
         <div className="w-full flex-1 min-h-0">
-          <CpuMemoryChartUplot
-            currentCPUPercent={metricsValues.currentCPUPercent}
-            currentMemoryBytes={metricsValues.currentMemoryProcess}
-            animating={!isResizing && !isHistory}
-            maxPoints={maxPoints}
-            windowDuration={windowDuration}
-          />
+          <CpuMemoryChartUplot windowDuration={windowDuration} />
         </div>
       </div>
     </WidgetWrapper>

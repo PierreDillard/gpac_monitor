@@ -14,6 +14,8 @@ import {
   formatAxisTime,
 } from '@/utils/formatting';
 import { useAdaptiveChartHeight } from '@/shared/hooks';
+import { sliceToTimeWindow } from '@/utils/charts/duration';
+import type { ChartDataPoint } from '@/shared/store/slices/monitoredFilterSlice';
 import LineHistoryChart from '../../charts/LineHistoryChart';
 
 type SeriesKey = 'outband' | 'inband' | 'lastTaskTime';
@@ -29,14 +31,14 @@ const SERIES_META: Record<SeriesKey, { label: string; color: string }> = {
 interface FilterPerformanceCardProps {
   filterId: string;
   showCurrentTime?: boolean;
-  maxPoints?: number;
+  windowDuration: number;
 }
 
 export const FilterPerformanceCard = memo(
   ({
     filterId,
     showCurrentTime = false,
-    maxPoints,
+    windowDuration,
   }: FilterPerformanceCardProps) => {
     const chartHeight = useAdaptiveChartHeight();
 
@@ -50,14 +52,22 @@ export const FilterPerformanceCard = memo(
       useFilterPerformanceChartData({ filterId });
 
     const data = useMemo((): uPlot.AlignedData => {
-      const slicedOutband =
-        maxPoints != null ? outbandPoints.slice(-maxPoints) : outbandPoints;
-      const slicedInband =
-        maxPoints != null ? inbandPoints.slice(-maxPoints) : inbandPoints;
-      const slicedLastTask =
-        maxPoints != null
-          ? lastTaskTimePoints.slice(-maxPoints)
-          : lastTaskTimePoints;
+      const getTimeUs = (point: ChartDataPoint) => point.timestamp;
+      const slicedOutband = sliceToTimeWindow(
+        outbandPoints,
+        windowDuration,
+        getTimeUs,
+      );
+      const slicedInband = sliceToTimeWindow(
+        inbandPoints,
+        windowDuration,
+        getTimeUs,
+      );
+      const slicedLastTask = sliceToTimeWindow(
+        lastTaskTimePoints,
+        windowDuration,
+        getTimeUs,
+      );
       const maxLength = Math.max(slicedOutband.length, slicedInband.length);
       const xValues = Array.from({ length: maxLength }, (_, index) => {
         return (
@@ -75,7 +85,13 @@ export const FilterPerformanceCard = memo(
 
       const visibleKeys = SERIES_ORDER.filter((key) => visible[key]);
       return [xValues, ...visibleKeys.map((key) => pointsMap[key])];
-    }, [outbandPoints, inbandPoints, lastTaskTimePoints, visible, maxPoints]);
+    }, [
+      outbandPoints,
+      inbandPoints,
+      lastTaskTimePoints,
+      visible,
+      windowDuration,
+    ]);
 
     const filteredSeries = useMemo(
       () =>

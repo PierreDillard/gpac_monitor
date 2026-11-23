@@ -1,10 +1,6 @@
 /**
  * Chart duration utilities - Reusable across all chart types
  * (CPU, Session Stats, Audio, Memory, etc.)
- *
- * Note: Update intervals are component-specific:
- * - CPU: 150ms
- * - Session Stats: 1000ms
  */
 
 export type ChartDuration = '20s' | '1min' | '5min' | '10min' | 'unlimited';
@@ -48,20 +44,16 @@ export const getDurationInMs = (duration: ChartDuration): number => {
   }
 };
 
-/**
- * Calculate maximum number of points for a given duration and update interval
- *
- * @param duration - Chart duration
- * @param updateInterval - Update interval in milliseconds (component-specific)
- * @returns Maximum number of points to display
- */
-export const getMaxPointsFromDuration = (
-  duration: ChartDuration,
-  updateInterval: number,
-): number => {
-  const durationMs = getDurationInMs(duration);
-  if (durationMs === Infinity) {
-    return UNLIMITED_MAX_POINTS;
-  }
-  return Math.ceil(durationMs / updateInterval);
+export const sliceToTimeWindow = <Point>(
+  points: Point[],
+  windowDurationMs: number,
+  getTimeUs: (point: Point) => number,
+): Point[] => {
+  const lastPoint = points[points.length - 1];
+  if (!lastPoint || windowDurationMs === Infinity) return points;
+  const cutoffUs = getTimeUs(lastPoint) - windowDurationMs * 1000;
+  const firstVisibleIndex = points.findIndex(
+    (point) => getTimeUs(point) >= cutoffUs,
+  );
+  return points.slice(firstVisibleIndex);
 };

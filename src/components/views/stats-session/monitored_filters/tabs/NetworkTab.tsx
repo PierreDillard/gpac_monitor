@@ -29,10 +29,9 @@ const NetworkTab = memo(
     const isDetached = useIsDetached();
     const { formattedStats } = useNetworkMetrics(data, filterName);
 
-    const { duration, setDuration, maxPoints } = useChartDuration(
+    const { duration, setDuration, windowDuration } = useChartDuration(
       NETWORK_HISTORY_STORAGE_KEY,
       '5min',
-      1000,
     );
 
     return (
@@ -69,7 +68,7 @@ const NetworkTab = memo(
         <FilterPerformanceCard
           filterId={filterId}
           showCurrentTime
-          maxPoints={maxPoints}
+          windowDuration={windowDuration}
         />
       </div>
     );

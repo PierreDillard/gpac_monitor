@@ -261,8 +261,9 @@ export class BaseMessageHandler {
 
   private handleCpuStatsMessage(data: CpuStatsMessage): void {
     if (data.stats) {
-      // Process immediately (low frequency: ~6 msgs/sec)
+      // Process immediately (low frequency: ~2 msgs/sec)
       this.cpuStatsHandler.handleCPUStats(data.stats);
+      this.callbacks.onCpuStats(data.stats);
     }
   }
 
