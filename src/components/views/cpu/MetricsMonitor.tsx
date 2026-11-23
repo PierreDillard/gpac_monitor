@@ -95,10 +95,7 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
         </div>
 
         <div className="w-full flex-1 min-h-0">
-          <CpuMemoryChartUplot
-            currentMemoryBytes={metricsValues.currentMemoryProcess}
-            maxPoints={maxPoints}
-          />
+          <CpuMemoryChartUplot maxPoints={maxPoints} />
         </div>
       </div>
     </WidgetWrapper>

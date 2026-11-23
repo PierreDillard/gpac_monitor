@@ -14,43 +14,43 @@ import {
 import { selectSystemStatsHistory } from '@/shared/store/selectors/sessionDetails/sessionDetailsSelectors';
 
 interface CpuMemoryChartUplotProps {
-  currentMemoryBytes: number;
   maxPoints?: number;
 }
 
 export const CpuMemoryChartUplot = memo(
-  ({ currentMemoryBytes, maxPoints = 400 }: CpuMemoryChartUplotProps) => {
+  ({ maxPoints = 400 }: CpuMemoryChartUplotProps) => {
     const { isHistory } = useDataMode();
     const systemStatsHistory = useSelector(selectSystemStatsHistory);
     const dataPointsRef = useRef<CpuMemoryDataPoint[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
     const dimensions = useContainerSize(containerRef);
 
-    const currentMemoryMB = useMemo(
-      () => currentMemoryBytes / (1024 * 1024),
-      [currentMemoryBytes],
-    );
-
-    const [stableYMax, setStableYMax] = useState(() =>
-      calculateMemoryYMax(currentMemoryMB),
-    );
-
-    const currentMemoryMBRef = useRef(currentMemoryMB);
-    currentMemoryMBRef.current = currentMemoryMB;
-
-    useEffect(() => {
-      setStableYMax(calculateMemoryYMax(currentMemoryMBRef.current));
-    }, [isHistory]);
-
-    useEffect(() => {
-      const next = calculateMemoryYMax(currentMemoryMB);
-      if (next > stableYMax) setStableYMax(next);
-    }, [currentMemoryMB, stableYMax]);
-
     const dataPoints = useChartData(
       systemStatsHistory,
       isHistory ? null : maxPoints,
     );
+
+    const peakMemoryMB = useMemo(
+      () =>
+        dataPoints.reduce((peak, point) => Math.max(peak, point.memory_mb), 0),
+      [dataPoints],
+    );
+
+    const [stableYMax, setStableYMax] = useState(() =>
+      calculateMemoryYMax(peakMemoryMB),
+    );
+
+    const peakMemoryMBRef = useRef(peakMemoryMB);
+    peakMemoryMBRef.current = peakMemoryMB;
+
+    useEffect(() => {
+      setStableYMax(calculateMemoryYMax(peakMemoryMBRef.current));
+    }, [isHistory]);
+
+    useEffect(() => {
+      const next = calculateMemoryYMax(peakMemoryMB);
+      if (next > stableYMax) setStableYMax(next);
+    }, [peakMemoryMB, stableYMax]);
 
     const options = useMemo(
       () =>
