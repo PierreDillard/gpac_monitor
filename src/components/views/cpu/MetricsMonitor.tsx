@@ -34,7 +34,6 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   const { duration, setDuration, windowDuration } = useChartDuration(
     CPU_HISTORY_STORAGE_KEY,
     DEFAULT_CPU_HISTORY,
-    cpuStatsInterval,
   );
 
   // Optimize resize performance

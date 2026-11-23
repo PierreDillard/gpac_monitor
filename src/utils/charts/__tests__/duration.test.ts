@@ -3,9 +3,7 @@ import {
   ChartDuration,
   DURATION_LABELS,
   getDurationInMs,
-  getMaxPointsFromDuration,
   sliceToTimeWindow,
-  UNLIMITED_MAX_POINTS,
 } from '../duration';
 
 describe('getDurationInMs', () => {
@@ -27,26 +25,6 @@ describe('getDurationInMs', () => {
 
   it('returns Infinity for unlimited', () => {
     expect(getDurationInMs('unlimited')).toBe(Infinity);
-  });
-});
-
-describe('getMaxPointsFromDuration', () => {
-  it('calculates points for 20s at 150ms interval', () => {
-    expect(getMaxPointsFromDuration('20s', 150)).toBe(Math.ceil(20000 / 150));
-  });
-
-  it('calculates points for 1min at 1000ms interval', () => {
-    expect(getMaxPointsFromDuration('1min', 1000)).toBe(60);
-  });
-
-  it('calculates points for 10min at 1000ms interval', () => {
-    expect(getMaxPointsFromDuration('10min', 1000)).toBe(600);
-  });
-
-  it('returns UNLIMITED_MAX_POINTS for unlimited', () => {
-    expect(getMaxPointsFromDuration('unlimited', 150)).toBe(
-      UNLIMITED_MAX_POINTS,
-    );
   });
 });
 
