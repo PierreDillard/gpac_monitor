@@ -14,11 +14,11 @@ import {
 import { selectSystemStatsHistory } from '@/shared/store/selectors/sessionDetails/sessionDetailsSelectors';
 
 interface CpuMemoryChartUplotProps {
-  maxPoints?: number;
+  windowDuration: number;
 }
 
 export const CpuMemoryChartUplot = memo(
-  ({ maxPoints = 400 }: CpuMemoryChartUplotProps) => {
+  ({ windowDuration }: CpuMemoryChartUplotProps) => {
     const { isHistory } = useDataMode();
     const systemStatsHistory = useSelector(selectSystemStatsHistory);
     const dataPointsRef = useRef<CpuMemoryDataPoint[]>([]);
@@ -27,7 +27,7 @@ export const CpuMemoryChartUplot = memo(
 
     const dataPoints = useChartData(
       systemStatsHistory,
-      isHistory ? null : maxPoints,
+      isHistory ? Infinity : windowDuration,
     );
 
     const peakMemoryMB = useMemo(

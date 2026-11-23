@@ -32,7 +32,7 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   const cpuStatsInterval = useAppSelector(selectCpuStatsInterval);
 
   // Chart duration management (encapsulated logic)
-  const { duration, setDuration, maxPoints } = useChartDuration(
+  const { duration, setDuration, windowDuration } = useChartDuration(
     CPU_HISTORY_STORAGE_KEY,
     DEFAULT_CPU_HISTORY,
     cpuStatsInterval,
@@ -95,7 +95,7 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
         </div>
 
         <div className="w-full flex-1 min-h-0">
-          <CpuMemoryChartUplot maxPoints={maxPoints} />
+          <CpuMemoryChartUplot windowDuration={windowDuration} />
         </div>
       </div>
     </WidgetWrapper>
