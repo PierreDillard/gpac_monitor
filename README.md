@@ -121,6 +121,8 @@ pnpm typecheck        # TypeScript type check
 
 ## Architecture
 
+Developer documentation: [docs/README.md](docs/README.md) — start with the [architecture overview](docs/architecture/overview.md).
+
 ```
 src/
 ├── components/       # UI components (views, layout, widgets)
