@@ -4,6 +4,7 @@ import {
   DURATION_LABELS,
   getDurationInMs,
   getMaxPointsFromDuration,
+  sliceToTimeWindow,
   UNLIMITED_MAX_POINTS,
 } from '../duration';
 
@@ -61,5 +62,34 @@ describe('ChartDuration labels', () => {
     durations.forEach((duration) => {
       expect(DURATION_LABELS[duration]).toBeTruthy();
     });
+  });
+});
+
+describe('sliceToTimeWindow', () => {
+  const getTimestamp = (point: { timestamp: number }) => point.timestamp;
+
+  it('keeps the points within the window ending at the last point', () => {
+    const points = [0, 10e6, 20e6, 30e6].map((timestamp) => ({ timestamp }));
+    expect(sliceToTimeWindow(points, 20000, getTimestamp)).toEqual(
+      points.slice(1),
+    );
+  });
+
+  it('returns the same array for an unlimited window', () => {
+    const points = [{ timestamp: 0 }, { timestamp: 10e6 }];
+    expect(sliceToTimeWindow(points, Infinity, getTimestamp)).toBe(points);
+  });
+
+  it('returns an empty series unchanged', () => {
+    expect(sliceToTimeWindow([], 60000, getTimestamp)).toEqual([]);
+  });
+
+  it('bounds by time when sends are irregular', () => {
+    const points = [23214104, 23714111, 24215080, 25215904, 26216680].map(
+      (timestamp) => ({ timestamp }),
+    );
+    expect(sliceToTimeWindow(points, 2000, getTimestamp)).toEqual(
+      points.slice(3),
+    );
   });
 });

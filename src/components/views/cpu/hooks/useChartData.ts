@@ -1,18 +1,17 @@
 import { useMemo } from 'react';
 import type { CPUStats } from '@/types/domain/system';
 import type { CpuMemoryDataPoint } from '@/utils/charts/cpuMemory';
+import { sliceToTimeWindow } from '@/utils/charts/duration';
 
 export const useChartData = (
   systemStatsHistory: CPUStats[],
   windowDurationMs: number,
 ): CpuMemoryDataPoint[] =>
   useMemo(() => {
-    const lastStats = systemStatsHistory[systemStatsHistory.length - 1];
-    const cutoffUs = lastStats
-      ? lastStats.timestamp - windowDurationMs * 1000
-      : 0;
-    const visibleStats = systemStatsHistory.filter(
-      (stats) => stats.timestamp >= cutoffUs,
+    const visibleStats = sliceToTimeWindow(
+      systemStatsHistory,
+      windowDurationMs,
+      (stats) => stats.timestamp,
     );
     return visibleStats.map((stats) => ({
       timestamp: stats.timestamp / 1000,

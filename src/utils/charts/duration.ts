@@ -65,3 +65,17 @@ export const getMaxPointsFromDuration = (
   }
   return Math.ceil(durationMs / updateInterval);
 };
+
+export const sliceToTimeWindow = <Point>(
+  points: Point[],
+  windowDurationMs: number,
+  getTimeUs: (point: Point) => number,
+): Point[] => {
+  const lastPoint = points[points.length - 1];
+  if (!lastPoint || windowDurationMs === Infinity) return points;
+  const cutoffUs = getTimeUs(lastPoint) - windowDurationMs * 1000;
+  const firstVisibleIndex = points.findIndex(
+    (point) => getTimeUs(point) >= cutoffUs,
+  );
+  return points.slice(firstVisibleIndex);
+};
