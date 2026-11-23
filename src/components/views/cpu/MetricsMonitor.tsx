@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useOptimizedResize } from '@/shared/hooks/ui/useOptimizedResize';
-import { useDataMode } from '@/shared/hooks/data/useDataMode';
 
 import { CpuMemoryChartUplot } from './components/CpuMemoryChartUplot';
 import { CpuMemoryOverview } from './components/CpuMemoryOverview';
@@ -47,8 +46,6 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   }) as { ref: React.RefObject<HTMLElement> };
   const containerRef = ref as React.RefObject<HTMLDivElement>;
 
-  const { isHistory } = useDataMode();
-
   const { isSubscribed, currentCPU, currentMemory, totalCores } = useCPUStats(
     true,
     cpuStatsInterval,
@@ -71,15 +68,14 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   );
 
   const statusBadge = useMemo(
-    () =>
-      isHistory ? null : (
-        <WindowDurationBadge
-          value={duration}
-          onChange={setDuration}
-          options={CPU_DURATION_OPTIONS}
-        />
-      ),
-    [isHistory, duration, setDuration],
+    () => (
+      <WindowDurationBadge
+        value={duration}
+        onChange={setDuration}
+        options={CPU_DURATION_OPTIONS}
+      />
+    ),
+    [duration, setDuration],
   );
 
   return (

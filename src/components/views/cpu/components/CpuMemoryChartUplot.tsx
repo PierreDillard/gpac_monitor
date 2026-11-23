@@ -25,10 +25,7 @@ export const CpuMemoryChartUplot = memo(
     const containerRef = useRef<HTMLDivElement>(null);
     const dimensions = useContainerSize(containerRef);
 
-    const dataPoints = useChartData(
-      systemStatsHistory,
-      isHistory ? Infinity : windowDuration,
-    );
+    const dataPoints = useChartData(systemStatsHistory, windowDuration);
 
     const peakMemoryMB = useMemo(
       () =>
