@@ -93,7 +93,8 @@ mounted directly in
 ## What can I break?
 
 - **The WebSocket contract.** A message is produced in `server/` and consumed in `src/`. Change both
-  sides in the same change, and bump the protocol version on both sides together.
+  sides in the same change, and bump the protocol version on both sides together. Every message is
+  listed in the [WebSocket protocol reference](../reference/websocket-protocol.md).
 - **A shared Redux action.** An action dispatched by both `storeIntegration.ts` and `HistoryAdapter`
   changes Live and History at once. Check both callers.
 - **The recording format.** Sessions recorded before your change are still replayed by the
