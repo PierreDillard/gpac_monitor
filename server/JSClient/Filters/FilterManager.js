@@ -9,7 +9,6 @@ import { cacheManager } from '../Cache/CacheManager.js';
 
 function FilterManager(client) {
     this.client = client;
-    this.details_needed = {};
     this.filterSubscriptions = {};
     this.lastSentByFilter = {};
     this.pidDataCollector = new PidDataCollector();
@@ -36,12 +35,7 @@ function FilterManager(client) {
     };
 
     this.requestDetails = function(idx) {
-        this.details_needed[idx] = true;
         this.argumentHandler.sendDetails(idx);
-    };
-
-    this.stopDetails = function(idx) {
-        this.details_needed[idx] = false;
     };
 
     this.subscribeToFilter = function(idx, pidScope) {
