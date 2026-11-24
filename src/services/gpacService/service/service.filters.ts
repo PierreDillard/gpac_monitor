@@ -1,5 +1,4 @@
 import { GpacServiceState } from './service.types';
-import { PidProperty } from '@/types';
 
 export const filterMethods = {
   /**
@@ -32,27 +31,6 @@ export const filterMethods = {
     return state.messageHandler
       .getFilterArgsHandler()
       .updateFilterArg(idx, name, argName, newValue);
-  },
-
-  /**
-   * Get PID properties for a specific filter input PID
-   */
-  async getPidProps(
-    state: GpacServiceState,
-    filterIdx: number | undefined,
-    ipidIdx: number | undefined,
-    isLoaded: () => boolean,
-  ): Promise<PidProperty[]> {
-    if (!isLoaded()) {
-      throw new Error('Service not loaded');
-    }
-    if (typeof filterIdx !== 'number' || typeof ipidIdx !== 'number') {
-      throw new Error('filterIdx and ipidIdx must be numbers');
-    }
-    const pidPropsMap = await state.messageHandler
-      .getPidPropsHandler()
-      .fetchIpidProps(filterIdx, ipidIdx);
-    return Object.values(pidPropsMap);
   },
 
   /**

@@ -15,8 +15,6 @@
  */
 function CacheManager() {
   this.cache = Object.create(null);
-  this.hits = 0;
-  this.misses = 0;
 
   /**
    * Get cached data if still valid
@@ -26,19 +24,14 @@ function CacheManager() {
    */
   this.get = function(key, maxAgeMs) {
     const entry = this.cache[key];
-    if (!entry) {
-      this.misses++;
-      return null;
-    }
+    if (!entry) return null;
 
     const now = Date.now();
     if ((now - entry.ts) > maxAgeMs) {
       delete this.cache[key];
-      this.misses++;
       return null;
     }
 
-    this.hits++;
     return entry.data;
   };
 
@@ -65,19 +58,6 @@ function CacheManager() {
     const value = computeStringFn();
     this.set(key, value);
     return value;
-  };
-
-  /**
-   * Get cache statistics for monitoring
-   * @returns {object} Cache stats (size, hits, misses, keys)
-   */
-  this.stats = function() {
-    return {
-      size: Object.keys(this.cache).length,
-      hits: this.hits,
-      misses: this.misses,
-      keys: Object.keys(this.cache),
-    };
   };
 
   /**

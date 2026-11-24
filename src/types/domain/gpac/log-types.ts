@@ -132,15 +132,6 @@ export interface LogEntryMessage {
 }
 
 /**
- * Log history message (sent on subscription)
- */
-export interface LogHistoryMessage {
-  message: 'log_history';
-  /** Array of recent log entries */
-  logs: GpacLogEntry[];
-}
-
-/**
  * Log status response message
  */
 export interface LogStatusMessage {
@@ -167,7 +158,6 @@ export type GpacLogMessage =
   | LogLevelUpdateMessage
   | LogStatusRequestMessage
   | LogEntryMessage
-  | LogHistoryMessage
   | LogStatusMessage
   | LogConfigChangedMessage;
 
