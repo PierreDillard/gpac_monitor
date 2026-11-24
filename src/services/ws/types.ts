@@ -10,7 +10,6 @@ import type {
 import type { SessionFilterStatistics } from '@/types/domain/gpac/filter-stats';
 import type { CPUStats } from '@/types/domain/system';
 import type { FilterArgument } from '@/types/domain/gpac/gpac_args';
-import type { PidPropsMap } from '@/types/domain/gpac/pid_props';
 import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice';
 
 // --- Incoming message types ---
@@ -18,11 +17,6 @@ import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice'
 export interface FiltersMessage {
   message: 'filters';
   graph_v?: number;
-  filters: GraphFilterData[];
-}
-
-export interface UpdateMessage {
-  message: 'update';
   filters: GraphFilterData[];
 }
 
@@ -55,13 +49,6 @@ export interface CpuStatsMessage {
 export interface FilterStatsMessage extends MonitoredFilterStats {
   message: 'filter_stats';
   ts_us?: number;
-}
-
-export interface IpidPropsResponseMessage {
-  message: 'ipid_props_response';
-  filterIdx: number;
-  ipidIdx: number;
-  properties: PidPropsMap & { error?: string };
 }
 
 export interface CommandLineResponseMessage {
@@ -101,11 +88,6 @@ export interface LogBatchResponse {
   logs: GpacLogEntry[];
 }
 
-export interface LogHistoryResponse {
-  message: 'log_history';
-  logs: GpacLogEntry[];
-}
-
 export interface LogStatusResponse {
   message: 'log_status';
   status: LogManagerStatus;
@@ -139,17 +121,14 @@ export interface PreviewStoppedMessage {
 
 export type IncomingWsMessage =
   | FiltersMessage
-  | UpdateMessage
   | DetailsMessage
   | SessionStatsMessage
   | SessionMetricsMessage
   | CpuStatsMessage
   | FilterStatsMessage
   | LogBatchResponse
-  | LogHistoryResponse
   | LogStatusResponse
   | LogConfigChangedResponse
-  | IpidPropsResponseMessage
   | CommandLineResponseMessage
   | SessionEndMessage
   | NotificationMessage

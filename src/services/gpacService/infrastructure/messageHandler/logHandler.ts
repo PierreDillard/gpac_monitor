@@ -75,17 +75,6 @@ export class LogHandler {
     }
   }
 
-  public handleLogHistory(logs: GpacLogEntry[]): void {
-    this.logEntriesSubscribable.updateDataAndNotify(logs);
-    if (this.callbacks?.onLogsUpdate) {
-      this.callbacks.onLogsUpdate(logs);
-    } else {
-      console.log(
-        '[LogHandler] No onLogsUpdate callback available for history',
-      );
-    }
-  }
-
   public handleLogStatus(status: LogManagerStatus): void {
     this.logStatusSubscribable.updateDataAndNotify(status);
   }

@@ -20,7 +20,6 @@ import {
   SubscriptionCallback,
   SubscriptionConfig,
 } from '@/types/communication/subscription';
-import { PidProperty } from '@/types';
 import { FilterSubscriptionsStore } from './monitored-filter/FilterSubscriptionStore';
 
 // Import modular methods
@@ -199,18 +198,6 @@ export class GpacService implements IGpacCommunication {
 
   public get filterSubscriptions() {
     return filterMethods.getFilterSubscriptions(this.state);
-  }
-
-  // ============================================================================
-  // PID FETCHING
-  // ============================================================================
-  public async getPidProps(
-    filterIdx: number | undefined,
-    ipidIdx: number | undefined,
-  ): Promise<PidProperty[]> {
-    return filterMethods.getPidProps(this.state, filterIdx, ipidIdx, () =>
-      this.isLoaded(),
-    );
   }
 
   public async getCommandLine(): Promise<string | null> {
