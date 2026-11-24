@@ -78,10 +78,7 @@ function GraphManager(deps) {
 
             historyCollector.recordGraph(filters, allFilterInstances, graphVersion);
             const filtersMsg = JSON.stringify({ message: 'filters', filters });
-            const notifMsg = JSON.stringify({
-                message: 'notification', type: 'graph_changed',
-                graphVersion: graphVersion
-            });
+            const notifMsg = JSON.stringify({ message: 'notification', type: 'graph_changed' });
 
             for (const client of getClients()) {
                 if (client.client) {
