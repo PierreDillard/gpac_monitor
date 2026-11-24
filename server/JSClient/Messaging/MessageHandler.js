@@ -1,5 +1,4 @@
 import { Sys as sys } from 'gpaccore';
-import { DEFAULT_FILTER_FIELDS, UPDATE_INTERVALS } from '../config.js';
 import { cacheManager } from '../Cache/CacheManager.js';
 import { HistoryFileReader } from '../../history/HistoryFileReader.js';
 
@@ -27,9 +26,7 @@ function MessageHandler(client) {
                     },
 
                     'subscribe_session': () => {
-                        const interval = jtext['interval'] || UPDATE_INTERVALS.SESSION_STATS;
-                        const fields = jtext['fields'] || DEFAULT_FILTER_FIELDS;
-                        this.client.sessionStatsManager.subscribe(interval, fields);
+                        this.client.sessionStatsManager.subscribe();
                         this.client.ensureMonitoringLoop();
                     },
 
@@ -39,11 +36,7 @@ function MessageHandler(client) {
 
                     'subscribe_filter': () => {
                         const idx = jtext.idx;
-                        let pidScope = jtext.pidScope || 'both';
-                        if(!pidScope) {
-                            pidScope = 'both';
-                        }
-                        this.client.filterManager.subscribeToFilter(idx, pidScope);
+                        this.client.filterManager.subscribeToFilter(idx);
                         this.client.ensureMonitoringLoop();
                     },
                     
