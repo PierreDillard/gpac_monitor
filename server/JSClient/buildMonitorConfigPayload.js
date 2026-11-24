@@ -1,6 +1,6 @@
 
 import { Sys as sys } from 'gpaccore';
-import { UPDATE_INTERVALS, LOG_RETENTION, WS_PROTOCOL_VERSION } from './config.js';
+import { UPDATE_INTERVALS, WS_PROTOCOL_VERSION } from './config.js';
 
 function buildMonitorConfigPayload() {
     let gpac_version = null;
@@ -13,7 +13,6 @@ function buildMonitorConfigPayload() {
     const payload = {
         message: 'monitor_config',
         intervals: UPDATE_INTERVALS,
-        logRetention: LOG_RETENTION,
         ws_protocol_version: WS_PROTOCOL_VERSION,
         gpac_version, 
     };
