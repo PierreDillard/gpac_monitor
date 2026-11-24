@@ -1,44 +1,7 @@
 import { GpacServiceState } from './service.types';
-import { generateID } from '@/utils/core';
 import { PidProperty } from '@/types';
-import type { GpacMessage } from '@/types/communication/shared';
 
 export const filterMethods = {
-  /**
-   * Request filter details and arguments
-   * Stops previous filter details if different
-   */
-  getFilterDetails(
-    state: GpacServiceState,
-    idx: number,
-    sendMessage: (message: GpacMessage) => void,
-  ): void {
-    const currentFilterId = state.coreService.getCurrentFilterId();
-    if (currentFilterId !== null && currentFilterId !== idx) {
-      sendMessage({ type: 'stop_details', idx: currentFilterId });
-    }
-    state.coreService.setCurrentFilterId(idx);
-    sendMessage({
-      type: 'filter_args_details',
-      id: generateID(),
-      idx: idx,
-    });
-  },
-
-  /**
-   * Set current filter ID for detail tracking
-   */
-  setCurrentFilterId(state: GpacServiceState, id: number | null): void {
-    state.coreService.setCurrentFilterId(id);
-  },
-
-  /**
-   * Get currently tracked filter ID
-   */
-  getCurrentFilterId(state: GpacServiceState): number | null {
-    return state.coreService.getCurrentFilterId();
-  },
-
   /**
    * Subscribe to filter arguments updates
    */
@@ -49,19 +12,6 @@ export const filterMethods = {
     return state.messageHandler
       .getFilterArgsHandler()
       .subscribeToFilterArgs(idx);
-  },
-
-  /**
-   * Unsubscribe from filter updates
-   */
-  unsubscribeFromFilter(
-    filterIdx: string,
-    sendMessage: (message: GpacMessage) => void,
-  ): void {
-    const numericIdx = parseInt(filterIdx, 10);
-    if (!isNaN(numericIdx)) {
-      sendMessage({ type: 'stop_details', idx: numericIdx });
-    }
   },
 
   /**

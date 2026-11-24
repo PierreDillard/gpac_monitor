@@ -5,7 +5,6 @@
 export type GpacMessageType =
   | 'get_all_filters'
   | 'filter_args_details'
-  | 'stop_details'
   | 'update_arg'
   | 'get_png'
   | 'filters'

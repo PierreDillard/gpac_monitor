@@ -79,7 +79,6 @@ export const initializationMethods = {
    * Clears filters and subscriptions
    */
   cleanup(state: GpacServiceState): void {
-    state.coreService.setCurrentFilterId(null);
     state.filterSubscriptionsStore.clear();
   },
 
