@@ -1,5 +1,4 @@
 import { Sys as sys } from 'gpaccore';
-import { cacheManager } from '../Cache/CacheManager.js';
 import { HistoryFileReader } from '../../history/HistoryFileReader.js';
 
 // Read from the same directory HistoryCollector writes to (-rmt-log)
@@ -92,29 +91,8 @@ function MessageHandler(client) {
                         }));
                     },
 
-                    'get_ipid_props': () => {
-                        const props = this.client.pidPropsCollector.collectIpidProps(
-                            jtext['filterIdx'],
-                            jtext['ipidIdx']
-                        );
-                        this.client.client.send(JSON.stringify({
-                            message: 'ipid_props_response',
-                            filterIdx: jtext['filterIdx'],
-                            ipidIdx: jtext['ipidIdx'],
-                            properties: props
-                        }));
-                    },
-
                     'get_command_line': () => {
                         this.client.commandLineManager.sendCommandLine();
-                    },
-
-                    'get_cache_stats': () => {
-                        const stats = cacheManager.stats();
-                        this.client.client.send(JSON.stringify({
-                            message: 'cache_stats',
-                            stats: stats
-                        }));
                     },
 
                     'list_sessions': () => {
@@ -123,17 +101,6 @@ function MessageHandler(client) {
                             command: 'list_sessions',
                             status: 'ok',
                             sessions
-                        }));
-                    },
-
-                    'read_events_range': () => {
-                        const { sessionId, fromUs, toUs } = jtext;
-                        const events = historyReader.readEventsRange(sessionId, fromUs, toUs);
-                        this.client.client.send(JSON.stringify({
-                            command: 'events_range',
-                            status: 'ok',
-                            sessionId,
-                            events,
                         }));
                     },
 

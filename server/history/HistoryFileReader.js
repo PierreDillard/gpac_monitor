@@ -44,17 +44,6 @@ function HistoryFileReader(historyDir) {
         return sessions;
     };
 
-    /** Read events in a time range — uses chunks if manifest present, falls back to events.jsonl */
-    this.readEventsRange = function (sessionId, fromUs, toUs) {
-        const manifestResult = this.readFile(sessionId, 'manifest.json');
-        if (manifestResult.ok) {
-            return readEventsFromChunks(this, sessionId, manifestResult.content, fromUs, toUs);
-        }
-        const legacyResult = this.readFile(sessionId, 'events.jsonl');
-        if (!legacyResult.ok) return [];
-        return parseAndFilterEvents(legacyResult.content, fromUs, toUs);
-    };
-
     /** Read an allowed file from a session */
     this.readFile = function (sessionId, fileName) {
         if (!baseDir || !VALID_SESSION_ID.test(sessionId)) {
@@ -78,42 +67,6 @@ function HistoryFileReader(historyDir) {
             file.close();
         }
     };
-}
-
-function readEventsFromChunks(reader, sessionId, manifestContent, fromUs, toUs) {
-    let manifest;
-    try {
-        manifest = JSON.parse(manifestContent);
-    } catch (e) {
-        print(`[HistoryFileReader] Failed to parse manifest for session ${sessionId}: ${e}`);
-        return [];
-    }
-    const { startUs, chunkCount, chunkDurationUs } = manifest;
-    const fromChunk = fromUs !== undefined
-        ? Math.max(0, Math.floor((fromUs - startUs) / chunkDurationUs))
-        : 0;
-    const toChunk = toUs !== undefined
-        ? Math.min(chunkCount - 1, Math.floor((toUs - startUs) / chunkDurationUs))
-        : chunkCount - 1;
-    let events = [];
-    for (let i = fromChunk; i <= toChunk; i++) {
-        const file = `chunks/chunk_${String(i).padStart(4, '0')}.jsonl`;
-        const chunkResult = reader.readFile(sessionId, file);
-        if (!chunkResult.ok) continue;
-        events = events.concat(parseAndFilterEvents(chunkResult.content, fromUs, toUs));
-    }
-    return events;
-}
-
-function parseAndFilterEvents(content, fromUs, toUs) {
-    return content.split('\n')
-        .filter(line => line.trim())
-        .map(line => { try { return JSON.parse(line); } catch (_e) { return null; } })
-        .filter(event => event !== null)
-        .filter(event =>
-            (fromUs === undefined || event.ts_us >= fromUs) &&
-            (toUs === undefined || event.ts_us <= toUs)
-        );
 }
 
 function fileExists(path) {
