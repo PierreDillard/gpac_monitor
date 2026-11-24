@@ -27,22 +27,10 @@ function CommandLineManager(client) {
      * Send command line to client
      */
     this.sendCommandLine = function() {
-        const commandLine = this.getCommandLine();
-
-        if (commandLine) {
-            this.client.client.send(JSON.stringify({
-                message: 'command_line_response',
-                commandLine: commandLine,
-                timestamp: Date.now()
-            }));
-        } else {
-            this.client.client.send(JSON.stringify({
-                message: 'command_line_response',
-                commandLine: null,
-                error: 'Could not retrieve command line',
-                timestamp: Date.now()
-            }));
-        }
+        this.client.client.send(JSON.stringify({
+            message: 'command_line_response',
+            commandLine: this.getCommandLine() || null
+        }));
     };
 }
 

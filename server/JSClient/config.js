@@ -32,7 +32,7 @@ const PREVIEW = {
     NO_KEYFRAME_TIMEOUT_US: 10000000,
 };
 
-export { UPDATE_INTERVALS, LOG_RETENTION, WS_PROTOCOL_VERSION } from '../config/live.config.js';
+export { UPDATE_INTERVALS, WS_PROTOCOL_VERSION } from '../config/live.config.js';
 
 export {
     DEFAULT_FILTER_FIELDS,

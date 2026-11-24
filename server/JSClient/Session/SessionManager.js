@@ -39,11 +39,7 @@ function SessionManager(client) {
         this.client.sessionStatsManager.handleSessionEnd();
 
         try {
-            this.client.client.send(JSON.stringify({
-                message: 'session_end',
-                reason: 'completed',
-                timestamp: now
-            }));
+            this.client.client.send(JSON.stringify({ message: 'session_end' }));
         } catch (e) {
             print('[SessionManager] Error sending session_end:', e);
         }
