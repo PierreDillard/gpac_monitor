@@ -6,17 +6,8 @@ import {
 import type { IncomingWsMessage } from '@/services/ws/types';
 
 export class GpacCoreService implements IGpacCommunication {
-  private currentFilterId: number | null = null;
   private messageHandlers: Set<IGpacMessageHandler> = new Set();
   private status: ConnectionStatus = ConnectionStatus.DISCONNECTED;
-
-  public setCurrentFilterId(id: number | null): void {
-    this.currentFilterId = id;
-  }
-
-  public getCurrentFilterId(): number | null {
-    return this.currentFilterId;
-  }
 
   public connect(): Promise<void> {
     throw new Error(

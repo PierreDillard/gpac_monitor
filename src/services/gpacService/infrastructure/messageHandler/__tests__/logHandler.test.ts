@@ -88,7 +88,6 @@ describe('LogHandler', () => {
     const initialStatus: LogManagerStatus = {
       isSubscribed: true,
       logLevel: 'all@info',
-      logCount: 0,
       currentLogConfig: 'all@info',
     };
     handler.handleLogStatus(initialStatus);

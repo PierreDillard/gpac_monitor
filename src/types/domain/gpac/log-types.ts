@@ -86,8 +86,6 @@ export interface LogManagerStatus {
   isSubscribed: boolean;
   /** Current log level configuration */
   logLevel: GpacLogConfig;
-  /** Number of cached log entries */
-  logCount: number;
   /** Current GPAC log configuration */
   currentLogConfig: string;
 }

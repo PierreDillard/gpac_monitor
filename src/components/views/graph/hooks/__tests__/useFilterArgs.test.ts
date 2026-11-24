@@ -4,13 +4,11 @@ import { SubscriptionType } from '../../../../../types/communication/subscriptio
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockSubscribe = vi.fn();
-const mockGetFilterDetails = vi.fn();
 const mockSubscribeToFilterArgs = vi.fn();
 
 vi.mock('@/shared/hooks/connection/useGpacService', () => ({
   useGpacService: () => ({
     subscribe: mockSubscribe,
-    getFilterDetails: mockGetFilterDetails,
     subscribeToFilterArgs: mockSubscribeToFilterArgs,
   }),
 }));

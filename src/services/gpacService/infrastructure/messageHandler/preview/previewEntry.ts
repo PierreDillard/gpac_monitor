@@ -1,7 +1,6 @@
 import {
   PVWC_FLAG_KEYFRAMES_ONLY,
   PVWC_HEADER_SIZE,
-  WSMessageType,
 } from '@/services/ws/types';
 import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
 import { store } from '@/shared/store';
@@ -67,7 +66,7 @@ export class PreviewEntry extends UpdatableSubscribable<PreviewHandlerState> {
       return;
     }
     this.dependencies.send({
-      type: WSMessageType.START_PID_PREVIEW,
+      type: 'start_pid_preview',
       previewId: this.previewId,
       idx: this.target.filterIdx,
       pidIdx: this.target.pidIdx,
@@ -81,7 +80,7 @@ export class PreviewEntry extends UpdatableSubscribable<PreviewHandlerState> {
   public stop(): void {
     if (this.dependencies.isConnected()) {
       this.dependencies.send({
-        type: WSMessageType.STOP_PID_PREVIEW,
+        type: 'stop_pid_preview',
         idx: this.target.filterIdx,
         pidIdx: this.target.pidIdx,
         direction: this.target.direction,

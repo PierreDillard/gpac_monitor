@@ -26,11 +26,6 @@ function MessageHandler(client) {
                         this.client.filterManager.requestDetails(idx);
                     },
 
-                    'stop_filter_args': () => {
-                        let idx = jtext['idx'];
-                        this.client.filterManager.stopDetails(idx);
-                    },
-
                     'subscribe_session': () => {
                         const interval = jtext['interval'] || UPDATE_INTERVALS.SESSION_STATS;
                         const fields = jtext['fields'] || DEFAULT_FILTER_FIELDS;
