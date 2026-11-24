@@ -17,10 +17,10 @@ function SessionStatsManager(client) {
     this.lastSentMetrics = '';
     this.lastSent = 0;
 
-    this.subscribe = function(interval, fields) {
+    this.subscribe = function() {
         this.isSubscribed = true;
-        this.interval = interval || UPDATE_INTERVALS.SESSION_STATS;
-        this.fields = fields || DEFAULT_FILTER_FIELDS;
+        this.interval = UPDATE_INTERVALS.SESSION_STATS;
+        this.fields = DEFAULT_FILTER_FIELDS;
         this.lastSent = 0;
     };
 

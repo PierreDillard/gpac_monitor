@@ -38,11 +38,10 @@ function FilterManager(client) {
         this.argumentHandler.sendDetails(idx);
     };
 
-    this.subscribeToFilter = function(idx, pidScope) {
+    this.subscribeToFilter = function(idx) {
         this.filterSubscriptions[idx] = {
             interval: UPDATE_INTERVALS.FILTER_STATS,
-            fields: FILTER_SUBSCRIPTION_FIELDS,
-            pidScope: pidScope || 'both'
+            fields: FILTER_SUBSCRIPTION_FIELDS
         };
         this.lastSentByFilter[idx] = 0;
         this.client.ensureMonitoringLoop();
@@ -79,20 +78,8 @@ function FilterManager(client) {
                     payload[field] = fObj[field];
                 }
 
-                switch (sub.pidScope) {
-                    case 'ipid':
-                        payload.ipids = this.pidDataCollector.collectInputPids(fObj, true);
-                        break;
-                    case 'opid':
-                        payload.opids = this.pidDataCollector.collectOutputPids(fObj);
-                        break;
-                    case 'both':
-                        payload.ipids = this.pidDataCollector.collectInputPids(fObj, true);
-                        payload.opids = this.pidDataCollector.collectOutputPids(fObj);
-                        break;
-                    default:
-                        break;
-                }
+                payload.ipids = this.pidDataCollector.collectInputPids(fObj, true);
+                payload.opids = this.pidDataCollector.collectOutputPids(fObj);
 
                 return JSON.stringify({ message: 'filter_stats', ts_us: now, ...payload });
             });
