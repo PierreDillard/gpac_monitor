@@ -9,7 +9,7 @@ import type {
 } from '@/types/domain/gpac/model';
 import type { SessionFilterStatistics } from '@/types/domain/gpac/filter-stats';
 import type { CPUStats } from '@/types/domain/system';
-import type { FilterArgument } from '@/types/domain/gpac/gpac_args';
+import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice';
 
 // --- Incoming message types ---
@@ -24,7 +24,7 @@ export interface DetailsMessage {
   message: 'details';
   filter: {
     idx: number;
-    gpac_args?: FilterArgument[];
+    gpac_args?: GpacArgument[];
     [key: string]: unknown;
   };
 }
@@ -81,6 +81,7 @@ export interface FilterPidReconfiguredMessage {
 export interface FilterArgUpdatedMessage {
   message: 'filter_arg_updated';
   indexes: number[];
+  argsByFilter?: Record<string, GpacArgument[]>;
 }
 
 export interface LogBatchResponse {

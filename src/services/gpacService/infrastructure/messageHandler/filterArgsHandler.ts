@@ -3,7 +3,7 @@ import { DetailsMessage } from '@/services/ws/types';
 import { MessageHandlerDependencies } from './types';
 import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
 import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
-import { FilterArgument } from '@/types';
+import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 
 export class FilterArgsHandler {
   constructor(
@@ -14,7 +14,7 @@ export class FilterArgsHandler {
   private lifecycle = new SubscriptionLifecycle<number>();
   private filterArgsSubscribables = new Map<
     number,
-    UpdatableSubscribable<FilterArgument[]>
+    UpdatableSubscribable<GpacArgument[]>
   >();
 
   private ensureLoaded(): void {
@@ -91,7 +91,7 @@ export class FilterArgsHandler {
 
   public subscribeToFilterArgsDetails(
     filterIdx: number,
-    callback: (args: FilterArgument[]) => void,
+    callback: (args: GpacArgument[]) => void,
   ): () => void {
     this.ensureLoaded();
 
@@ -99,7 +99,7 @@ export class FilterArgsHandler {
     const isFirstSubscriber = !subscribable;
 
     if (!subscribable) {
-      subscribable = new UpdatableSubscribable<FilterArgument[]>([]);
+      subscribable = new UpdatableSubscribable<GpacArgument[]>([]);
       this.filterArgsSubscribables.set(filterIdx, subscribable);
     }
     const activeSubscribable = subscribable;
