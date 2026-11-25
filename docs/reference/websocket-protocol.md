@@ -13,11 +13,11 @@ sequenceDiagram
   S->>B: monitor_config
 
   Note over B,S: Subscription
-  B->>S: subscribe_filter { idx }
+  B->>S: subscribe_session (...cpu, logs)
   loop every 1000 ms
-    S->>B: filter_stats
+    S->>B: session_stats
   end
-  B->>S: unsubscribe_filter { idx }
+  B->>S: unsubscribe_session
 
   Note over B,S: One-off request
   B->>S: get_command_line
@@ -123,14 +123,10 @@ subscribed client (`getOrSet(<key>, 50, …)` in
 [`server/JSClient/Sys/CpuStatsManager.js`](../../server/JSClient/Sys/CpuStatsManager.js)). A
 per-client option would need its own cache key.
 
-### `update_arg`: sent is not applied
+### `update_arg`: no reply
 
-The browser logs success as soon as the request is sent (`Successfully updated argument` in
-[`src/services/gpacService/infrastructure/messageHandler/filterArgsHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/filterArgsHandler.ts)).
-The server calls `filter.update` and sends no reply for this request
+The browser sends the new value and the server sends no reply to this request
 ([`server/JSClient/Filters/ArgumentHandler.js`](../../server/JSClient/Filters/ArgumentHandler.js)).
-If the filter is not found or rejects the value, the error is only printed on the GPAC console
-(`print("Error: …")`); the browser is not told.
 
 ## Responses
 
