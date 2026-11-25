@@ -6,7 +6,6 @@ import {
   GpacLogConfig,
   GpacLogConfigString,
 } from '@/types/domain/gpac/log-types';
-import { generateID } from '@/utils/core';
 import { MessageHandlerDependencies, MessageHandlerCallbacks } from './types';
 import { logWorkerService } from '@/services/workers/logWorkerService';
 
@@ -40,7 +39,6 @@ export class LogHandler {
     return this.lifecycle.subscribe(undefined, async () => {
       await this.dependencies.send({
         type: 'subscribe_logs',
-        id: generateID(),
         logLevel,
       });
       this.isSubscribed = true;
@@ -53,7 +51,6 @@ export class LogHandler {
     return this.lifecycle.unsubscribe(undefined, async () => {
       await this.dependencies.send({
         type: 'unsubscribe_logs',
-        id: generateID(),
       });
       this.isSubscribed = false;
       this.callbacks?.onLogSubscriptionChange?.(false);
@@ -64,7 +61,6 @@ export class LogHandler {
     this.ensureLoaded();
     await this.dependencies.send({
       type: 'update_log_level',
-      id: generateID(),
       logLevel,
     });
   }

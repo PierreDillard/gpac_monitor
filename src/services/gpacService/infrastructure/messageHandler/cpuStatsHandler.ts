@@ -5,8 +5,6 @@ import { MessageThrottler } from '@/services/utils/MessageThrottler';
 import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
 import { MessageHandlerDependencies } from './types';
 
-import { generateID } from '@/utils/core';
-
 const CPU_STATS_THROTTLE_MS = 500;
 
 export class CPUStatsHandler {
@@ -30,7 +28,6 @@ export class CPUStatsHandler {
     return this.lifecycle.subscribe(undefined, () =>
       this.dependencies.send({
         type: 'subscribe_cpu_stats',
-        id: generateID(),
       }),
     );
   }
@@ -40,7 +37,6 @@ export class CPUStatsHandler {
     return this.lifecycle.unsubscribe(undefined, () =>
       this.dependencies.send({
         type: 'unsubscribe_cpu_stats',
-        id: generateID(),
       }),
     );
   }

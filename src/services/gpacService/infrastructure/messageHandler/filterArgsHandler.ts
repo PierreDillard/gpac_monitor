@@ -1,6 +1,5 @@
 import { DetailsMessage } from '@/services/ws/types';
 
-import { generateID } from '@/utils/core';
 import { MessageHandlerDependencies } from './types';
 import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
 import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
@@ -29,7 +28,6 @@ export class FilterArgsHandler {
     return this.lifecycle.subscribe(idx, () =>
       this.dependencies.send({
         type: 'filter_args_details',
-        id: generateID(),
         idx,
       }),
     );
@@ -63,7 +61,6 @@ export class FilterArgsHandler {
 
       await this.dependencies.send({
         type: 'update_arg',
-        id: generateID(),
         idx,
         name,
         argName,
