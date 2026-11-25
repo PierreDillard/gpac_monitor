@@ -151,7 +151,7 @@ sender, search the file for its name in quotes, such as `'session_stats'`.
 | `log_config_changed`      | `logLevel`                                                                            | `subscribe_logs`, `update_log_level`                | [`LogManager.js`](../../server/JSClient/Sys/LogManager.js), [`LogHub.js`](../../server/JSClient/Sys/Utils/LogHub.js)                                                     |
 | `command_line_response`   | `commandLine` (string or `null`)                                                      | `get_command_line`                                  | [`CommandLineManager.js`](../../server/JSClient/CommandLineManager.js)                                                                                                   |
 | `filter_pid_reconfigured` | `indexes` (filter `idx` list)                                                         | a PID was reconfigured, to every client             | [`server.js`](../../server/server.js)                                                                                                                                    |
-| `filter_arg_updated`      | `indexes` (filter `idx` list)                                                         | a filter argument changed, to every client          | [`server.js`](../../server/server.js)                                                                                                                                    |
+| `filter_arg_updated`      | `indexes` (filter `idx` list), `argsByFilter` (arguments per `idx`)                   | a filter argument changed, to every client          | [`server.js`](../../server/server.js)                                                                                                                                    |
 | `monitor_config`          | `intervals`, `ws_protocol_version`, `gpac_version`                                    | connection                                          | [`buildMonitorConfigPayload.js`](../../server/JSClient/buildMonitorConfigPayload.js)                                                                                     |
 | `preview_error`           | `previewId`, `error`                                                                  | `start_pid_preview` refused, or preview failure     | [`PreviewManager.js`](../../server/JSClient/Preview/PreviewManager.js), [`createCompressedPreviewSink.js`](../../server/JSClient/Preview/createCompressedPreviewSink.js) |
 | `preview_stopped`         | `previewId`                                                                           | `stop_pid_preview`                                  | [`PreviewManager.js`](../../server/JSClient/Preview/PreviewManager.js)                                                                                                   |
@@ -172,8 +172,10 @@ Sent but not read by the Monitor:
   own choice, while GPAC uses the new level (`setLogLevel` in
   [`server/JSClient/Sys/Utils/LogHub.js`](../../server/JSClient/Sys/Utils/LogHub.js)).
 
-The two `*_updated`/`*_reconfigured` messages carry only indexes: the browser fetches what it needs
-with its own requests.
+`filter_pid_reconfigured` carries only indexes: the browser fetches what it needs with its own
+requests. `filter_arg_updated` also carries the new values. It is not sent when a filter rewrites its
+own arguments while reconfiguring a PID (for example `vout` `speed`): the browser gets those values
+only from the next `details`, when the arguments panel is reopened.
 
 ### History responses
 
