@@ -8,7 +8,6 @@ export type GpacMessageType =
   | 'update_arg'
   | 'get_png'
   | 'filters'
-  | 'update'
   | 'details'
   | 'subscribe_filter'
   | 'unsubscribe_filter'
@@ -21,11 +20,9 @@ export type GpacMessageType =
   | 'update_log_level'
   | 'get_log_status'
   | 'log_batch'
-  | 'log_history'
   | 'log_status'
   | 'log_config_changed'
   | 'get_command_line'
-  | 'get_ipid_props'
   | 'start_pid_preview'
   | 'stop_pid_preview';
 

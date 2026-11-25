@@ -12,22 +12,18 @@ import { checkProtocolVersionMismatch } from '@/services/ws/protocolVersion';
 import { CPUStatsHandler } from './cpuStatsHandler';
 import { FilterArgsHandler } from './filterArgsHandler';
 import { LogHandler } from './logHandler';
-import { PidPropsHandler } from './pidPropsHandler';
 import { CommandLineHandler } from './commandLineHandler';
 import { PreviewHandler } from './preview/previewHandler';
 import {
   LogBatchResponse,
-  LogHistoryResponse,
   LogStatusResponse,
   LogConfigChangedResponse,
   IncomingWsMessage,
   FiltersMessage,
-  UpdateMessage,
   DetailsMessage,
   SessionStatsMessage,
   CpuStatsMessage,
   FilterStatsMessage,
-  IpidPropsResponseMessage,
   SessionEndMessage,
 } from '@/services/ws/types';
 
@@ -39,7 +35,6 @@ export class BaseMessageHandler {
   private cpuStatsHandler: CPUStatsHandler;
   private filterArgsHandler: FilterArgsHandler;
   private logHandler: LogHandler;
-  private pidPropsHandler: PidPropsHandler;
   private commandLineHandler: CommandLineHandler;
   private previewHandler: PreviewHandler;
   private messageBatcher: WSMessageBatcher;
@@ -62,7 +57,6 @@ export class BaseMessageHandler {
     this.cpuStatsHandler = new CPUStatsHandler(dependencies, () => true);
     this.filterArgsHandler = new FilterArgsHandler(dependencies, () => true);
     this.logHandler = new LogHandler(dependencies, () => true, callbacks);
-    this.pidPropsHandler = new PidPropsHandler(dependencies);
     this.commandLineHandler = new CommandLineHandler(dependencies);
     this.previewHandler = new PreviewHandler(dependencies);
 
@@ -91,9 +85,6 @@ export class BaseMessageHandler {
   }
   public getLogHandler(): LogHandler {
     return this.logHandler;
-  }
-  public getPidPropsHandler(): PidPropsHandler {
-    return this.pidPropsHandler;
   }
   public getCommandLineHandler(): CommandLineHandler {
     return this.commandLineHandler;
@@ -133,9 +124,6 @@ export class BaseMessageHandler {
       case 'filters':
         this.handleFiltersMessage(data);
         break;
-      case 'update':
-        this.handleUpdateMessage(data);
-        break;
       case 'details':
         this.handleDetailsMessage(data);
         break;
@@ -151,17 +139,11 @@ export class BaseMessageHandler {
       case 'log_batch':
         this.handleLogBatchMessage(data);
         break;
-      case 'log_history':
-        this.handleLogHistoryMessage(data);
-        break;
       case 'log_status':
         this.handleLogStatusMessage(data);
         break;
       case 'log_config_changed':
         this.handleLogConfigChangedMessage(data);
-        break;
-      case 'ipid_props_response':
-        this.handleIpidPropsResponseMessage(data);
         break;
       case 'command_line_response':
         this.commandLineHandler.handleCommandLineResponse(data);
@@ -235,12 +217,6 @@ export class BaseMessageHandler {
     }
   }
 
-  private handleUpdateMessage(data: UpdateMessage): void {
-    if (Array.isArray(data.filters)) {
-      this.callbacks.onUpdateGraphData(data.filters);
-    }
-  }
-
   private handleDetailsMessage(data: DetailsMessage): void {
     if (!data.filter) return;
     this.filterArgsHandler.handleFilterArgs(data);
@@ -290,12 +266,6 @@ export class BaseMessageHandler {
     }
   }
 
-  private handleLogHistoryMessage(data: LogHistoryResponse): void {
-    if (data.logs && Array.isArray(data.logs)) {
-      this.logHandler.handleLogHistory(data.logs);
-    }
-  }
-
   private handleLogStatusMessage(data: LogStatusResponse): void {
     if (data.status) {
       this.logHandler.handleLogStatus(data.status);
@@ -306,10 +276,6 @@ export class BaseMessageHandler {
     if (data.logLevel) {
       this.logHandler.handleLogConfigChanged(data.logLevel);
     }
-  }
-
-  private handleIpidPropsResponseMessage(data: IpidPropsResponseMessage): void {
-    this.pidPropsHandler.handleIpidPropsResponse(data);
   }
 
   private handleSessionEnd(data: SessionEndMessage): void {
@@ -360,7 +326,6 @@ export class BaseMessageHandler {
     this.sessionStatsHandler.cleanup();
     this.filterStatsHandler.cleanup();
     this.logHandler.cleanup();
-    this.pidPropsHandler.cleanup();
     this.previewHandler.cleanup();
   }
 }
