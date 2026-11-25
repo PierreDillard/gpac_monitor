@@ -21,6 +21,7 @@ function createMockCallbacks(): MessageHandlerCallbacks {
     onLogSubscriptionChange: vi.fn(),
     onPidReconfigured: vi.fn(),
     onArgUpdated: vi.fn(),
+    onFilterArgs: vi.fn(),
     onSetMetricDefinitions: vi.fn(),
     onFilterStatuses: vi.fn(),
     onSetMonitorConfig: vi.fn(),
