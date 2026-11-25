@@ -27,6 +27,7 @@ import {
   addPIDSamples,
   addCombinedNetworkPoint,
 } from '@/shared/store/slices/monitoredFilterSlice';
+import { hydrateFilterArgs } from '@/shared/store/slices/filterArgumentSlice';
 import { selectMetricDefinitions } from '@/shared/store/selectors';
 import { buildStatusSamplesFromParsed } from '@/utils/metrics/statusMetricGraph';
 import type { ParsedFilterStatus } from '@/utils/metrics/filterStatusParser';
@@ -162,6 +163,8 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
       store.dispatch(markPidReconfigured(indexes)),
     onArgUpdated: (indexes: number[]) =>
       store.dispatch(markArgUpdated(indexes)),
+    onFilterArgs: (argsByFilter) =>
+      store.dispatch(hydrateFilterArgs(argsByFilter)),
     onSetMetricDefinitions: (definitions) =>
       store.dispatch(setMetricDefinitions(definitions)),
     onSetMonitorConfig: (intervals) =>

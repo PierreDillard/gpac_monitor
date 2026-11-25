@@ -10,6 +10,7 @@ import type { GraphFilterData } from '@/types/domain/gpac/model';
 import type { SessionEndMessage } from '@/services/ws/types';
 import type { GpacMessage } from '@/types/communication/shared';
 import type { CPUStats } from '@/types/domain/system';
+import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 
 export interface FilterStatsPayload {
   idx: number;
@@ -36,6 +37,7 @@ export interface MessageHandlerCallbacks {
   onLogSubscriptionChange: (isSubscribed: boolean) => void;
   onPidReconfigured: (indexes: number[]) => void;
   onArgUpdated: (indexes: number[]) => void;
+  onFilterArgs: (argsByFilter: Record<string, GpacArgument[]>) => void;
   onSetMetricDefinitions: (definitions: MetricDefinitionMap) => void;
   onFilterStatuses: (entries: FilterStatusInput[]) => void;
   onUpdateFilterStats: (payload: FilterStatsPayload) => void;

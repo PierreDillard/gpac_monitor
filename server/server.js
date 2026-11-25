@@ -130,7 +130,7 @@ session.set_filter_arg_updated_fun((f) => {
             const filter = all_filters.find(f => f.idx === idx);
             if (filter) argsByFilter[idx] = filter.all_args(true).filter(Boolean);
         }
-        const msg = JSON.stringify({ message: 'filter_arg_updated', indexes });
+        const msg = JSON.stringify({ message: 'filter_arg_updated', indexes, argsByFilter });
         for (const c of all_clients) if (c.client) c.client.send(msg);
         historyCollector.recordArgUpdated(indexes, argsByFilter);
         return false;
