@@ -1,6 +1,5 @@
 import { GpacTransport } from '../../../ws/GpacTransport';
 import { GpacNotificationHandlers } from '../../types';
-import { generateID } from '@/utils/core';
 import { SessionStatsHandler } from './sessionStatsHandler';
 import { FilterStatsHandler } from './filterStatsHandler';
 
@@ -305,13 +304,6 @@ export class BaseMessageHandler {
       throw error;
     }
     return true;
-  }
-
-  /**
-   * Generate a unique ID for messages
-   */
-  protected static generateMessageId(): string {
-    return generateID();
   }
 
   /**

@@ -3,7 +3,6 @@ import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
 import { MessageThrottler } from '@/services/utils/MessageThrottler';
 import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
 import { hydrateIpidFields } from '@/services/utils/hydrateIpidFields';
-import { generateID } from '@/utils/core';
 import { MessageHandlerDependencies } from './types';
 
 const FILTER_STATS_THROTTLE_MS = 500;
@@ -32,7 +31,6 @@ export class FilterStatsHandler {
     return this.lifecycle.subscribe(idx, () =>
       this.dependencies.send({
         type: 'subscribe_filter',
-        id: generateID(),
         idx,
       }),
     );
@@ -43,7 +41,6 @@ export class FilterStatsHandler {
     return this.lifecycle.unsubscribe(idx, () =>
       this.dependencies.send({
         type: 'unsubscribe_filter',
-        id: generateID(),
         idx,
       }),
     );
