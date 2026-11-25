@@ -146,6 +146,7 @@ export class BaseMessageHandler {
         break;
       case 'command_line_response':
         this.commandLineHandler.handleCommandLineResponse(data);
+        this.callbacks.onUpdateCommandLine(data.commandLine);
         break;
       case 'preview_error':
         this.previewHandler.handlePreviewError(data);

@@ -31,6 +31,7 @@ export interface MessageHandlerCallbacks {
   onSetLoading: (loading: boolean) => void;
   onUpdateSessionStats: (stats: SessionStatsUpdate) => void;
   onCpuStats: (stats: CPUStats) => void;
+  onUpdateCommandLine: (commandLine: string | null) => void;
   onLogsUpdate: (logs: GpacLogEntry[]) => void;
   onLogSubscriptionChange: (isSubscribed: boolean) => void;
   onPidReconfigured: (indexes: number[]) => void;

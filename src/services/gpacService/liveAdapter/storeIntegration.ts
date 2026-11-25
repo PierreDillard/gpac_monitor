@@ -9,7 +9,10 @@ import {
   updateSessionStats,
   setMetricDefinitions,
 } from '@/shared/store/slices/sessionStatsSlice';
-import { setSystemStats } from '@/shared/store/slices/sessionDetailsSlice';
+import {
+  setSystemStats,
+  setCommandLine,
+} from '@/shared/store/slices/sessionDetailsSlice';
 import {
   setMonitorConfig,
   setServerProtocolVersion,
@@ -86,6 +89,8 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
         ),
       );
     },
+    onUpdateCommandLine: (commandLine) =>
+      store.dispatch(setCommandLine(commandLine)),
     onUpdateFilterStats: (payload) => {
       const state = store.getState();
       const sessionStartUs = selectSessionStartUs(state);
