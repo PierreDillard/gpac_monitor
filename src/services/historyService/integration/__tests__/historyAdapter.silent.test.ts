@@ -10,7 +10,6 @@ import type {
 const sessionStatsEvent: SessionStatsEvent = {
   message: 'session_stats',
   ts_us: 1237805,
-  all_packets_done: false,
   stats: [
     {
       idx: 0,
@@ -45,7 +44,6 @@ const sessionStatsEvent: SessionStatsEvent = {
 const sessionStatsEvent2: SessionStatsEvent = {
   message: 'session_stats',
   ts_us: 2237805,
-  all_packets_done: false,
   stats: [
     {
       idx: 0,

@@ -33,7 +33,6 @@ export interface SessionStatsMessage {
   message: 'session_stats';
   stats: SessionFilterStatistics[];
   ts_us?: number;
-  all_packets_done?: boolean;
 }
 
 export interface SessionMetricsMessage {
