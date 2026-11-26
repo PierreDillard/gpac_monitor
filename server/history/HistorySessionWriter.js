@@ -67,7 +67,7 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         try { os.mkdir(dir); } catch (_e) {}
         try { os.mkdir(segmentsDir); } catch (_e) {}
         this._segmentWriter = new HistoryWriter(segmentsDir, '0000');
-        this._segments.push({ index: 0, dir: 'segments/0000', fromUs: null, toUs: null, pinned: false, done: false });
+        this._segments.push({ index: 0, dir: 'segments/0000', fromUs: null, toUs: null });
     };
 
     this._currentSegment = function() {
@@ -92,12 +92,11 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         const segment = this._currentSegment();
         this._segmentWriter.close();
         segment.toUs = tsUs;
-        segment.done = true;
 
         const nextIndex = segment.index + 1;
         const padded = String(nextIndex).padStart(4, '0');
         this._segmentWriter = new HistoryWriter(segmentsDir, padded);
-        this._segments.push({ index: nextIndex, dir: `segments/${padded}`, fromUs: tsUs, toUs: null, pinned: false, done: false });
+        this._segments.push({ index: nextIndex, dir: `segments/${padded}`, fromUs: tsUs, toUs: null });
 
         if (buildSegmentSnapshot) {
             const snapshot = buildSegmentSnapshot(tsUs);
@@ -110,10 +109,8 @@ function HistorySessionWriter(historyDir, sessionId, options) {
 
     this._purgeRetention = function() {
         if (retentionMaxSegments === HISTORY_RETENTION_UNLIMITED) return;
-        while (this._segments.filter((segment) => !segment.pinned).length > retentionMaxSegments) {
-            const targetIndex = this._segments.findIndex((segment) => !segment.pinned);
-            if (targetIndex === -1) break;
-            const [target] = this._segments.splice(targetIndex, 1);
+        while (this._segments.length > retentionMaxSegments) {
+            const target = this._segments.shift();
             removeSegmentDir(dir, target.dir);
         }
     };
@@ -208,7 +205,6 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         this._segmentWriter.close();
         const segment = this._currentSegment();
         segment.toUs = this._lastEventUs;
-        segment.done = true;
         this._closed = true;
         this._eventsIndex.close();
         this._journalIndex.close();
