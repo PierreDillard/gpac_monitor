@@ -12,8 +12,8 @@ sequenceDiagram
   Note over B,S: Connection
   S->>B: monitor_config
 
-  Note over B,S: Subscription
-  B->>S: subscribe_session (...cpu, logs)
+  Note over B,S: Subscription (example)
+  B->>S: subscribe_session 
   loop every 1000 ms
     S->>B: session_stats
   end
