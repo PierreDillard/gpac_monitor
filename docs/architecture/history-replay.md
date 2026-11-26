@@ -115,7 +115,7 @@ before it belong to the GPAC start-up.
 | `snapshot.json` | `graph_v`, `filters` (full filter objects with arguments and PID properties), `command_line`, `session_metrics`, `ts_us`. The first segment also has `log_config`. | Segment 0: on the first graph stabilization. Next segments: at rollover. |
 | `chunks/chunk_NNNN.jsonl` | One JSON event per line. | Appended; a new file every 10 seconds (`CHUNK_DURATION_US`). |
 | `logs/logs_NNNN.jsonl` | One `log_batch` or `log_config_changed` per line. | Appended; a new file every 10 seconds or 5000 lines (`MAX_LOG_PER_CHUNK`). |
-| `checkpoints/cp_NNNN.json` | State at the start of chunk `NNNN`: `graph_v`, `filters`, `pid_state`, `metric_defs`, and `arg_state` when arguments changed. | When a chunk rotates after a graph, PID or argument change. Never for chunk 0, which starts from the snapshot. |
+| `checkpoints/cp_NNNN.json` | State at the start of chunk `NNNN`: `graph_v`, `filters`, `pid_state`, `metric_defs`, and `arg_state` (the full arguments of every filter at that point). | When a chunk rotates after a graph, PID or argument change. Never for chunk 0, which starts from the snapshot. |
 | `manifest.json` | `startUs`, `endUs`, `chunkDurationUs`, `chunkCount`, `snapshot`, `checkpoints` (`chunkIndex`, `file`), `eventChunks` and `logChunks` (`file`, `fromUs`, `toUs`, `count`). | At each chunk rotation, each checkpoint and `close()`; during the first chunk, every 2 seconds at most (`MANIFEST_REFRESH_US`). Replaced atomically. |
 | `done` | Empty file. | At `close()`. |
 
@@ -229,8 +229,9 @@ the start:
 3. **Pick the chunk and the checkpoint.** `findEventChunkIndex` gives the chunk containing `tsUs`;
    `findNearestCheckpoint` gives the last checkpoint at or before it.
 4. **Restore the base state.** With a checkpoint, `hydrateCheckpoint` replaces graph, PID
-   properties and metric definitions, and applies the checkpoint's `arg_state` on top of the
-   snapshot arguments. Without one, the segment snapshot is used. Time series (charts) are cleared.
+   properties and metric definitions, and applies the checkpoint's `arg_state` on top of
+   `baseArgs`: the arguments of the last graph change the adapter replayed, or of the snapshot
+   after a fresh load. Without one, the segment snapshot is used. Time series (charts) are cleared.
 5. **Restore the logs.** The log view gets the last 500 logs (`MAX_LOGS_ON_SEEK`) up to `tsUs`,
    taken from the log chunks that overlap the target chunk.
 6. **Replay silently.** The `session_stats` and `cpu_stats` of the previous chunk (or of the last
@@ -244,3 +245,10 @@ After a seek, charts start with at most the previous chunk and the current one, 
 A checkpoint exists only for a chunk that follows a graph, PID or argument change. Between two
 checkpoints nothing structural changed, so the nearest checkpoint plus the target chunk is enough
 for the graph and the PIDs.
+
+A checkpoint holds absolute state, never a difference from the previous one: the seek loads a
+single checkpoint, so anything it leaves out falls back to `baseArgs`, which depends on what was
+played before. Sessions recorded by older servers break this rule: their `arg_state` lists only
+the filters changed since the previous checkpoint or graph change, or is missing. After a graph
+change, a seek in those sessions can show an argument at its snapshot value (seeking forward) or
+at a later value (seeking backward), until the next argument update of that filter.
