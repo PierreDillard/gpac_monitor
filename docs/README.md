@@ -7,6 +7,8 @@ usage, see the [project README](../README.md).
 
 - [Architecture overview](architecture/overview.md) — the whole system in one picture, its layers,
   who owns which data, and what a change can break. Start here.
+- [History recording and replay](architecture/history-replay.md) — how the server records a
+  session on disk, the on-disk format, and how the History tab loads, plays and seeks it.
 
 ## Reference
 

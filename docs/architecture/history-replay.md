@@ -1,8 +1,9 @@
 # History recording and replay
 
-This page explains how the GPAC-side server records a session on disk and what the recorded files
-contain. Read it before changing anything in [`server/history/`](../../server/history/) or the
-recording format. For the overall picture, see the [architecture overview](overview.md).
+This page explains how the GPAC-side server records a session on disk, what the recorded files
+contain, and how the History tab replays and seeks them. Read it before changing anything in
+[`server/history/`](../../server/history/), [`src/services/historyService/`](../../src/services/historyService/)
+or the recording format. For the overall picture, see the [architecture overview](overview.md).
 
 ```mermaid
 flowchart LR
@@ -252,3 +253,25 @@ played before. Sessions recorded by older servers break this rule: their `arg_st
 the filters changed since the previous checkpoint or graph change, or is missing. After a graph
 change, a seek in those sessions can show an argument at its snapshot value (seeking forward) or
 at a later value (seeking backward), until the next argument update of that filter.
+
+## What can I break?
+
+- **Older recordings.** The History tab replays sessions recorded by earlier servers, including the
+  layout without `session.json`. A new field must be optional in the parsers. `session.json` and
+  `manifest.json` carry `version: 1`, and `sessionIndexParser` and `manifestParser` reject any other
+  value: bumping the version makes every existing recording unreadable unless the reader accepts
+  both.
+- **Checkpoint state.** The seek loads a single checkpoint (see [Seek](#seek)). Any state you add to
+  checkpoints must be complete in each one, never only what changed since the previous checkpoint.
+- **A shape shared with the Live tab.** `filters` events are built by `gpac_filter_to_minimal_object`,
+  like the Live `filters` message, and `cpu_stats` events by `buildCpuStatsPayload`, like the Live
+  CPU stats. `HistoryAdapter` dispatches the same store actions as the Live path. Changing one of
+  them changes Live, recording and replay at once, while recordings made before the change keep the
+  old shape.
+- **A new file in the session layout.** The reader never lists directories: a new file must be
+  listed in `manifest.json` or `session.json`. It must also be accepted by `HistoryFileReader`,
+  which serves only known names and paths; otherwise `read_file` answers `file_not_allowed`.
+- **Time on the GPAC thread.** Every recording write runs on the GPAC thread, so time spent there
+  delays the media session. Keep the existing patterns: `ChunkStream` keeps its file open and
+  appends, logs are batched (`flushLogs`), periodic stats are rate-limited (`RATE_LIMIT_US`). Do not
+  open or close a file for each line.

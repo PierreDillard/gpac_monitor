@@ -98,7 +98,8 @@ mounted directly in
 - **A shared Redux action.** An action dispatched by both `storeIntegration.ts` and `HistoryAdapter`
   changes Live and History at once. Check both callers.
 - **The recording format.** Sessions recorded before your change are still replayed by the
-  History tab. A new field must be optional on the reading side.
+  History tab. A new field must be optional on the reading side. See
+  [History recording and replay](history-replay.md#what-can-i-break).
 - **The server runtime.** `server/` runs in GPAC's QuickJS, not Node.js: no npm packages, no `fs`,
   no `process`. GPAC provides the I/O modules.
 - **Reconnection.** There is no automatic reconnection. After a lost connection, the user clicks
