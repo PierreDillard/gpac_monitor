@@ -50,7 +50,6 @@ function HistoryCollector(historyDir) {
 
     if (Object.keys(this._currentArgState).length > 0) {
         checkpoint.arg_state = this._currentArgState;
-        this._currentArgState = {};
     }
 
     this.writer.writeCheckpoint(chunkIndex, checkpoint);
@@ -143,7 +142,9 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
         return acc;
     }, {});
 
-    this._currentArgState = {};
+    this._currentArgState = Object.fromEntries(
+        eventFilters.map((filter) => [filter.idx, filter.gpac_args])
+    );
 
     // Marks the current chunk as checkpoint-worthy.
     this._chunkNeedsCheckpoint = true;
