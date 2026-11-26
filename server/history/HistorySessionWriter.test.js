@@ -62,14 +62,14 @@ describe('HistorySessionWriter root-level event/journal index', () => {
 });
 
 describe('HistorySessionWriter session.json', () => {
-  it('describes segment 0 as open (toUs null, done false) while the session is still recording', () => {
+  it('describes segment 0 as open (toUs null) while the session is still recording', () => {
     const writer = new HistorySessionWriter('test-history', 'sessD');
     writer.writeEvent('{"a":1}', 1000);
 
     writer.writeSessionIndex();
 
     expect(writer._segments).toEqual([
-      { index: 0, dir: 'segments/0000', fromUs: 1000, toUs: null, pinned: false, done: false },
+      { index: 0, dir: 'segments/0000', fromUs: 1000, toUs: null },
     ]);
   });
 
@@ -93,14 +93,14 @@ describe('HistorySessionWriter session.json', () => {
     renameSpy.mockRestore();
   });
 
-  it('marks the current segment done and sets toUs at close', () => {
+  it('sets toUs on the current segment at close', () => {
     const writer = new HistorySessionWriter('test-history', 'sessF');
     writer.writeEvent('{"a":1}', 1000);
     writer.writeEvent('{"a":2}', 2000);
 
     writer.close();
 
-    expect(writer._segments[0]).toMatchObject({ toUs: 2000, done: true });
+    expect(writer._segments[0]).toMatchObject({ toUs: 2000 });
   });
 
   it('does not open the root indexes when no marker was recorded', () => {
@@ -203,8 +203,8 @@ describe('HistorySessionWriter segment rollover', () => {
     writer.writeEvent('{"a":2}', DAY_US);
 
     expect(writer._segments).toEqual([
-      { index: 0, dir: 'segments/0000', fromUs: 0, toUs: DAY_US, pinned: false, done: true },
-      { index: 1, dir: 'segments/0001', fromUs: DAY_US, toUs: null, pinned: false, done: false },
+      { index: 0, dir: 'segments/0000', fromUs: 0, toUs: DAY_US },
+      { index: 1, dir: 'segments/0001', fromUs: DAY_US, toUs: null },
     ]);
   });
 
@@ -222,7 +222,7 @@ describe('HistorySessionWriter segment rollover', () => {
     openSpy.mockRestore();
   });
 
-  it('purges the oldest unpinned segment beyond retention.maxSegments, never reusing indices', () => {
+  it('purges the oldest segment beyond retention.maxSegments, never reusing indices', () => {
     const writer = new HistorySessionWriter('test-history', 'sessL', { retentionMaxSegments: 2 });
 
     writer.writeEvent('{"a":1}', 0);
