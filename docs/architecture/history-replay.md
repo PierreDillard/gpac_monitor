@@ -139,3 +139,108 @@ differences:
 - The root indexes are complete up to the last flush.
 - `manifest.json` is the version of its last rewrite. It also lists the chunks that were still open
   at that time.
+
+## How the History tab opens a session
+
+A session reaches the History tab by one of two paths:
+
+| Path | Picker | Reader | Source |
+| --- | --- | --- | --- |
+| From the GPAC host | [`SessionPicker`](../../src/components/history/SessionPicker.tsx) | [`WsSessionFileReader`](../../src/services/historyService/sessionFileReader/WsSessionFileReader.ts): `list_sessions` and `read_file` over the WebSocket | [`RemoteHistorySource`](../../src/services/historyService/source/RemoteHistorySource.ts) |
+| From a folder on the user's machine | [`useLocalSessionFolder`](../../src/components/history/hooks/useLocalSessionFolder.ts) | [`LocalFileSessionFileReader`](../../src/services/historyService/sessionFileReader/LocalFileSessionFileReader.ts), with [`sessionFileLookup`](../../src/services/historyService/sessionFileReader/sessionFileLookup.ts) to find session roots in the picked folder | [`FileHistorySource`](../../src/services/historyService/source/FileHistorySource.ts) |
+
+On the server, `read_file` only serves known file names and paths of the session layout
+(`HistoryFileReader`). The two sources implement the same `HistorySource` interface, so the rest
+of the replay does not know where the files come from. Parsing happens in the readers and the
+parsers next to them (`manifestParser`, `snapshotParser`, `sessionIndexParser`,
+`journalIndexParser`). An unreadable line in a `.jsonl` file is skipped.
+
+Both pickers call `loadFromSource` in
+[`DataSourceContext`](../../src/services/dataSource/DataSourceContext.tsx), which calls
+`historyController.load`.
+
+## What happens at load
+
+[`historyController.load`](../../src/services/historyService/historyController.ts) prepares the
+replay without playing it:
+
+1. Reads `session.json` and picks the first segment. A session without `session.json` uses the
+   older single-directory layout (see below).
+2. Reads that segment's `manifest.json`.
+3. For a session without `endUs`, finds its real end by reading the last, unlisted chunk
+   (`readOpenSessionEndUs`).
+4. Builds the timeline markers from `events_index.jsonl` and `journal_index.jsonl`, and drops
+   markers older than the first retained segment.
+5. Creates the `ChunkLoader` and `ChunkPreloadController` of the segment.
+6. Reads the segment's `snapshot.json` and gives it to `HistoryAdapter.hydrate`, which fills the
+   store: graph, PIDs, arguments, metric definitions, command line, log configuration.
+
+The first chunk is read on the first `play()`.
+
+### Session time
+
+The timeline shows session time: `ts_us − startUs`, where `startUs` comes from `session.json`.
+Clicking a marker gives its absolute time. Because `startUs` is the first event, not the start of
+log capture, errors and warnings logged during GPAC start-up come before `startUs`. They are in
+the log chunks, but step 4 drops them from the markers.
+
+### Older recordings
+
+Sessions recorded before segments existed have no `session.json`. Their `snapshot.json`,
+`manifest.json`, chunks and checkpoints sit at the session root. Their markers come from
+`eventsIndex` inside `manifest.json` and from `journal_index.json`. `historyController.load`
+chooses this path when `session.json` is missing; keep it working when you change the reader.
+
+## Playback
+
+```text
+EventPlayer (requestAnimationFrame)
+  ├── each event with ts_us <= now ──► HistoryAdapter.handleEvent ──► store
+  └── each frame (tick)
+        ├── logs with ts_us <= now ──► HistoryAdapter.handleLogEvents
+        ├── expired badges         ──► HistoryAdapter.clearExpiredBadges
+        └── ChunkPreloadController.ensureOneChunkAhead
+```
+
+- [`EventPlayer`](../../src/services/historyService/replay/eventPlayer.ts) advances on wall-clock
+  time from the moment `play()` is called, and dispatches every event whose `ts_us` is due.
+- [`ChunkPreloadController`](../../src/services/historyService/replay/chunkPreloadController.ts)
+  keeps one event chunk loaded ahead of the one playing. For each event chunk it loads, it also
+  loads the log chunks whose time range overlaps it (`findLogChunksInRange`).
+- [`ChunkLoader`](../../src/services/historyService/chunkLoader.ts) caches two event chunks and up to
+  ten log chunks.
+- At the end of a segment, the player waits; `tryRolloverToNextSegment` reads the next segment's
+  manifest and snapshot and appends its first chunk. The store is not re-hydrated: playback
+  continues from the current state.
+
+[`HistoryAdapter`](../../src/services/historyService/integration/historyAdapter.ts) turns each
+event into the same store actions as the Live path (see
+[Live and History share one store](overview.md#live-and-history-share-one-store)).
+
+## Seek
+
+`historyController.seek(tsUs)` rebuilds the state at `tsUs` instead of replaying the session from
+the start:
+
+1. **Cancel what is loading.** The preloader version is bumped; any read started before the seek is
+   ignored when it returns.
+2. **Pick the segment.** If `tsUs` is in another segment, `resolveSegmentSwitch` reads that
+   segment's manifest and snapshot.
+3. **Pick the chunk and the checkpoint.** `findEventChunkIndex` gives the chunk containing `tsUs`;
+   `findNearestCheckpoint` gives the last checkpoint at or before it.
+4. **Restore the base state.** With a checkpoint, `hydrateCheckpoint` replaces graph, PID
+   properties and metric definitions, and applies the checkpoint's `arg_state` on top of the
+   snapshot arguments. Without one, the segment snapshot is used. Time series (charts) are cleared.
+5. **Restore the logs.** The log view gets the last 500 logs (`MAX_LOGS_ON_SEEK`) up to `tsUs`,
+   taken from the log chunks that overlap the target chunk.
+6. **Replay silently.** The `session_stats` and `cpu_stats` of the previous chunk (or of the last
+   chunk of the previous segment), then every event of the target chunk up to `tsUs`, go through
+   the adapter in silent mode. One `flush(tsUs)` then writes the result to the store.
+7. **Resume.** The player is loaded with the remaining events of the chunk, paused at `tsUs`, and
+   the preloader restarts from that chunk.
+
+After a seek, charts start with at most the previous chunk and the current one, about 20 seconds.
+
+A checkpoint exists only for a chunk that follows a graph, PID or argument change. Between two
+checkpoints nothing structural changed, so the nearest checkpoint plus the target chunk is enough
+for the graph and the PIDs.
