@@ -22,7 +22,6 @@ export interface FiltersEvent extends BaseEvent {
 
 export interface SessionStatsEvent extends BaseEvent {
   message: 'session_stats';
-  all_packets_done: boolean;
   stats: SessionFilterStatistics[];
 }
 

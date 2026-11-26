@@ -17,7 +17,6 @@ const makeSnapshot = (): HistorySnapshot => ({
 const makeStatsEvent = (ts_us: number): SessionStatsEvent => ({
   ts_us,
   message: 'session_stats',
-  all_packets_done: false,
   stats: [],
 });
 

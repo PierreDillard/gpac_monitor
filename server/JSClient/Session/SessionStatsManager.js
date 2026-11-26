@@ -29,30 +29,6 @@ function SessionStatsManager(client) {
     };
 
     /**
-     * Compute if all filters with inputs have all PIDs EOS
-     * @param {Array} filters - Active filters to check
-     * @returns {boolean} true if all filters with inputs have all PIDs EOS
-     */
-    this.computeAllPacketsDone = function(filters) {
-        if (filters.length === 0) return false;
-
-        for (const f of filters) {
-        
-            if (f.nb_ipid === 0) continue;
-
-           
-            for (let i = 0; i < f.nb_ipid; i++) {
-                const eos = f.ipid_props(i, 'eos');
-                if (!eos) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    };
-
-    /**
      * Collect session statistics and send to client
      * Called by SessionManager on each tick
      */
@@ -64,7 +40,6 @@ function SessionStatsManager(client) {
         // Use cache to avoid redundant serialization for multiple clients
         const serialized = cacheManager.getOrSet('session_stats', 50, () => {
             const stats = [];
-            const filters = [];
 
             session.lock_filters(true);
             for (let i = 0; i < session.nb_filters; i++) {
@@ -72,7 +47,6 @@ function SessionStatsManager(client) {
                 if (f.is_destroyed()) continue;
                 if (is_hidden_filter(f)) continue;
 
-                filters.push(f);
                 const obj = {};
 
                 // Collect standard fields
@@ -96,15 +70,10 @@ function SessionStatsManager(client) {
                 stats.push(obj);
             }
 
-            // Compute global all_packets_done
-            const allFiltersEos = this.computeAllPacketsDone(filters);
-            const all_packets_done = session.last_task && allFiltersEos;
-
             session.lock_filters(false);
 
             return JSON.stringify({
                 message: 'session_stats',
-                all_packets_done,
                 ts_us: now,
                 stats
             });
