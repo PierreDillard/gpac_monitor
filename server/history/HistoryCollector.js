@@ -185,7 +185,6 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
         const rotated = this.writer.writeEvent(JSON.stringify({
             message: 'session_stats',
             ts_us,
-            all_packets_done: payload.all_packets_done,
             stats: enrichedStats,
         }), ts_us);
         this._lastEventTsUs = ts_us;

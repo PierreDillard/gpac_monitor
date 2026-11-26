@@ -46,7 +46,6 @@ const makeSnapshot = (): HistorySnapshot => ({
 const makePlayedStatsEvent = (): SessionStatsEvent => ({
   ts_us: 31_777_251,
   message: 'session_stats',
-  all_packets_done: true,
   stats: [
     {
       idx: 8,

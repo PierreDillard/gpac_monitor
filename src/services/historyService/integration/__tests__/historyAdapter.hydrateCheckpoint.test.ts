@@ -198,7 +198,6 @@ describe('HistoryAdapter.hydrateCheckpoint', () => {
       adapter.handleEvent({
         message: 'session_stats',
         ts_us,
-        all_packets_done: false,
         stats: [
           {
             idx: 0,
