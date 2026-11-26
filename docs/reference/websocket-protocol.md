@@ -143,7 +143,7 @@ sender, search the file for its name in quotes, such as `'session_stats'`.
 | `filters`                 | same                                                                                  | graph change, to every client                       | [`GraphManager.js`](../../server/GraphManager.js)                                                                                                                        |
 | `notification`            | `type` (`graph_changed`)                                                              | graph change, after `filters`                       | [`GraphManager.js`](../../server/GraphManager.js)                                                                                                                        |
 | `details`                 | `filter.idx`, `filter.gpac_args`                                                      | `filter_args_details`                               | [`ArgumentHandler.js`](../../server/JSClient/Filters/ArgumentHandler.js)                                                                                                 |
-| `session_stats`           | `ts_us`, `stats` (`DEFAULT_FILTER_FIELDS` per filter), `all_packets_done`             | `subscribe_session`                                 | [`SessionStatsManager.js`](../../server/JSClient/Session/SessionStatsManager.js)                                                                                         |
+| `session_stats`           | `ts_us`, `stats` (`DEFAULT_FILTER_FIELDS` per filter)                                 | `subscribe_session`                                 | [`SessionStatsManager.js`](../../server/JSClient/Session/SessionStatsManager.js)                                                                                         |
 | `session_metrics`         | `data` (metric definitions)                                                           | `subscribe_session`, when GPAC's definitions change | [`SessionStatsManager.js`](../../server/JSClient/Session/SessionStatsManager.js)                                                                                         |
 | `filter_stats`            | `idx`, `ts_us`, `FILTER_SUBSCRIPTION_FIELDS`, `ipids`, `opids`                        | `subscribe_filter`                                  | [`FilterManager.js`](../../server/JSClient/Filters/FilterManager.js)                                                                                                     |
 | `cpu_stats`               | `stats` (with `timestamp`)                                                            | `subscribe_cpu_stats`                               | [`CpuStatsManager.js`](../../server/JSClient/Sys/CpuStatsManager.js)                                                                                                     |
@@ -159,7 +159,6 @@ sender, search the file for its name in quotes, such as `'session_stats'`.
 
 Sent but not read by the Monitor:
 
-- `session_stats.all_packets_done`: always `false` over WebSocket.
 - `notification.description`: the browser accepts one, the server never sends it; the
   `graph_changed` notification has no text.
 - `log_config_changed`: received, but without effect in Live. The browser merges `logLevel` into a
