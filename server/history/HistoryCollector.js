@@ -119,16 +119,6 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
     const filtersTsUs = sys.clock_us();
     this.writer.addEventIndex(filtersTsUs, 'graph-change');
 
-    // Writes the initial full snapshot once.
-    if (!this.snapshotWritten) {
-        this.writeSnapshot({
-            ts_us: filtersTsUs,
-            command_line: null,
-            graph_v: graphVersion,
-            filters: eventFilters,
-        });
-    }
-
     // Writes the full "filters" event for history replay.
     const rotated = this.writer.writeEvent(JSON.stringify({
         message: 'filters',

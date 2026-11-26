@@ -1,7 +1,6 @@
 import * as std from 'std';
 import * as os from 'os';
 import { ChunkStream } from './helpers/ChunkStream.js';
-import { buildJournalPointer, serializeJournalIndex } from './helpers/journalIndex.js';
 import { CHUNK_DURATION_US, MAX_LOG_PER_CHUNK, MANIFEST_REFRESH_US } from '../config/history.config.js';
 
 function writeFileAtomic(path, content) {
@@ -46,9 +45,6 @@ function HistoryWriter(historyDir, sessionId) {
     this._sessionStartUs = null;
     this._lastEventUs = null;
     this._checkpoints = [];
-    this._eventsIndex = [];
-    this._journalTsUs = [];
-    this._journalTypes = [];
     this._lastManifestUs = null;
 
     this._init = function() {
@@ -71,31 +67,6 @@ function HistoryWriter(historyDir, sessionId) {
         this._lastEventUs = tsUs;
     };
 
-    this.addEventIndex = function(tsUs, type, metadata) {
-        if (!Number.isFinite(tsUs)) return;
-        this._eventsIndex.push(metadata ? { ts_us: tsUs, type, ...metadata } : { ts_us: tsUs, type });
-    };
-
-    // error/warning facts: columnar (parallel arrays), not an array of objects,
-    // so manifest/journal stay cheap to re-serialize even rewritten in full.
-    this.recordJournalFact = function(tsUs, type) {
-        if (!Number.isFinite(tsUs)) return;
-        this._journalTsUs.push(tsUs);
-        this._journalTypes.push(type);
-    };
-
-    this._writeJournalIndex = function() {
-        if (this._journalTsUs.length === 0) return;
-        writeFileAtomic(
-            `${dir}/journal_index.json`,
-            JSON.stringify(serializeJournalIndex(this._journalTsUs, this._journalTypes)) + '\n'
-        );
-    };
-
-    this._getJournalPointer = function() {
-        return buildJournalPointer(this._journalTsUs, this._journalTypes);
-    };
-
     this._writeManifest = function() {
         const manifest = {
             version: 1,
@@ -107,10 +78,7 @@ function HistoryWriter(historyDir, sessionId) {
             checkpoints: this._checkpoints,
             eventChunks: this._events ? this._events.getAllChunksIncludingOpen() : [],
             logChunks: this._logs ? this._logs.getAllChunksIncludingOpen() : [],
-            eventsIndex: [...this._eventsIndex].sort((a, b) => a.ts_us - b.ts_us),
-            journalIndex: this._getJournalPointer(),
         };
-        this._writeJournalIndex();
         writeFileAtomic(`${dir}/manifest.json`, JSON.stringify(manifest) + '\n');
         this._lastManifestUs = this._lastEventUs;
     };
