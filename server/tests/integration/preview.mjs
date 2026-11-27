@@ -92,6 +92,13 @@ const flags = frame.getUint32(12, true);
 if ((flags & keyframeFlag) === 0) fail(`first frame is not a keyframe (flags ${flags})`);
 console.log(`PVWC frame previewId ${framePreviewId} flags ${flags} size ${frame.byteLength}`);
 
+const graphIdx = new Set(filtersReply.filters.map((filter) => filter.idx));
+send('subscribe_session');
+const sessionReply = await waitForJson(socket, 'session_stats');
+const outOfGraph = sessionReply.stats.filter((filterStats) => !graphIdx.has(filterStats.idx));
+if (outOfGraph.length > 0) fail(`session_stats lists idx absent from the graph: ${outOfGraph.map((filterStats) => filterStats.idx)}`);
+console.log(`session_stats ${sessionReply.stats.length} filters, all in graph`);
+
 send('stop_pid_preview', target);
 const stoppedReply = await waitForJson(socket, 'preview_stopped');
 if (stoppedReply.previewId !== previewId) fail(`preview_stopped previewId ${stoppedReply.previewId}, expected ${previewId}`);

@@ -1,6 +1,6 @@
 import { DEFAULT_FILTER_FIELDS, UPDATE_INTERVALS } from '../config.js';
 import { cacheManager } from '../Cache/CacheManager.js';
-import { is_hidden_filter } from '../filterUtils.js';
+import { buildSessionStatsPayload } from './buildSessionStatsPayload.js';
 
 /**
  * SessionStatsManager - Manages session statistics collection
@@ -38,46 +38,11 @@ function SessionStatsManager(client) {
         this.lastSent = now;
 
         // Use cache to avoid redundant serialization for multiple clients
-        const serialized = cacheManager.getOrSet('session_stats', 50, () => {
-            const stats = [];
-
-            session.lock_filters(true);
-            for (let i = 0; i < session.nb_filters; i++) {
-                const f = session.get_filter(i);
-                if (f.is_destroyed()) continue;
-                if (is_hidden_filter(f)) continue;
-
-                const obj = {};
-
-                // Collect standard fields
-                for (const field of this.fields) {
-                    obj[field] = f[field];
-                }
-
-                // Calculate is_eos (all input PIDs are EOS)
-                let allInputsEos = f.nb_ipid > 0;
-                for (let j = 0; j < f.nb_ipid; j++) {
-                    if (!f.ipid_props(j, 'eos')) {
-                        allInputsEos = false;
-                        break;
-                    }
-                }
-                obj.is_eos = allInputsEos;
-
-                // Media timestamp of last packet sent (Fraction or null)
-                obj.last_ts_sent = f.last_ts_sent || null;
-
-                stats.push(obj);
-            }
-
-            session.lock_filters(false);
-
-            return JSON.stringify({
-                message: 'session_stats',
-                ts_us: now,
-                stats
-            });
-        });
+        const serialized = cacheManager.getOrSet('session_stats', 50, () => JSON.stringify({
+            message: 'session_stats',
+            ts_us: now,
+            stats: buildSessionStatsPayload(session, this.fields).stats
+        }));
 
         if (this.client.client) {
             this.client.client.send(serialized);
