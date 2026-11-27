@@ -50,17 +50,9 @@ function LogManager(client) {
         }
     };
 
-    this.handleLog = function(tool, level, message, thread_id, caller) {
+    this.handleLog = function(entry) {
 
-        this.pendingLogs.push({
-            timestamp: sys.clock_us(),
-            timestampMs: Date.now(),
-            tool,
-            level,
-            message: message?.length > 500 ? message.substring(0, 500) + '...' : message,
-            thread_id,
-            caller: caller?.idx !== undefined ? caller.idx : (caller?.name || null)
-        });
+        this.pendingLogs.push(entry);
 
         if (!this.batchTimer) {
             this.batchTimer = true;

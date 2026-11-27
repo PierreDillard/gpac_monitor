@@ -3,7 +3,7 @@ import { HistorySessionWriter } from './HistorySessionWriter.js';
 import { SnapshotBuilder } from './SnapshotBuilder.js';
 import { PidDataCollector } from '../JSClient/Filters/PID/PidDataCollector.js';
 import { logHub } from '../JSClient/Sys/Utils/LogHub.js';
-import { RATE_LIMIT_US, MAX_LOG_MESSAGE_LENGTH } from '../config/history.config.js';
+import { RATE_LIMIT_US } from '../config/history.config.js';
 
 const LOG_ID = '_hist_';
 const LOG_LEVEL_ERROR = 1;
@@ -267,15 +267,7 @@ this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.cl
         
     };
 
-    this.handleLog = function(tool, level, message, thread_id, caller) {        this.pendingLogs.push({
-            timestamp: sys.clock_us(),
-            tool, level,
-            message: message?.length > MAX_LOG_MESSAGE_LENGTH
-                ? message.substring(0, MAX_LOG_MESSAGE_LENGTH) + '...'
-                : message,
-            thread_id,
-            caller: caller?.idx !== undefined ? caller.idx : (caller?.name || null),
-        });
+    this.handleLog = function(entry) {        this.pendingLogs.push(entry);
         if (!this.logBatchTimer) {
             this.logBatchTimer = true;
             session.post_task(() => { this.flushLogs(); return false; });

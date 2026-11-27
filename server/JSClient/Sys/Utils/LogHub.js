@@ -1,4 +1,5 @@
 import { Sys as sys } from 'gpaccore';
+import { MAX_LOG_MESSAGE_LENGTH } from '../../../config/history.config.js';
 
 /** Ref-counted singleton owning sys.on_log — broadcasts to all subscribers */
 const logHub = {
@@ -15,7 +16,16 @@ const logHub = {
             sys.use_logx = true;
             sys.on_log = (tool, level, msg, tid, caller) => {
                 if (this.sending) return;
-                for (const manager of this.subscribers.values()) manager.handleLog(tool, level, msg, tid, caller);
+                const entry = {
+                    timestamp: sys.clock_us(),
+                    timestampMs: Date.now(),
+                    tool,
+                    level,
+                    message: msg?.length > MAX_LOG_MESSAGE_LENGTH ? msg.substring(0, MAX_LOG_MESSAGE_LENGTH) + '...' : msg,
+                    thread_id: tid,
+                    caller: caller?.idx !== undefined ? caller.idx : (caller?.name || null),
+                };
+                for (const manager of this.subscribers.values()) manager.handleLog(entry);
             };
         }
     },
