@@ -82,13 +82,28 @@ the original is reset.
 ## One screen, five widgets
 
 The application has a single screen and no router. The dashboard is a grid of widgets declared in
-[`src/components/widget/registry.ts`](../../src/components/widget/registry.ts): `Session Filters`,
-`Pipeline Graph`, `System Metrics`, `System Logs` and `Previews`. Each one maps to a folder under
-[`src/components/views/`](../../src/components/views/).
+[`src/components/widget/registry.ts`](../../src/components/widget/registry.ts). Each one lives in
+its own folder under [`src/components/views/`](../../src/components/views/). The folder name is not
+always the widget title:
+
+| Widget          | Folder                                                              | Entry component          |
+| --------------- | ------------------------------------------------------------------- | ------------------------ |
+| Session Filters | [`views/stats-session/`](../../src/components/views/stats-session/) | `session-overview/entry` |
+| Pipeline Graph  | [`views/graph/`](../../src/components/views/graph/)                 | `GraphMonitor`           |
+| System Metrics  | [`views/cpu/`](../../src/components/views/cpu/)                     | `MetricsMonitor`         |
+| System Logs     | [`views/logs/`](../../src/components/views/logs/)                   | `LogsMonitor`            |
+| Previews        | [`views/previews/`](../../src/components/views/previews/)           | `PreviewsMonitor`        |
+
+Hooks used by a single widget sit in its folder, under `hooks/`. Hooks shared by several widgets sit
+in [`src/shared/hooks/`](../../src/shared/hooks/).
 
 The header, the session picker, the sidebar and the History timeline sit outside the grid. They are
 mounted directly in
-[`DashboardLayout.tsx`](../../src/components/layout/header/DashboardLayout.tsx).
+[`DashboardLayout.tsx`](../../src/components/layout/header/DashboardLayout.tsx). The sidebar
+content (filter arguments, PID properties) lives in
+[`src/components/filters-args/`](../../src/components/filters-args/) and
+[`src/components/ipid-properties/`](../../src/components/ipid-properties/); the session picker and
+the timeline live in [`src/components/history/`](../../src/components/history/).
 
 ## What can I break?
 
