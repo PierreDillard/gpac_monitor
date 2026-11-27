@@ -1,8 +1,11 @@
 import { DEFAULT_FILTER_FIELDS } from '../config.js';
+import { is_hidden_filter } from '../filterUtils.js';
 
 /**
  * Collect session statistics payload from GPAC session.
  * Pure data function — no WS, no client, no history coupling.
+ * Destroyed and hidden filters (monitor-owned, e.g. preview sinks) are skipped,
+ * so live and recorded stats list the same filters as the graph.
  *
  * @param {object} session - GPAC session global
  * @param {string[]} [fields] - Filter fields to collect (defaults to DEFAULT_FILTER_FIELDS)
@@ -16,6 +19,7 @@ function buildSessionStatsPayload(session, fields) {
     for (let i = 0; i < session.nb_filters; i++) {
         const f = session.get_filter(i);
         if (f.is_destroyed()) continue;
+        if (is_hidden_filter(f)) continue;
 
         const obj = {};
         for (const field of resolvedFields) obj[field] = f[field];
