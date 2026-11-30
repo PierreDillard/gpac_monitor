@@ -2,18 +2,6 @@ import { GpacServiceState } from './service.types';
 
 export const filterMethods = {
   /**
-   * Subscribe to filter arguments updates
-   */
-  async subscribeToFilterArgs(
-    state: GpacServiceState,
-    idx: number,
-  ): Promise<void> {
-    return state.messageHandler
-      .getFilterArgsHandler()
-      .subscribeToFilterArgs(idx);
-  },
-
-  /**
    * Update filter argument value
    */
   async updateFilterArg(

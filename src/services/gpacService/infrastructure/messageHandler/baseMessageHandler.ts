@@ -214,7 +214,6 @@ export class BaseMessageHandler {
 
   private handleDetailsMessage(data: DetailsMessage): void {
     if (!data.filter) return;
-    this.filterArgsHandler.handleFilterArgs(data);
     if (data.filter.gpac_args) {
       this.callbacks.onFilterArgs({
         [String(data.filter.idx)]: data.filter.gpac_args,

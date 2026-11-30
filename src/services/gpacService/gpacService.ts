@@ -172,10 +172,6 @@ export class GpacService implements IGpacCommunication {
   // ============================================================================
   // FILTER OPERATIONS
   // ============================================================================
-  public async subscribeToFilterArgs(idx: number): Promise<void> {
-    return filterMethods.subscribeToFilterArgs(this.state, idx);
-  }
-
   public async updateFilterArg(
     idx: number,
     name: string,

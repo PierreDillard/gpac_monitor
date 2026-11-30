@@ -28,7 +28,6 @@ import { useGraphConnection } from '../connection/useGraphConnection';
 import { useGraphHandlers } from '../interaction/useGraphHandlers';
 import { useGraphNotifications } from '../interaction/useGraphNotifications';
 import { useDataSource } from '@/services/dataSource/DataSourceContext';
-import { useFilterArgs } from '../interaction/useFilterArgs';
 
 const useGraphMonitor = () => {
   const dispatch = useAppDispatch();
@@ -73,8 +72,6 @@ const useGraphMonitor = () => {
   const { retryConnection } = useGraphConnection({
     setConnectionError,
   });
-
-  const { getFilterArgs, hasFilterArgs } = useFilterArgs();
 
   // Handle node click to select filter and open overview
   const handleNodeSelect = useCallback(
@@ -199,8 +196,6 @@ const useGraphMonitor = () => {
     handleEdgesChange,
     handleNodeClick,
     handleEdgeClick,
-    getFilterArgs,
-    hasFilterArgs,
   };
 };
 

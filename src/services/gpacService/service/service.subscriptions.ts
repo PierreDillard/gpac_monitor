@@ -17,7 +17,7 @@ export const subscriptionMethods = {
 
   /**
    * Subscribe to GPAC data updates
-   * Supports SESSION_STATS, FILTER_STATS, CPU_STATS, LOGS, FILTER_ARGS_DETAILS
+   * Supports SESSION_STATS, FILTER_STATS, CPU_STATS, LOGS
    */
   async subscribe<T = unknown>(
     state: GpacServiceState,
@@ -85,22 +85,6 @@ export const subscriptionMethods = {
           .subscribeToLogs(config.logLevel as GpacLogConfig)
           .catch(() => {});
         return () => {};
-
-      case SubscriptionType.FILTER_ARGS_DETAILS:
-        if (typeof config.filterIdx !== 'number') {
-          throw new Error(
-            'filterIdx is required for FILTER_ARGS_DETAILS subscription',
-          );
-        }
-        return state.messageHandler
-          .getFilterArgsHandler()
-          .subscribeToFilterArgsDetails(config.filterIdx, (data) => {
-            callback({
-              data: data as T,
-              timestamp: Date.now(),
-              subscriptionId,
-            });
-          });
 
       default:
         throw new Error(`Unsupported subscription type: ${config.type}`);

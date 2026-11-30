@@ -1,9 +1,4 @@
-import { DetailsMessage } from '@/services/ws/types';
-
 import { MessageHandlerDependencies } from './types';
-import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
-import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
-import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 
 export class FilterArgsHandler {
   constructor(
@@ -11,39 +6,18 @@ export class FilterArgsHandler {
     private isLoaded: () => boolean,
   ) {}
 
-  private lifecycle = new SubscriptionLifecycle<number>();
-  private filterArgsSubscribables = new Map<
-    number,
-    UpdatableSubscribable<GpacArgument[]>
-  >();
-
   private ensureLoaded(): void {
     if (!this.isLoaded()) {
       throw new Error('Service not loaded');
     }
   }
 
-  public subscribeToFilterArgs(idx: number): Promise<void> {
+  public requestFilterArgs(idx: number): Promise<void> {
     this.ensureLoaded();
-    return this.lifecycle.subscribe(idx, () =>
-      this.dependencies.send({
-        type: 'filter_args_details',
-        idx,
-      }),
-    );
-  }
-
-  public handleFilterArgs(data: DetailsMessage): void {
-    if (data.filter.idx === undefined) {
-      return;
-    }
-
-    const filterIdx = data.filter.idx;
-    const subscribable = this.filterArgsSubscribables.get(filterIdx);
-
-    if (subscribable && data.filter.gpac_args) {
-      subscribable.updateDataAndNotify(data.filter.gpac_args);
-    }
+    return this.dependencies.send({
+      type: 'filter_args_details',
+      idx,
+    });
   }
 
   public async updateFilterArg(
@@ -87,41 +61,5 @@ export class FilterArgsHandler {
     } else {
       console.log(message);
     }
-  }
-
-  public subscribeToFilterArgsDetails(
-    filterIdx: number,
-    callback: (args: GpacArgument[]) => void,
-  ): () => void {
-    this.ensureLoaded();
-
-    let subscribable = this.filterArgsSubscribables.get(filterIdx);
-    const isFirstSubscriber = !subscribable;
-
-    if (!subscribable) {
-      subscribable = new UpdatableSubscribable<GpacArgument[]>([]);
-      this.filterArgsSubscribables.set(filterIdx, subscribable);
-    }
-    const activeSubscribable = subscribable;
-
-    const unsubscribe = activeSubscribable.subscribe(callback, {
-      immediate: false,
-    });
-
-    if (isFirstSubscriber) {
-      this.subscribeToFilterArgs(filterIdx);
-    }
-
-    return () => {
-      unsubscribe();
-      if (!activeSubscribable.hasSubscribers) {
-        this.filterArgsSubscribables.delete(filterIdx);
-      }
-    };
-  }
-
-  public cleanup(): void {
-    this.lifecycle.cleanup();
-    this.filterArgsSubscribables.clear();
   }
 }
