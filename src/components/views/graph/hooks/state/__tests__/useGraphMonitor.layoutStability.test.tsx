@@ -32,10 +32,6 @@ vi.mock('../../interaction/useGraphNotifications', () => ({
   useGraphNotifications: vi.fn(),
 }));
 
-vi.mock('../../interaction/useFilterArgs', () => ({
-  useFilterArgs: () => ({ getFilterArgs: vi.fn(), hasFilterArgs: vi.fn() }),
-}));
-
 vi.mock('@/services/dataSource/DataSourceContext', () => ({
   useDataSource: () => ({ mode: 'live' }),
 }));

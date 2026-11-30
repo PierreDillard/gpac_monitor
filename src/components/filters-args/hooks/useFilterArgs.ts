@@ -9,9 +9,9 @@ const NO_ARGS: GpacArgument[] = [];
 
 /**
  * Read filter argument values from Redux, in live and history.
- * In live, also request the filter's arguments while the panel is open.
+ * In live, also request the filter's arguments when the panel opens.
  */
-export const useFilterArgsSubscription = (filterIdx: number | undefined) => {
+export const useFilterArgs = (filterIdx: number | undefined) => {
   const gpacService = useGpacService();
   const { isHistory } = useDataMode();
   const args = useAppSelector((state) =>
@@ -22,9 +22,10 @@ export const useFilterArgsSubscription = (filterIdx: number | undefined) => {
 
   useEffect(() => {
     if (filterIdx === undefined || isHistory) return;
-    return gpacService
+    gpacService
       .getFilterArgsHandler()
-      .subscribeToFilterArgsDetails(filterIdx, () => {});
+      .requestFilterArgs(filterIdx)
+      .catch(() => {});
   }, [filterIdx, gpacService, isHistory]);
 
   return args ?? NO_ARGS;

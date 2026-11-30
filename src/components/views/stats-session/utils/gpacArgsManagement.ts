@@ -5,7 +5,7 @@ import { setSidebarContent } from '@/shared/store/slices/layoutSlice';
 /**
  * Creates a handler for opening filter settings in PropertiesPanel
  * Responsibility: Redux state update only
- * Note: The WebSocket subscription is handled by useFilterArgsSubscription hook
+ * Note: The arguments request is sent by the useFilterArgs hook
  */
 export function createOpenPropertiesHandler(dispatch: Dispatch) {
   return (filter: EnrichedFilterOverview) => {
