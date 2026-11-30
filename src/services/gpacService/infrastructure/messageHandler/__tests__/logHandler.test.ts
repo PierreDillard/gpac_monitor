@@ -31,6 +31,28 @@ describe('LogHandler', () => {
     expect(onLogSubscriptionChange).toHaveBeenCalledWith(true);
   });
 
+  it('sends subscribe_logs once per connection and again after a disconnect cleanup', async () => {
+    const dependencies = makeDependencies();
+    const onLogSubscriptionChange = vi.fn();
+    const handler = new LogHandler(dependencies, () => true, {
+      onLogSubscriptionChange,
+    } as any);
+    const subscribeLogsCalls = () =>
+      (dependencies.send as any).mock.calls.filter(
+        ([message]: [{ type: string }]) => message.type === 'subscribe_logs',
+      ).length;
+
+    await handler.subscribeToLogs('all@warning');
+    await handler.subscribeToLogs('all@warning');
+    expect(subscribeLogsCalls()).toBe(1);
+
+    handler.cleanup();
+    expect(onLogSubscriptionChange).toHaveBeenLastCalledWith(false);
+
+    await handler.subscribeToLogs('all@warning');
+    expect(subscribeLogsCalls()).toBe(2);
+  });
+
   it('handleLogBatch forwards the batch to onLogsUpdate untouched', () => {
     const dependencies = makeDependencies();
     const onLogsUpdate = vi.fn();

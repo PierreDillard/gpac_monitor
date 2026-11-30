@@ -53,5 +53,7 @@ export class LogHandler {
 
   public cleanup(): void {
     this.lifecycle.cleanup();
+    this.isSubscribed = false;
+    this.callbacks?.onLogSubscriptionChange?.(false);
   }
 }
