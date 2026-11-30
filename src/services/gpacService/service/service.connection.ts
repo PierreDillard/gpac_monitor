@@ -21,7 +21,7 @@ export const connectionMethods = {
   },
 
   /**
-   * Check if service is loaded and connected
+   * Check if the WebSocket is connected
    */
   isLoaded(state: GpacServiceState): boolean {
     return state.connectionManager.isConnected();
