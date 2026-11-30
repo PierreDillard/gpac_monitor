@@ -28,6 +28,15 @@ const makeWrapper =
     <Provider store={store}>{children}</Provider>
   );
 
+const setStatus = (
+  store: ReturnType<typeof makeStore>,
+  status: ConnectionStatus,
+) => {
+  act(() => {
+    store.dispatch(updateConnectionStatus({ id: 'default', status }));
+  });
+};
+
 describe('useServiceReady — history mode must never open the live WS', () => {
   beforeEach(() => {
     vi.mocked(gpacService.ready).mockClear();
@@ -35,23 +44,28 @@ describe('useServiceReady — history mode must never open the live WS', () => {
 
   it('does not call gpacService.ready in history mode', () => {
     mockUseDataSource.mockReturnValue({ mode: 'history' });
+    const store = makeStore();
     const { result } = renderHook(() => useServiceReady(), {
-      wrapper: makeWrapper(makeStore()),
+      wrapper: makeWrapper(store),
     });
+    setStatus(store, ConnectionStatus.CONNECTED);
 
     expect(gpacService.ready).not.toHaveBeenCalled();
     expect(result.current.isReady).toBe(false);
-    expect(result.current.isLoading).toBe(false);
   });
 
-  it('calls gpacService.ready with the active address in live mode', async () => {
+  it('calls gpacService.ready with the active address in live mode', () => {
     mockUseDataSource.mockReturnValue({ mode: 'live' });
+    const store = makeStore();
     const { result } = renderHook(() => useServiceReady(), {
-      wrapper: makeWrapper(makeStore()),
+      wrapper: makeWrapper(store),
     });
 
-    await waitFor(() => expect(result.current.isReady).toBe(true));
     expect(gpacService.ready).toHaveBeenCalledWith('ws://localhost:6363');
+    expect(result.current.isReady).toBe(false);
+
+    setStatus(store, ConnectionStatus.CONNECTED);
+    expect(result.current.isReady).toBe(true);
   });
 });
 
@@ -61,62 +75,29 @@ describe('useServiceReady — WS disconnect invalidates readiness', () => {
     mockUseDataSource.mockReturnValue({ mode: 'live' });
   });
 
-  it('returns to not ready when the active connection disconnects', async () => {
+  it('returns to not ready when the active connection disconnects', () => {
     const store = makeStore();
     const { result } = renderHook(() => useServiceReady(), {
       wrapper: makeWrapper(store),
     });
-    act(() => {
-      store.dispatch(
-        updateConnectionStatus({
-          id: 'default',
-          status: ConnectionStatus.CONNECTED,
-        }),
-      );
-    });
-    await waitFor(() => expect(result.current.isReady).toBe(true));
+    setStatus(store, ConnectionStatus.CONNECTED);
+    expect(result.current.isReady).toBe(true);
 
-    act(() => {
-      store.dispatch(
-        updateConnectionStatus({
-          id: 'default',
-          status: ConnectionStatus.DISCONNECTED,
-        }),
-      );
-    });
-
+    setStatus(store, ConnectionStatus.DISCONNECTED);
     expect(result.current.isReady).toBe(false);
   });
 
-  it('does not call gpacService.ready again after a disconnect', async () => {
+  it('does not call gpacService.ready again after a disconnect', () => {
     const store = makeStore();
-    const { result } = renderHook(() => useServiceReady(), {
-      wrapper: makeWrapper(store),
-    });
-    act(() => {
-      store.dispatch(
-        updateConnectionStatus({
-          id: 'default',
-          status: ConnectionStatus.CONNECTED,
-        }),
-      );
-    });
-    await waitFor(() => expect(result.current.isReady).toBe(true));
-
-    act(() => {
-      store.dispatch(
-        updateConnectionStatus({
-          id: 'default',
-          status: ConnectionStatus.DISCONNECTED,
-        }),
-      );
-    });
+    renderHook(() => useServiceReady(), { wrapper: makeWrapper(store) });
+    setStatus(store, ConnectionStatus.CONNECTED);
+    setStatus(store, ConnectionStatus.DISCONNECTED);
 
     expect(gpacService.ready).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('useServiceReady — a failed check is retried when the WS opens', () => {
+describe('useServiceReady — a failed check does not block readiness', () => {
   beforeEach(() => {
     vi.mocked(gpacService.ready).mockClear();
     mockUseDataSource.mockReturnValue({ mode: 'live' });
@@ -128,18 +109,10 @@ describe('useServiceReady — a failed check is retried when the WS opens', () =
     const { result } = renderHook(() => useServiceReady(), {
       wrapper: makeWrapper(store),
     });
-    await waitFor(() => expect(result.current.error).not.toBeNull());
+    await waitFor(() => expect(gpacService.ready).toHaveBeenCalledTimes(1));
+    expect(result.current.isReady).toBe(false);
 
-    act(() => {
-      store.dispatch(
-        updateConnectionStatus({
-          id: 'default',
-          status: ConnectionStatus.CONNECTED,
-        }),
-      );
-    });
-
-    await waitFor(() => expect(result.current.isReady).toBe(true));
-    expect(result.current.error).toBeNull();
+    setStatus(store, ConnectionStatus.CONNECTED);
+    expect(result.current.isReady).toBe(true);
   });
 });
