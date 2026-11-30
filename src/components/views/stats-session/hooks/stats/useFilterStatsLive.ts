@@ -8,7 +8,6 @@ import type { FilterStatsResult } from './types';
 export function useFilterStatsLive(
   filterId: number | undefined,
   enabled = true,
-  interval = 1000,
 ): FilterStatsResult {
   const [stats, setStats] = useState<MonitoredFilterStats | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -37,7 +36,6 @@ export function useFilterStatsLive(
           {
             type: SubscriptionType.FILTER_STATS,
             filterIdx: filterId,
-            interval,
           },
           (result) => {
             if (result.data && isMounted) {
@@ -64,7 +62,7 @@ export function useFilterStatsLive(
       isMounted = false;
       if (unsubscribe) unsubscribe();
     };
-  }, [filterId, enabled, interval, handleUpdate]);
+  }, [filterId, enabled, handleUpdate]);
 
   return { stats, isLoading, isSubscribed: !!stats };
 }

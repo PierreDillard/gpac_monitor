@@ -3,7 +3,7 @@ import { gpacService } from '@/services/gpacService';
 import { SubscriptionType } from '@/types/communication/subscription';
 import { useServiceReady } from '@/shared/hooks/connection/useServiceReady';
 
-export function useCPUStatsLive(enabled: boolean, interval: number): void {
+export function useCPUStatsLive(enabled: boolean): void {
   const { isReady } = useServiceReady({ enabled });
   const unsubscribeRef = useRef<(() => void) | null>(null);
 
@@ -15,7 +15,7 @@ export function useCPUStatsLive(enabled: boolean, interval: number): void {
     const setup = async () => {
       try {
         const unsub = await gpacService.subscribe(
-          { type: SubscriptionType.CPU_STATS, interval },
+          { type: SubscriptionType.CPU_STATS },
           () => {},
         );
         if (isMounted) {
@@ -35,5 +35,5 @@ export function useCPUStatsLive(enabled: boolean, interval: number): void {
       unsubscribeRef.current?.();
       unsubscribeRef.current = null;
     };
-  }, [enabled, isReady, interval]);
+  }, [enabled, isReady]);
 }

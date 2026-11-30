@@ -7,7 +7,6 @@ export enum SubscriptionType {
 
 export interface SubscriptionConfig {
   type: SubscriptionType;
-  interval?: number;
   filterIdx?: number;
   filterName?: string;
   argumentName?: string;

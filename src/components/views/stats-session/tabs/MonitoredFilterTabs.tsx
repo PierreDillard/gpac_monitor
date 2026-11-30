@@ -94,7 +94,7 @@ export const MonitoredFilterContent: React.FC<MonitoredFilterTabProps> = ({
   }, [dispatch]);
 
   // Subscribe to live stats when tab is active
-  const { stats, isLoading } = useFilterStats(filter.idx, isActive, 1000);
+  const { stats, isLoading } = useFilterStats(filter.idx, isActive);
 
   const parsedStatus = useAppSelector((state) =>
     selectParsedStatus(state, filter.idx),
