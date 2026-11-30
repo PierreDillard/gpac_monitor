@@ -13,7 +13,7 @@ sequenceDiagram
   S->>B: monitor_config
 
   Note over B,S: Subscription (example)
-  B->>S: subscribe_session 
+  B->>S: subscribe_session
   loop every 1000 ms
     S->>B: session_stats
   end
@@ -97,13 +97,25 @@ for all of them), search the file for its name in quotes, such as `'filter_args_
 | `subscribe_cpu_stats`     | —                                                                       | [`cpuStatsHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/cpuStatsHandler.ts)         |
 | `unsubscribe_cpu_stats`   | —                                                                       | [`cpuStatsHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/cpuStatsHandler.ts)         |
 | `subscribe_logs`          | `logLevel`                                                              | [`logHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/logHandler.ts)                   |
-| `unsubscribe_logs`        | —                                                                       | [`logHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/logHandler.ts)                   |
 | `update_log_level`        | `logLevel`                                                              | [`logHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/logHandler.ts)                   |
 | `get_command_line`        | —                                                                       | [`commandLineHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/commandLineHandler.ts)   |
 | `start_pid_preview`       | `idx`, `name`, `direction`, `pidIdx`, `previewId`, `maxKeyframesPerSec` | [`previewEntry.ts`](../../src/services/gpacService/infrastructure/messageHandler/preview/previewEntry.ts)       |
 | `stop_pid_preview`        | `idx`, `direction`, `pidIdx`                                            | [`previewEntry.ts`](../../src/services/gpacService/infrastructure/messageHandler/preview/previewEntry.ts)       |
 | `list_sessions` (History) | —                                                                       | [`WsSessionFileReader.ts`](../../src/services/historyService/sessionFileReader/WsSessionFileReader.ts)          |
 | `read_file` (History)     | `sessionId`, `file`                                                     | [`WsSessionFileReader.ts`](../../src/services/historyService/sessionFileReader/WsSessionFileReader.ts)          |
+
+### Logs stay subscribed for the whole connection
+
+The Monitor never sends `unsubscribe_logs`; the server still accepts it. The System Logs widget
+sends `subscribe_logs` once per connection, when it opens (`SubscriptionType.LOGS` in
+[`service.subscriptions.ts`](../../src/services/gpacService/service/service.subscriptions.ts),
+`isSubscribed` in
+[`logHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/logHandler.ts)).
+Closing the widget keeps the stream running: the log counters in the header (errors, warnings,
+info) read the logs in the store, so they keep counting while the widget is closed
+([`LogCounters.tsx`](../../src/components/layout/header/LogCounters.tsx)). A new connection, for
+example after GPAC restarts, subscribes again when System Logs opens on it. Stats streams work the
+other way: closing the last widget that shows a stream unsubscribes it.
 
 ### Stats subscriptions take no option
 
@@ -125,8 +137,10 @@ per-client option would need its own cache key.
 
 ### `update_arg`: no reply
 
-The browser sends the new value and the server sends no reply to this request
-([`server/JSClient/Filters/ArgumentHandler.js`](../../server/JSClient/Filters/ArgumentHandler.js)).
+The server sends no reply and no error to this request: a failure is only printed in the GPAC
+console (`updateArgument` in
+[`server/JSClient/Filters/ArgumentHandler.js`](../../server/JSClient/Filters/ArgumentHandler.js)).
+The new value reaches every client, the sender included, through `filter_arg_updated`.
 
 ## Responses
 
@@ -161,18 +175,18 @@ Sent but not read by the Monitor:
 
 - `notification.description`: the browser accepts one, the server never sends it; the
   `graph_changed` notification has no text.
-- `log_config_changed`: received, but without effect in Live. The browser merges `logLevel` into a
-  log status that only a `log_status` response would initialize (`handleLogConfigChanged` in
-  [`src/services/gpacService/infrastructure/messageHandler/logHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/logHandler.ts)),
-  and the Monitor never sends `get_log_status`
-  ([`server/JSClient/Messaging/MessageHandler.js`](../../server/JSClient/Messaging/MessageHandler.js)).
+- `log_config_changed`: received and ignored in Live (`'log_config_changed'` in
+  [`baseMessageHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/baseMessageHandler.ts)).
   The Logs view shows the levels this browser chose. GPAC has a single log level for the whole
   session, shared by every client: when another client changes it, this browser keeps showing its
   own choice, while GPAC uses the new level (`setLogLevel` in
   [`server/JSClient/Sys/Utils/LogHub.js`](../../server/JSClient/Sys/Utils/LogHub.js)).
 
-`filter_pid_reconfigured` carries only indexes: the browser fetches what it needs with its own
-requests. `filter_arg_updated` also carries the new values. It is not sent when a filter rewrites its
+`filter_pid_reconfigured` carries only indexes: the browser shows a change badge on those filters
+for 3 seconds (`useFilterChangeStatusLive` in
+[`src/shared/hooks/filters/filterChangeStatus/`](../../src/shared/hooks/filters/filterChangeStatus/))
+and requests nothing. New PID values arrive with the next `filter_stats` of a monitored filter.
+`filter_arg_updated` also carries the new values. It is not sent when a filter rewrites its
 own arguments while reconfiguring a PID (for example `vout` `speed`): the browser gets those values
 only from the next `details`, when the arguments panel is reopened.
 

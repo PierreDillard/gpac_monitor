@@ -45,7 +45,7 @@ flowchart LR
 | Mode             | [`src/services/dataSource/`](../../src/services/dataSource/)         | Decides once, at page load, whether the tab is Live or History. Read through [`useDataMode`](../../src/shared/hooks/data/useDataMode.ts).                                                          |
 | Store            | [`src/shared/store/`](../../src/shared/store/)                       | Redux slices, actions and selectors shared by both modes.                                                                                                                                          |
 | UI               | [`src/components/`](../../src/components/)                           | Layout, widget registry, one folder per widget under `views/`. No business logic.                                                                                                                  |
-| Workers          | [`src/workers/`](../../src/workers/)                                 | Heavy work off the main thread: log and filter-stats parsing, preview decoding.                                                                                                                    |
+| Workers          | [`src/workers/`](../../src/workers/)                                 | Heavy work off the main thread: filter-stats parsing, preview decoding.                                                                                                                            |
 | Utilities        | [`src/utils/`](../../src/utils/)                                     | Pure functions: formatting, charts, graph building, status parsing.                                                                                                                                |
 
 ## Live and History share one store
@@ -54,27 +54,18 @@ Both modes write into the same Redux store with the same actions. A widget reads
 selectors and does not know where the data came from. Rendering, charts and selectors are
 therefore written once.
 
-One Live flow does not go through the store today:
-
-| Data                   | Live                                                                                                                                        | History     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Filter argument values | WebSocket subscription → local state of [`useFilterArgsSubscription`](../../src/components/filters-args/hooks/useFilterArgsSubscription.ts) | Redux store |
-
-For it, the hook picks the Live or History source according to the mode.
-
 Live and History never run in the same tab. The **History** button in the header opens the current
 URL with `?mode=history` in a new tab. That tab has its own store and its own WebSocket connection,
 with no synchronisation between tabs: a replay cannot alter the Live view.
 
 ## Who owns what
 
-| Information                                                           | Owner                                                                                                                                                     |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Graph, filter and session stats, CPU and memory stats, statuses, logs | Redux store, written by `storeIntegration.ts` (Live) or `HistoryAdapter` (History)                                                                        |
-| Filter argument values (Live only)                                    | The subscribing arguments hook                                                                                                                            |
-| Current mode                                                          | [`DataSourceContext`](../../src/services/dataSource/DataSourceContext.tsx), from the page URL                                                             |
-| A recorded session                                                    | Its files on disk, written by the GPAC-side server only                                                                                                   |
-| Protocol version                                                      | [`src/services/ws/protocolVersion.ts`](../../src/services/ws/protocolVersion.ts) and [`server/config/live.config.js`](../../server/config/live.config.js) |
+| Information                                                                             | Owner                                                                                                                                                     |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Graph, filter and session stats, CPU and memory stats, statuses, logs, filter arguments | Redux store, written by `storeIntegration.ts` (Live) or `HistoryAdapter` (History)                                                                        |
+| Current mode                                                                            | [`DataSourceContext`](../../src/services/dataSource/DataSourceContext.tsx), from the page URL                                                             |
+| A recorded session                                                                      | Its files on disk, written by the GPAC-side server only                                                                                                   |
+| Protocol version                                                                        | [`src/services/ws/protocolVersion.ts`](../../src/services/ws/protocolVersion.ts) and [`server/config/live.config.js`](../../server/config/live.config.js) |
 
 Read from the owner. A copy (a local cache, a field mirroring the store) stays correct only until
 the original is reset.
