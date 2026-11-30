@@ -83,14 +83,6 @@ function MessageHandler(client) {
                         this.client.logManager.updateLogLevel(logLevel);
                     },
 
-                    'get_log_status': () => {
-                        const status = this.client.logManager.getStatus();
-                        this.client.client.send(JSON.stringify({
-                            message: 'log_status',
-                            status: status
-                        }));
-                    },
-
                     'get_command_line': () => {
                         this.client.commandLineManager.sendCommandLine();
                     },

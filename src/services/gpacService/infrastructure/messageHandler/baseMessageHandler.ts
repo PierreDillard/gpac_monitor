@@ -15,8 +15,6 @@ import { CommandLineHandler } from './commandLineHandler';
 import { PreviewHandler } from './preview/previewHandler';
 import {
   LogBatchResponse,
-  LogStatusResponse,
-  LogConfigChangedResponse,
   IncomingWsMessage,
   FiltersMessage,
   DetailsMessage,
@@ -138,11 +136,7 @@ export class BaseMessageHandler {
       case 'log_batch':
         this.handleLogBatchMessage(data);
         break;
-      case 'log_status':
-        this.handleLogStatusMessage(data);
-        break;
       case 'log_config_changed':
-        this.handleLogConfigChangedMessage(data);
         break;
       case 'command_line_response':
         this.commandLineHandler.handleCommandLineResponse(data);
@@ -269,18 +263,6 @@ export class BaseMessageHandler {
   private handleLogBatchMessage(data: LogBatchResponse): void {
     if (data.logs && Array.isArray(data.logs)) {
       this.messageBatcher.addLogBatch(data);
-    }
-  }
-
-  private handleLogStatusMessage(data: LogStatusResponse): void {
-    if (data.status) {
-      this.logHandler.handleLogStatus(data.status);
-    }
-  }
-
-  private handleLogConfigChangedMessage(data: LogConfigChangedResponse): void {
-    if (data.logLevel) {
-      this.logHandler.handleLogConfigChanged(data.logLevel);
     }
   }
 
