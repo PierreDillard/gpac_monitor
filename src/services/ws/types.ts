@@ -1,6 +1,5 @@
 import {
   GpacLogEntry,
-  LogManagerStatus,
   GpacLogConfig,
 } from '@/types/domain/gpac/log-types';
 import type {
@@ -88,11 +87,6 @@ export interface LogBatchResponse {
   logs: GpacLogEntry[];
 }
 
-export interface LogStatusResponse {
-  message: 'log_status';
-  status: LogManagerStatus;
-}
-
 export interface LogConfigChangedResponse {
   message: 'log_config_changed';
   logLevel: GpacLogConfig;
@@ -127,7 +121,6 @@ export type IncomingWsMessage =
   | CpuStatsMessage
   | FilterStatsMessage
   | LogBatchResponse
-  | LogStatusResponse
   | LogConfigChangedResponse
   | CommandLineResponseMessage
   | SessionEndMessage

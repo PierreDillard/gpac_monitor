@@ -29,7 +29,7 @@ function makeStats(
 
 describe('filterStatsWorker', () => {
   let postMessageMock: ReturnType<typeof vi.fn>;
-  // FilterStatsProcessor isn't exported (unlike LogProcessor in logWorker.ts) —
+  // FilterStatsProcessor isn't exported —
   // captured directly from self.addEventListener('message', ...) instead of
   // self.dispatchEvent(), which would accumulate listeners across re-imports
   // (vi.resetModules() clears the module cache, not the global listener registry).

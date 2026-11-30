@@ -1,4 +1,3 @@
-import { Sys as sys } from 'gpaccore';
 import { logHub } from './Utils/LogHub.js';
 
 /**
@@ -75,14 +74,6 @@ function LogManager(client) {
         } catch (error) {
             console.error("LogManager: Failed to update log level:", error);
         }
-    };
-
-    this.getStatus = function() {
-        return {
-            isSubscribed: this.isSubscribed,
-            logLevel: this.logLevel,
-            currentLogConfig: sys.get_logs()
-        };
     };
 
     this.flushPendingLogs = function() {

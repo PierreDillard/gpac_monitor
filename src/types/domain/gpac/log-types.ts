@@ -79,18 +79,6 @@ export interface GpacLogEntry {
 }
 
 /**
- * Log manager status information
- */
-export interface LogManagerStatus {
-  /** Whether log capturing is active */
-  isSubscribed: boolean;
-  /** Current log level configuration */
-  logLevel: GpacLogConfig;
-  /** Current GPAC log configuration */
-  currentLogConfig: string;
-}
-
-/**
  * Log subscription message payload
  */
 export interface LogSubscriptionMessage {
@@ -116,28 +104,12 @@ export interface LogLevelUpdateMessage {
 }
 
 /**
- * Log status request message payload
- */
-export interface LogStatusRequestMessage {
-  message: 'get_log_status';
-}
-
-/**
  * Log entry notification message
  */
 export interface LogEntryMessage {
   message: 'log_entry';
   /** The log entry data */
   log: GpacLogEntry;
-}
-
-/**
- * Log status response message
- */
-export interface LogStatusMessage {
-  message: 'log_status';
-  /** Current log manager status */
-  status: LogManagerStatus;
 }
 
 /**
@@ -156,9 +128,7 @@ export type GpacLogMessage =
   | LogSubscriptionMessage
   | LogUnsubscriptionMessage
   | LogLevelUpdateMessage
-  | LogStatusRequestMessage
   | LogEntryMessage
-  | LogStatusMessage
   | LogConfigChangedMessage;
 
 /**

@@ -78,15 +78,13 @@ export const subscriptionMethods = {
           });
 
       case SubscriptionType.LOGS:
-        return state.messageHandler
+        // Unlike other types, logs stay subscribed for the whole connection:
+        // the critical log count needs every log, so there is no unsubscribe.
+        state.messageHandler
           .getLogHandler()
-          .subscribeToLogEntries((data) => {
-            callback({
-              data: data as T,
-              timestamp: Date.now(),
-              subscriptionId,
-            });
-          }, config.logLevel as GpacLogConfig);
+          .subscribeToLogs(config.logLevel as GpacLogConfig)
+          .catch(() => {});
+        return () => {};
 
       case SubscriptionType.FILTER_ARGS_DETAILS:
         if (typeof config.filterIdx !== 'number') {
