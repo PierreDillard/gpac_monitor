@@ -24,7 +24,7 @@ export const connectionMethods = {
    * Check if service is loaded and connected
    */
   isLoaded(state: GpacServiceState): boolean {
-    return state.isLoaded && state.connectionManager.isConnected();
+    return state.connectionManager.isConnected();
   },
 
   /**
