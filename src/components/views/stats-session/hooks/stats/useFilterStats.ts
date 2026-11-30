@@ -6,12 +6,11 @@ import type { FilterStatsResult } from './types';
 export function useFilterStats(
   filterId: number | undefined,
   enabled = true,
-  interval = 1000,
 ): FilterStatsResult {
   const { isHistory } = useDataMode();
 
   const history = useFilterStatsHistory(filterId);
-  const live = useFilterStatsLive(filterId, !isHistory && enabled, interval);
+  const live = useFilterStatsLive(filterId, !isHistory && enabled);
 
   return isHistory ? history : live;
 }

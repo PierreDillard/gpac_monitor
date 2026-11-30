@@ -17,7 +17,7 @@ interface MultiFilterMonitorState {
 export const useMultiFilterMonitor = (
   isDashboardActive: boolean = true,
 ): MultiFilterMonitorState => {
-  const { stats: sessionStatsData } = useSessionStats(isDashboardActive, 1000);
+  const { stats: sessionStatsData } = useSessionStats(isDashboardActive);
 
   const isLoading = useAppSelector((state) => state.graph.isLoading);
   const isSessionSubscribed = useAppSelector(

@@ -6,8 +6,7 @@ import { CpuMemoryOverview } from './components/CpuMemoryOverview';
 import { useCPUStats } from './hooks/useCPUStats';
 import WidgetWrapper from '@/components/widget/WidgetWrapper';
 import { WindowDurationBadge } from '@/components/common/WindowDurationBadge';
-import { useChartDuration, useAppSelector } from '@/shared/hooks';
-import { selectCpuStatsInterval } from '@/shared/store/selectors';
+import { useChartDuration } from '@/shared/hooks';
 import type { ChartDuration } from '@/utils/charts';
 import { DEFAULT_CPU_HISTORY, CPU_HISTORY_STORAGE_KEY } from './constants';
 
@@ -28,8 +27,6 @@ interface MetricsMonitorProps {
 const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   const [isResizing, setIsResizing] = useState(false);
 
-  const cpuStatsInterval = useAppSelector(selectCpuStatsInterval);
-
   // Chart duration management (encapsulated logic)
   const { duration, setDuration, windowDuration } = useChartDuration(
     CPU_HISTORY_STORAGE_KEY,
@@ -45,10 +42,8 @@ const MetricsMonitor: React.FC<MetricsMonitorProps> = React.memo(({ id }) => {
   }) as { ref: React.RefObject<HTMLElement> };
   const containerRef = ref as React.RefObject<HTMLDivElement>;
 
-  const { isSubscribed, currentCPU, currentMemory, totalCores } = useCPUStats(
-    true,
-    cpuStatsInterval,
-  );
+  const { isSubscribed, currentCPU, currentMemory, totalCores } =
+    useCPUStats(true);
 
   const metricsValues = useMemo(
     () => ({
