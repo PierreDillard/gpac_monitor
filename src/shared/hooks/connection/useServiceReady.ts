@@ -1,16 +1,18 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { gpacService } from '@/services/gpacService';
-import { useAppSelector } from '../redux';
+import { useAppDispatch, useAppSelector } from '../redux';
 import { selectActiveConnection } from '@/shared/store/selectors';
+import { clearAllSessionData } from '@/shared/store/actions/globalActions';
 import { useDataSource } from '@/services/dataSource/DataSourceContext';
 import { ConnectionStatus } from '@/types/communication/shared';
 
 type UseServiceReadyOptions = { enabled?: boolean };
-type UseServiceReadyResult = { isReady: boolean };
+type UseServiceReadyResult = { isReady: boolean; retry: () => void };
 
 export function useServiceReady({
   enabled = true,
 }: UseServiceReadyOptions = {}): UseServiceReadyResult {
+  const dispatch = useAppDispatch();
   const activeConnection = useAppSelector(selectActiveConnection);
   const { mode } = useDataSource();
 
@@ -25,8 +27,16 @@ export function useServiceReady({
     gpacService.ready(connectionAddress).catch(() => undefined);
   }, [liveEnabled, connectionId, connectionAddress]);
 
+  // A failed ready() drops its cached promise, so calling it again retries.
+  const retry = useCallback(() => {
+    if (!liveEnabled || !connectionAddress) return;
+    dispatch(clearAllSessionData());
+    gpacService.ready(connectionAddress).catch(() => undefined);
+  }, [dispatch, liveEnabled, connectionAddress]);
+
   return {
     isReady:
       liveEnabled && activeConnection?.status === ConnectionStatus.CONNECTED,
+    retry,
   };
 }

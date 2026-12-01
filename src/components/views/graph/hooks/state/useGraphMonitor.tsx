@@ -24,7 +24,7 @@ import {
 // Modularized hooks
 import { useGraphLayout } from '../layout/useGraphLayout';
 import { useGraphState } from './useGraphState';
-import { useGraphConnection } from '../connection/useGraphConnection';
+import { useGraphConnectionError } from '../connection/useGraphConnectionError';
 import { useGraphHandlers } from '../interaction/useGraphHandlers';
 import { useGraphNotifications } from '../interaction/useGraphNotifications';
 import { useDataSource } from '@/services/dataSource/DataSourceContext';
@@ -46,14 +46,7 @@ const useGraphMonitor = () => {
   const [localNodes, setLocalNodes, onNodesChange] = useNodesState<Node>([]);
   const [localEdges, setLocalEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
-  const {
-    nodes,
-    edges,
-    isLoading,
-    error,
-    connectionError,
-    setConnectionError,
-  } = useGraphState(nodesRef, edgesRef);
+  const { nodes, edges, isLoading, error } = useGraphState(nodesRef, edgesRef);
   const subscribedFilterIdxs = useSubscribedFilters();
 
   const subscribedSet = useMemo(
@@ -69,9 +62,7 @@ const useGraphMonitor = () => {
     isApplyingLayout,
   });
 
-  const { retryConnection } = useGraphConnection({
-    setConnectionError,
-  });
+  const { connectionError, retryConnection } = useGraphConnectionError();
 
   // Handle node click to select filter and open overview
   const handleNodeSelect = useCallback(
