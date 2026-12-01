@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/shared/hooks/redux';
-import {
-  ConnectionStatus,
-  GpacCommunicationError,
-} from '@/types/communication';
-import { IGpacMessageHandler } from '@/types/communication';
-import { setError, setLoading } from '@/shared/store/slices/graphSlice';
 import { clearAllSessionData } from '@/shared/store/actions/globalActions';
 import { useGpacService } from '@/shared/hooks/connection/useGpacService';
 import { selectActiveConnection } from '@/shared/store/selectors';
@@ -26,39 +20,6 @@ export const useGraphConnection = ({
   const service = useGpacService();
   const activeConnection = useAppSelector(selectActiveConnection);
   const { isLive } = useDataMode();
-  // Track connection state internally
-  const [isConnected, setIsConnected] = useState(false);
-
-  // Use service directly as IGpacCommunication
-  const communication = useMemo(() => {
-    return service;
-  }, [service]);
-
-  // Message handler  communication
-  const messageHandler = useMemo<IGpacMessageHandler>(
-    () => ({
-      onMessage() {},
-      onStatusChange(status: ConnectionStatus) {
-        dispatch(setLoading(status === ConnectionStatus.CONNECTING));
-        setIsConnected(status === ConnectionStatus.CONNECTED);
-      },
-      onError(gpacError: GpacCommunicationError) {
-        setConnectionError(gpacError.message);
-        dispatch(setError(gpacError.message));
-      },
-    }),
-    [dispatch, setConnectionError],
-  );
-
-  // Register message handller
-  useEffect(() => {
-    // Register the handler and store the unregister function
-    const unregister = communication.registerHandler(messageHandler);
-    return () => {
-      // Clean up the handler on unmount
-      unregister();
-    };
-  }, [communication, messageHandler]);
 
   const connectionId = activeConnection?.id;
   const connectionAddress = activeConnection?.address;
@@ -84,7 +45,6 @@ export const useGraphConnection = ({
           if (service.getConnectedAddress() === connectionAddress) {
             if (isMounted) {
               setConnectionError(null);
-              setIsConnected(true);
             }
             return;
           }
@@ -143,5 +103,5 @@ export const useGraphConnection = ({
     }
   }, [service, dispatch, setConnectionError, connectionAddress]);
 
-  return { retryConnection, isConnected };
+  return { retryConnection };
 };
