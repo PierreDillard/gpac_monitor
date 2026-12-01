@@ -31,10 +31,14 @@ export const initializationMethods = {
     });
 
     state.ws.addDisconnectHandler(() => {
+      // A socket that never opened is a failure: keep the ERROR status set by load().
+      const wasLoaded = state.isLoaded;
       state.isLoaded = false;
       state.readyPromise = null;
       state.messageHandler.cleanup();
-      callbacks.onConnectionStatusChange?.(ConnectionStatus.DISCONNECTED);
+      if (wasLoaded) {
+        callbacks.onConnectionStatusChange?.(ConnectionStatus.DISCONNECTED);
+      }
       callbacks.onDisconnect?.();
       handleDisconnect();
     });
