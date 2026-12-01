@@ -26,6 +26,7 @@ import {
   addStatusMetricSamples,
   addPIDSamples,
   addCombinedNetworkPoint,
+  setLiveFilterStats,
 } from '@/shared/store/slices/monitoredFilterSlice';
 import { hydrateFilterArgs } from '@/shared/store/slices/filterArgumentSlice';
 import { selectMetricDefinitions } from '@/shared/store/selectors';
@@ -154,6 +155,7 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
         });
       }
     },
+    onLiveFilterStats: (filter) => store.dispatch(setLiveFilterStats(filter)),
     onLogsUpdate: (logs: GpacLogEntry[]) => {
       store.dispatch(appendLogsForAllTools(logs));
     },

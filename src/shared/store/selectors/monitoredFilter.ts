@@ -2,6 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../index';
 import { buildStatusMetricKey } from '@/components/views/stats-session/types/statusMetric';
 import type { ParsedFilterStatus } from '@/utils/metrics/filterStatusParser';
+import type { MonitoredFilterStats } from '@/types/domain/gpac';
 
 /**
  * Base selector - get monitored filter state
@@ -118,6 +119,12 @@ export const selectParsedStatus = (
 ): ParsedFilterStatus =>
   state.monitoredFilter.parsedStatusByFilterIdx[filterIdx] ??
   EMPTY_PARSED_STATUS;
+
+export const selectLiveFilterStats = (
+  state: RootState,
+  filterIdx: number,
+): MonitoredFilterStats | null =>
+  state.monitoredFilter.liveFilterStatsByIdx[filterIdx] ?? null;
 
 export const selectStatusMetricSamples = createSelector(
   [

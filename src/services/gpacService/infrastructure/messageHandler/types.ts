@@ -6,7 +6,10 @@ import type {
   SessionFilterStatistics,
 } from '@/types/domain/gpac/filter-stats';
 import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice';
-import type { GraphFilterData } from '@/types/domain/gpac/model';
+import type {
+  GraphFilterData,
+  MonitoredFilterStats,
+} from '@/types/domain/gpac/model';
 import type { SessionEndMessage } from '@/services/ws/types';
 import type { GpacMessage } from '@/types/communication/shared';
 import type { CPUStats } from '@/types/domain/system';
@@ -41,6 +44,7 @@ export interface MessageHandlerCallbacks {
   onSetMetricDefinitions: (definitions: MetricDefinitionMap) => void;
   onFilterStatuses: (entries: FilterStatusInput[]) => void;
   onUpdateFilterStats: (payload: FilterStatsPayload) => void;
+  onLiveFilterStats: (filter: MonitoredFilterStats) => void;
   onSetMonitorConfig: (intervals: MonitorIntervals) => void;
   onSetServerProtocolVersion: (version: number | undefined) => void;
   onSessionEnd?: (data: SessionEndMessage) => void;
