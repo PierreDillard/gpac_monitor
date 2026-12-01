@@ -11,6 +11,7 @@ import monitoredFilterReducer from './slices/monitoredFilterSlice';
 import connectionsReducer, {
   connectionsListenerMiddleware,
 } from './slices/connectionsSlice';
+import './slices/connectionsReloadListener';
 import sessionDetailsReducer from './slices/sessionDetailsSlice';
 import monitorConfigReducer, {
   monitorConfigListenerMiddleware,
