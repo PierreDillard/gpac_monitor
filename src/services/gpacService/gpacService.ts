@@ -116,20 +116,12 @@ export class GpacService implements IGpacCommunication {
     return connectionMethods.connect(this.state, address);
   }
 
-  public async connectService(address: string): Promise<void> {
-    return connectionMethods.connect(this.state, address);
-  }
-
   public disconnect(): void {
     initializationMethods.disconnect(this.state);
   }
 
   public isConnected(): boolean {
     return connectionMethods.isConnected(this.state);
-  }
-
-  public getConnectedAddress(): string | null {
-    return connectionMethods.getAddress(this.state);
   }
 
   public isLoaded(): boolean {
