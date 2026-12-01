@@ -86,9 +86,83 @@ graph enters the store, in Live and in History. Several slices react to it:
 | Slice                                                                               | What it does with the new graph                 |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
 | [`graphSlice.ts`](../../src/shared/store/slices/graphSlice.ts)                      | stores the filters and rebuilds the graph nodes |
-| [`monitoredFilterSlice.ts`](../../src/shared/store/slices/monitoredFilterSlice.ts)  | drops selected PIDs whose filter is gone        |
+| [`monitoredFilterSlice.ts`](../../src/shared/store/slices/monitoredFilterSlice.ts)  | drops selected PIDs and Live statistics of filters that are gone |
 | [`logs.slice.ts`](../../src/shared/store/slices/logs/logs.slice.ts)                 | drops alerts of filters that are gone           |
 | [`widgetsSlice.ts`](../../src/shared/store/widgets/widgetsSlice.ts)                 | drops views of filters that are gone            |
 
 Each filter also carries its status text. The handler parses only the statuses that changed and
 stores them with `setParsedStatuses`.
+
+## How statistics reach the store
+
+Three messages carry statistics. The server sends each one only while a widget subscribes to it.
+
+| Message         | Subscribed by                                                        | Content                                                                    | Interval |
+| --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------- |
+| `session_stats` | the Dashboard tab of Session Overview (`useSessionStatsLive`)        | counters of every filter, with `is_eos` and `last_ts_sent`                 | 1 s      |
+| `filter_stats`  | the view of one filter and the PID properties panel (`useFilterStatsLive`) | counters of one filter, with its input and output PIDs (`ipids`, `opids`) | 1 s      |
+| `cpu_stats`     | the System Metrics widget (`useCPUStatsLive`)                        | CPU and memory of the GPAC process                                         | 0.5 s    |
+
+The intervals are defined in [`live.config.js`](../../server/config/live.config.js)
+(`UPDATE_INTERVALS`) and sent to the client in `monitor_config`. Both filter messages read the same
+counters from the GPAC filter object ([`config.js`](../../server/JSClient/config.js), search
+`DEFAULT_FILTER_FIELDS` and `FILTER_SUBSCRIPTION_FIELDS`). Only `filter_stats` carries the PIDs.
+
+### On the server
+
+A subscribe message sets a flag on the client's manager:
+[`SessionStatsManager.js`](../../server/JSClient/Session/SessionStatsManager.js),
+[`FilterManager.js`](../../server/JSClient/Filters/FilterManager.js) (search `subscribeToFilter`,
+one entry per filter) and [`CpuStatsManager.js`](../../server/JSClient/Sys/CpuStatsManager.js).
+It also starts the shared monitoring loop ([`server/server.js`](../../server/server.js), search
+`ensureMonitoringLoop`): a single `session.post_task` that ticks every client. Each manager sends
+its message when its interval has elapsed. The serialized message is cached for 50 ms, so clients
+ticked together share one serialization. The same loop records History, so it keeps running
+without any subscriber.
+
+### On the client
+
+A Live hook calls `gpacService.subscribe` once the service is ready. The handler of each message
+keeps track of its subscribers: it sends `subscribe_*` for the first one and, through
+[`SubscriptionLifecycle.ts`](../../src/services/utils/SubscriptionLifecycle.ts), `unsubscribe_*`
+100 ms after the last one leaves, so a re-render does not drop the subscription. The hooks pass an empty callback: data never reaches a
+widget through the subscription. Every message goes to the store, and widgets read the store.
+
+[`storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts) writes
+each message:
+
+| Message         | Store writes                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `session_stats` | `updateSessionStats`, status samples, network points                                               |
+| `filter_stats`  | `setLiveFilterStats` (the whole message, by filter), status samples, PID samples, network points  |
+| `cpu_stats`     | `setSystemStats`                                                                                   |
+
+Both filter messages also carry the status text, stored with `setParsedStatuses` as for the graph.
+Before `setLiveFilterStats`, the filter stats handler fills the codec, size and bitrate fields of
+each input PID from its `properties`
+([`hydrateIpidFields.ts`](../../src/services/utils/hydrateIpidFields.ts)).
+
+### Live and History
+
+In History, nothing subscribes. Replay dispatches the same `updateSessionStats`,
+`setParsedStatuses`, `setSystemStats` and sample actions from the recording
+([`statsHandler.ts`](../../src/services/historyService/integration/handlers/statsHandler.ts)). The view of one filter reads a different source in each mode
+([`useFilterStats.ts`](../../src/components/views/stats-session/hooks/stats/useFilterStats.ts)):
+
+- **Live**: `selectLiveFilterStats`, the last `filter_stats` of this filter.
+- **History**: `useFilterStatsHistory` rebuilds the same object from the session stats and the
+  PIDs recorded with them (`selectSessionStats`, `selectFilterPids`). History records no
+  `filter_stats`.
+
+The two modes read different sources because the server sends different data. In Live, sending
+full PIDs of every filter each second to every client would cost GPAC time, since the server runs
+on the GPAC thread: only the filter you watch gets them, through `filter_stats`. The recording
+cannot know which filter you will open later, so it stores lighter PIDs (`buffer`, `bitrate`,
+`stats`) for every filter ([`HistoryCollector.js`](../../server/history/HistoryCollector.js),
+search `recordSessionStats`). Live cannot read the session stats either: they freeze while a
+filter tab is open (see below).
+
+While a filter tab is open, Session Overview unsubscribes from `session_stats`
+([`entry.tsx`](../../src/components/views/stats-session/session-overview/entry.tsx), search
+`isDashboardActive`). The session stats in the store then stop changing until the Dashboard tab is
+active again; the open filter keeps receiving `filter_stats`.
