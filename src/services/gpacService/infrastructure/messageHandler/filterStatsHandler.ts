@@ -46,10 +46,12 @@ export class FilterStatsHandler {
     );
   }
 
-  public handleFilterStatsUpdate(filter: MonitoredFilterStats): void {
+  public handleFilterStatsUpdate(
+    filter: MonitoredFilterStats,
+  ): MonitoredFilterStats | null {
     const idx = filter.idx;
     const subscribable = this.filterStatsSubscribableMap.get(idx);
-    if (!subscribable) return;
+    if (!subscribable) return null;
 
     const prev = subscribable.getSnapshot();
     if (prev?.ipids && filter.ipids) {
@@ -72,6 +74,7 @@ export class FilterStatsHandler {
       FILTER_STATS_THROTTLE_MS,
       filter,
     );
+    return filter;
   }
 
   public subscribeToFilterStatsUpdates(

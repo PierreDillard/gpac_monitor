@@ -255,7 +255,8 @@ export class BaseMessageHandler {
         last_task_time: data.last_task_time,
       });
       // Process immediately (low frequency: ~1 msg/sec per filter)
-      this.filterStatsHandler.handleFilterStatsUpdate(data);
+      const filterStats = this.filterStatsHandler.handleFilterStatsUpdate(data);
+      if (filterStats) this.callbacks.onLiveFilterStats(filterStats);
     }
   }
 
