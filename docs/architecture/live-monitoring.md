@@ -166,3 +166,52 @@ While a filter tab is open, Session Overview unsubscribes from `session_stats`
 ([`entry.tsx`](../../src/components/views/stats-session/session-overview/entry.tsx), search
 `isDashboardActive`). The session stats in the store then stop changing until the Dashboard tab is
 active again; the open filter keeps receiving `filter_stats`.
+
+## How logs reach the store
+
+### On the server
+
+GPAC has one log callback per process, `sys.on_log`.
+[`LogHub.js`](../../server/JSClient/Sys/Utils/LogHub.js) owns it and forwards each log entry to
+every subscriber. History is the first subscriber: it registers at server start
+([`HistoryCollector.js`](../../server/history/HistoryCollector.js), search `startLogCapture`), so
+the hub keeps capturing logs for the whole session, with or without clients.
+
+`subscribe_logs` registers the client's
+[`LogManager.js`](../../server/JSClient/Sys/LogManager.js) in the hub. The manager collects
+entries and sends them as one `log_batch` 50 ms after the first one.
+
+The log level is also global to the process. The first client that subscribes sets it with
+`sys.set_logs`. A later client keeps the level already set: the server answers with
+`log_config_changed`, which the client ignores. `update_log_level` changes the level for every
+client and for the recording, and each subscriber receives `log_config_changed`.
+
+While a `log_batch` is sent, the hub drops new log entries. Sending can itself produce logs; if
+they reached other clients, two clients would send logs to each other forever.
+
+### On the client
+
+The Logs widget subscribes in Live only
+([`useLogs.ts`](../../src/components/views/logs/hooks/useLogs.ts)), with the level configured in
+the store. Unlike statistics, the subscription is never closed: the alert counts need every log
+([`service.subscriptions.ts`](../../src/services/gpacService/service/service.subscriptions.ts),
+search `SubscriptionType.LOGS`).
+
+Each `log_batch` goes to `WSMessageBatcher`, which merges batches and flushes them at most every
+500 ms. [`storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts)
+then dispatches `appendLogsForAllTools`
+([`logs.reducers.buffers.ts`](../../src/shared/store/slices/logs/logs.reducers.buffers.ts)): it
+appends each entry to the buffer of its tool, keeps at most 500 entries per tool, and counts
+errors, warnings and info messages per filter for the alerts.
+
+When you change a level in the widget,
+[`useLogsService.ts`](../../src/components/views/logs/hooks/useLogsService.ts) sends
+`update_log_level` only if the new level is more verbose than the one the server already
+collects. A less verbose level is applied by filtering in the widget, without a server call.
+
+### Live and History
+
+History replays the recorded `log_batch` events with the same `appendLogsForAllTools`
+([`logHandler.ts`](../../src/services/historyService/integration/handlers/logHandler.ts)). The level
+at the start of a replay is the one of the GPAC command line; a level change recorded during the
+session applies at its timestamp.
