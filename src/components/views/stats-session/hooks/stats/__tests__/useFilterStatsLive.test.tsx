@@ -58,6 +58,14 @@ describe('useFilterStatsLive', () => {
     expect(service.subscribe.mock.calls[0][0]).toMatchObject({ filterIdx: 3 });
   });
 
+  it('stops loading when the subscription fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    service.subscribe.mockRejectedValue(new Error('not connected'));
+    const { result } = renderLiveHook(makeStore(), 3);
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+  });
+
   it('reads its own filter stats from the store and releases subscriptions', async () => {
     const cleanupPrevious = vi.fn();
     const cleanupNext = vi.fn();

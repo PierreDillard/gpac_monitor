@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { gpacService } from '@/services/gpacService';
 import { SubscriptionType } from '@/types/communication/subscription';
 import { useAppSelector } from '@/shared/hooks/redux';
@@ -20,9 +20,11 @@ export function useFilterStatsLive(
     filterStatsEqual,
   );
   const stats = isActive ? storedStats : null;
+  const [subscribeFailed, setSubscribeFailed] = useState(false);
 
   useEffect(() => {
     if (!isActive) return;
+    setSubscribeFailed(false);
 
     let unsubscribe: (() => void) | null = null;
     let isMounted = true;
@@ -40,6 +42,7 @@ export function useFilterStatsLive(
         }
       } catch (error) {
         console.error('[useFilterStatsLive] Subscription failed:', error);
+        if (isMounted) setSubscribeFailed(true);
       }
     };
 
@@ -51,5 +54,9 @@ export function useFilterStatsLive(
     };
   }, [isActive, filterId]);
 
-  return { stats, isLoading: isActive && !stats, isSubscribed: !!stats };
+  return {
+    stats,
+    isLoading: isActive && !stats && !subscribeFailed,
+    isSubscribed: !!stats,
+  };
 }
