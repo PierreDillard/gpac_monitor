@@ -215,3 +215,51 @@ History replays the recorded `log_batch` events with the same `appendLogsForAllT
 ([`logHandler.ts`](../../src/services/historyService/integration/handlers/logHandler.ts)). The level
 at the start of a replay is the one of the GPAC command line; a level change recorded during the
 session applies at its timestamp.
+
+## How filter arguments reach the store
+
+The argument values of every filter live in the store
+([`filterArgumentSlice.ts`](../../src/shared/store/slices/filterArgumentSlice.ts), `argsByFilter`).
+The properties panel reads them with
+[`useFilterArgs`](../../src/components/filters-args/hooks/useFilterArgs.ts), in Live and in
+History.
+
+### Reading arguments
+
+`filter_args_details` is not a subscription. In Live, `useFilterArgs` sends it once each time the
+panel opens on a filter. The server answers that client only with a `details` message holding the
+filter's arguments ([`ArgumentHandler.js`](../../server/JSClient/Filters/ArgumentHandler.js),
+search `sendDetails`). The client stores them with `hydrateFilterArgs`
+([`baseMessageHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/baseMessageHandler.ts),
+search `handleDetailsMessage`), and the hook reads the store again.
+
+The request is sent on every opening, because a filter can rewrite its own arguments without
+GPAC reporting a change: for example, `vout` sets `speed` to 0 after a `step` frame.
+
+### Changing an argument
+
+An argument input dispatches the `updateFilterArgument` thunk, which sends `update_arg`. The
+server calls `filter.update` and records the change for History (`updateArgument`). It sends no
+answer: the `pending` and `success` statuses of the thunk mean that the message was sent, not that
+GPAC accepted the value.
+
+### When GPAC reports a change
+
+GPAC calls the server when an argument of a filter changes
+([`server/server.js`](../../server/server.js), search `set_filter_arg_updated_fun`). The server
+groups the changes in one task, reads the new arguments of each filter (`all_args`), and sends
+`filter_arg_updated` with `indexes` and `argsByFilter` to every client. The same step records them
+for History.
+
+The client dispatches two actions:
+- `markArgUpdated` shows a change badge for 3 s on the graph node, the filter card and the filter
+  view ([`FilterChangeBadge.tsx`](../../src/components/common/FilterChangeBadge.tsx),
+  [`useFilterChangeStatusLive.ts`](../../src/shared/hooks/filters/filterChangeStatus/useFilterChangeStatusLive.ts));
+- `hydrateFilterArgs` replaces the arguments of these filters in the store.
+
+### Live and History
+
+History sends no request. Replay fills the same `argsByFilter` with `hydrateFilterArgs`, from the
+snapshot, the checkpoints and the recorded `filter_arg_updated` events, and applies each recorded
+`update_arg` with `applyArgUpdate`
+([`historyAdapter.ts`](../../src/services/historyService/integration/historyAdapter.ts)).
