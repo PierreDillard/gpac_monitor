@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, MutableRefObject } from 'react';
+import { useRef, useMemo, MutableRefObject } from 'react';
 import { Node, Edge } from '@xyflow/react';
 import { useAppSelector } from '@/shared/hooks/redux';
 import {
@@ -22,9 +22,6 @@ export const useGraphState = (
   nodesRef: MutableRefObject<Node[]>,
   edgesRef: MutableRefObject<Edge[]>,
 ) => {
-  // Local connection error state
-  const [connectionError, setConnectionError] = useState<string | null>(null);
-
   // Redux selectors
   const reduxNodes = useAppSelector(selectNodesForGraphMonitor);
   const reduxEdges = useAppSelector(selectEdges);
@@ -55,8 +52,6 @@ export const useGraphState = (
     edges,
     isLoading,
     error,
-    connectionError,
-    setConnectionError,
     renderCount,
   };
 };

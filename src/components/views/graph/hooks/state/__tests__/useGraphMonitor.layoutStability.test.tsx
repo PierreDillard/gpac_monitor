@@ -24,8 +24,11 @@ vi.mock('@/shared/hooks/index', async (importOriginal) => {
   };
 });
 
-vi.mock('../../connection/useGraphConnection', () => ({
-  useGraphConnection: () => ({ retryConnection: vi.fn() }),
+vi.mock('../../connection/useGraphConnectionError', () => ({
+  useGraphConnectionError: () => ({
+    connectionError: null,
+    retryConnection: vi.fn(),
+  }),
 }));
 
 vi.mock('../../interaction/useGraphNotifications', () => ({
