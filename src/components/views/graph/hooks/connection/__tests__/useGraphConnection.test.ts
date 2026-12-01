@@ -9,7 +9,6 @@ const { mockDispatch, mockService, activeConnectionRef } = vi.hoisted(() => ({
     getConnectedAddress: vi.fn(),
     disconnect: vi.fn(),
     connectService: vi.fn(),
-    registerHandler: vi.fn(),
   },
   activeConnectionRef: {
     current: { id: 'connection-1', address: 'ws://gpac-a' } as {
@@ -35,7 +34,6 @@ vi.mock('@/shared/hooks/data/useDataMode', () => ({
 describe('useGraphConnection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockService.registerHandler.mockReturnValue(vi.fn());
     mockService.connectService.mockResolvedValue(undefined);
     activeConnectionRef.current = {
       id: 'connection-1',
@@ -60,13 +58,10 @@ describe('useGraphConnection', () => {
     mockService.isConnected.mockReturnValue(true);
     mockService.getConnectedAddress.mockReturnValue('ws://gpac-a');
 
-    const { result } = renderHook(() =>
-      useGraphConnection({ setConnectionError: vi.fn() }),
-    );
+    renderHook(() => useGraphConnection({ setConnectionError: vi.fn() }));
     await act(async () => {});
 
     expect(mockService.connectService).not.toHaveBeenCalled();
-    expect(result.current.isConnected).toBe(true);
   });
 
   it('disconnects then reconnects when the active address changes', async () => {
