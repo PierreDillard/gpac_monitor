@@ -20,7 +20,7 @@ function getSnapshot(): PlayerSnapshot {
 
 /**
  * Subscribes to historyController and exposes reactive player state.
- * currentTimeUs updates at 60fps during playback via requestAnimationFrame.
+ * currentTimeUs refreshes on every animation frame during playback.
  */
 export function usePlayerState() {
   const [snap, setSnap] = useState<PlayerSnapshot>(getSnapshot);

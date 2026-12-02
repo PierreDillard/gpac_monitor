@@ -4,7 +4,7 @@ export type PlayerState = 'idle' | 'playing' | 'paused' | 'done' | 'waiting';
 export type PlayerListener = (state: PlayerState, timeUs: number) => void;
 
 /**
- * EventPlayer — replays HistoryEvent[] into Redux via rAF + batch.
+ * EventPlayer — replays HistoryEvent[] through the `onEvent` callback, once per animation frame.
  *
  * Processes all events whose ts_us <= current playback time each frame.
  * No drift: playback time is based on wall-clock delta from play start.

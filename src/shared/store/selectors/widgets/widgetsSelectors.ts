@@ -39,9 +39,7 @@ export const selectSavedLayouts = (state: RootState) =>
 export const selectCurrentLayout = (state: RootState): string | undefined =>
   state.widgets.currentLayout;
 
-/**
- * Get widget config by ID
- */
+/** Returns the widget config map */
 const selectWidgetConfigsInternal = (state: RootState) => state.widgets.configs;
 
 const selectViewByFilter = (state: WidgetsRootState) =>

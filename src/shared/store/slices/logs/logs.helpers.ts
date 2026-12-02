@@ -21,13 +21,14 @@ export function getAlertKeysForLog(log: GpacLogEntry): string[] {
   return keys;
 }
 
-/**
- * Trim priority: log levels removed first on buffer overflow (left = first removed).
- * Unlisted levels (e.g., error=1) are protected and only removed as last resort.
- */
+/** Levels trimBuffer may remove, lowest priority first; other levels (error) only as a last resort */
 export const BUFFER_TRIM_PRIORITY: readonly number[] = [4, 3, 2]; // debug, info, warning
 
-/** Smart trim: removes lowest-priority logs first, returns removed entries */
+/**
+ * Removes `overflow` entries from the buffer in place and returns them: the
+ * oldest entries of the fewest low levels (debug, then info, then warning)
+ * that cover the overflow, then the oldest remaining entries if needed.
+ */
 export function trimBuffer(
   buffer: GpacLogEntry[],
   overflow: number,

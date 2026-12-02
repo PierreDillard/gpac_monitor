@@ -85,7 +85,7 @@ export class ConnectionManager {
     store.dispatch(setError(null));
   }
 
-  /** Stop reconnection attempts manually (e.g., when GPAC process is closed) */
+  /** Clears the pending connection attempt; no automatic reconnection exists */
   public stopReconnection(): void {
     this.cleanup();
   }

@@ -37,7 +37,11 @@ const filterLogsByLevel = (
   return logs.filter((log: GpacLogEntry) => log.level <= maxLevel);
 };
 
-/** Get logs visible in UI, filtered by selected tool and its effective level */
+/**
+ * Returns the logs to display, sorted by timestamp. With an active UI filter or
+ * several selected tools, merges all tool buffers and applies the UI filter;
+ * otherwise returns the current tool's logs at its effective level.
+ */
 export const selectVisibleLogs = createSelector(
   [
     selectLogBuffers,

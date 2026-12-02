@@ -92,9 +92,9 @@ export class HistoryController {
   };
 
   /**
-   * Forward playback hit the end of the current segment's last loaded chunk
-   * (task 15 E2). Swap loader/preloader to segment N+1 and append its first
-   * chunk — adapter/baseState untouched, only a true seek re-hydrates.
+   * Forward playback hit the end of the current segment's last loaded chunk.
+   * Swaps loader/preloader to segment N+1 and appends its first chunk; the
+   * adapter state is left untouched.
    */
   private async tryRolloverToNextSegment(): Promise<void> {
     const currentPreloader = this.preloader;

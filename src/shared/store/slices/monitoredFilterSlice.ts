@@ -126,14 +126,7 @@ const monitoredFilterSlice = createSlice({
     },
 
     /**
-     * Clear all chart data for a specific filter
-     */
-    clearFilterData: (state, action: PayloadAction<string>) => {
-      delete state.dataByFilter[action.payload];
-    },
-
-    /**
-     * Reset all monitored filter data
+     * Clears the performance chart data of every filter
      */
     resetAllData: (state) => {
       state.dataByFilter = {};
@@ -305,7 +298,10 @@ const monitoredFilterSlice = createSlice({
       }
     },
 
-    setLiveFilterStats: (state, action: PayloadAction<MonitoredFilterStats>) => {
+    setLiveFilterStats: (
+      state,
+      action: PayloadAction<MonitoredFilterStats>,
+    ) => {
       state.liveFilterStatsByIdx[action.payload.idx] = action.payload;
     },
 
@@ -341,7 +337,6 @@ export const {
   addNetworkDataPoint,
   bulkAddNetworkData,
   addCombinedNetworkPoint,
-  clearFilterData,
   resetAllData,
   setMaxPoints,
   toggleSelectedPid,

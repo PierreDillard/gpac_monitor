@@ -102,7 +102,7 @@ export function isStructuralEvent(event: HistoryEvent): boolean {
   return (STRUCTURAL_MESSAGES as Set<string>).has(event.message);
 }
 
-/** Log events (stored separately in logs.jsonl) */
+/** Log events, recorded in a stream separate from the other events */
 export type LogEvent = LogBatchEvent | LogConfigChangedEvent;
 
 export interface HistoryFilter {

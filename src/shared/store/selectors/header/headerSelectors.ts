@@ -22,8 +22,9 @@ export interface ThreadAlert {
 }
 
 /**
- * Header Log Counts - Filtered according to stored config, excludes debug
- * Used by Header to display persistent log counts
+ * Counts buffered error, warning and info logs for the header. Each tool uses
+ * its configured level as threshold, or the global level when that level is
+ * quiet or unset.
  */
 export const selectLogCounts = createSelector(
   [selectLogsState, selectLevelsByTool, selectDefaultAllLevel],

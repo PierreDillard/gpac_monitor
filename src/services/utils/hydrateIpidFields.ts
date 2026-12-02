@@ -2,9 +2,9 @@ import type { PIDproperties } from '@/types/domain/gpac/filter-stats';
 import type { GpacStreamType } from '@/types/domain/gpac/stream-types';
 
 /**
- * Hydrate named format fields on ipids from their `properties` delta object.
- * Server no longer sends these as named fields on ipids —
- * they are available only in the delta-sent `properties` map.
+ * Overwrites the named format fields of each input PID, in place, with the
+ * matching values of its `properties` map; a missing or null property keeps
+ * the existing field.
  */
 export function hydrateIpidFields(ipids: Record<string, PIDproperties>): void {
   for (const k of Object.keys(ipids)) {

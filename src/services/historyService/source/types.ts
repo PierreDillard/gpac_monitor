@@ -15,12 +15,6 @@ export interface HistoryManifestChunk {
   count: number;
 }
 
-/** Event chunk — indexed, fixed duration, pilots the player. */
-export interface HistoryManifestEventChunk extends HistoryManifestChunk {
-  index: number;
-  hasCheckpoint: boolean;
-}
-
 /** Checkpoint attached to an event chunk. */
 export interface HistoryManifestCheckpoint {
   chunkIndex: number; // array position in eventChunks

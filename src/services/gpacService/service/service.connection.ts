@@ -45,7 +45,7 @@ export const connectionMethods = {
   },
 
   /**
-   * Get current connection status
+   * Returns the status stored by the core service
    */
   getStatus(state: GpacServiceState): ConnectionStatus {
     return state.coreService.getStatus();

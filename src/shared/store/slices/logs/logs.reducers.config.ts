@@ -29,7 +29,7 @@ export const configReducers = {
     state.levelsByTool = {};
   },
 
-  /** Toggle tool visibility in "all" mode */
+  /** Adds or removes the tool from the visible-tools selection */
   toggleToolInVisibleFilter: (
     state: LogsState,
     action: PayloadAction<GpacLogTool>,
@@ -44,7 +44,7 @@ export const configReducers = {
     }
   },
 
-  /** Clear all tools from visible filter (show all) */
+  /** Clears the visible-tools selection */
   clearVisibleToolsFilter: (state: LogsState) => {
     state.visibleToolsFilter = [];
   },
@@ -57,9 +57,8 @@ export const configReducers = {
     state.visibleToolsFilter = [...action.payload];
   },
 
-  /** Restore logs configuration from localStorage persistence.
-   *  `replace: true` = payload is a complete state (snapshot): levelsByTool
-   *  replaces the current map instead of merging into it. */
+  /** Applies the supplied log settings. `levelsByTool` is merged into the
+   *  current map, or replaces it when `replace` is true. */
   restoreConfig: (
     state: LogsState,
     action: PayloadAction<{

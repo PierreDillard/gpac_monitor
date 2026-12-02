@@ -17,8 +17,8 @@ interface PIDInfo {
 }
 
 /**
- * Hook to manage sidebar state - KISS approach
- * Single entry point for opening/closing sidebar with different content
+ * Returns the sidebar content and the actions that open filter arguments or
+ * PID properties, or close the sidebar.
  */
 export const useSidebar = () => {
   const dispatch = useAppDispatch();

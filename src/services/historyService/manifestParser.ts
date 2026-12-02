@@ -140,9 +140,7 @@ function findChunkIndexForTimestamp(
   let matchingChunkIndex = 0;
 
   while (lowerBoundIndex <= upperBoundIndex) {
-    const middleIndex = Math.floor(
-      (lowerBoundIndex + upperBoundIndex) / 2,
-    );
+    const middleIndex = Math.floor((lowerBoundIndex + upperBoundIndex) / 2);
 
     const middleChunk = eventChunks[middleIndex];
 
@@ -200,7 +198,7 @@ export function getEventChunkRange(
   return { fromUs, toUs };
 }
 
-/** Returns all logChunks whose [fromUs, toUs] intersects the given range. */
+/** Returns the logChunks that overlap the given range; touching only an endpoint does not count. */
 export function findLogChunksInRange(
   manifest: HistoryManifest,
   fromUs: number,

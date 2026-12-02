@@ -280,7 +280,7 @@ export class WsSessionFileReader {
     }
   }
 
-  /** Unique key per request — composite for read_file to avoid collision */
+  /** Pending-request key: the command name, plus session and file for read_file */
   private commandKey(cmd: Record<string, unknown>): string {
     if (cmd.message === 'read_file')
       return `read_file:${cmd.sessionId}:${cmd.file}`;

@@ -1,9 +1,4 @@
-export {
-  selectIsFilterDetached,
-  selectDetachedWidgetByFilter,
-  selectDetachedWidgetCount,
-  selectAllDetachedWidgets,
-} from './detachedWidgetSelectors';
+export { selectAllDetachedWidgets } from './detachedWidgetSelectors';
 
 export {
   selectActiveWidgets,

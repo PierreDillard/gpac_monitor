@@ -11,7 +11,8 @@ export class UpdatableSubscribable<
   E extends object = UpdatableExtraData,
 > extends Subscribable<D, N, E> {
   /**
-   * Updates the internal data and notifies subscribers immediately.
+   * Updates the internal data and schedules subscriber notifications, using
+   * each subscription's debounce delay.
    * @param newData The new data to store.
    * @param type The type of notification (optional).
    * @param extraData Additional data for the notification (optional).

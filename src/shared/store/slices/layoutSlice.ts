@@ -8,7 +8,7 @@ export type SidebarContentType =
 
 /** Redux state for layout-related UI settings */
 interface LayoutState {
-  /** Sidebar content - null means closed */
+  /** Sidebar content, or null when none is selected */
   sidebarContent: SidebarContentType;
   /** Whether sidebar panel is visible */
   isSidebarOpen: boolean;
