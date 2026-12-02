@@ -8,7 +8,7 @@ export interface TimeRange {
   durationUs: number;
 }
 
-/** Keeps the range inside the visible window, at least MIN_VISIBLE_DURATION_US long. */
+/** Keeps the range inside the visible window, at least MIN_VISIBLE_DURATION_US long (so it overflows a shorter window). */
 export function clampRangeToViewport(
   viewport: TimelineViewport,
   range: TimeRange,
@@ -26,7 +26,7 @@ export function clampRangeToViewport(
   return { startUs, durationUs };
 }
 
-/** Default zoom target: the middle half of the visible window. */
+/** Default zoom target: the middle half of the visible window, at least MIN_VISIBLE_DURATION_US long. */
 export function centeredHalfRange(viewport: TimelineViewport): TimeRange {
   return clampRangeToViewport(viewport, {
     startUs: viewport.visibleStartUs + viewport.visibleDurationUs / 4,

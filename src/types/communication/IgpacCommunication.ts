@@ -5,30 +5,6 @@ export type { GpacMessage } from './shared';
 export { ConnectionStatus } from './shared';
 
 /**
- * Configuration interface for GPAC communication channels.
- * Provides necessary parameters for connection management and retry policies.
- */
-export interface IGpacCommunicationConfig {
-  /** WebSocket endpoint address */
-  address: string;
-
-  /** Maximum number of reconnection attempts before failing */
-  maxReconnectAttempts: number;
-
-  /** Base delay (in ms) between reconnection attempts */
-  reconnectDelay: number;
-
-  /** Optional initial connection delay */
-  initialDelay?: number;
-
-  /** Maximum delay cap for exponential backoff */
-  maxDelay?: number;
-
-  /** Optional timeout for connection attempts */
-  connectionTimeout?: number;
-}
-
-/**
  * Core interface for GPAC communication implementations.
  * Provides contract for WebSocket and future communication channels.
  */
@@ -36,7 +12,7 @@ export interface IGpacCommunication {
   /**
    * Initiates connection with GPAC service.
    * @param address - WebSocket address to connect to
-   * @throws {GpacConnectionError} On connection failure
+   * @returns Promise that rejects if the connection attempt fails
    */
   connect(address: string): Promise<void>;
 
@@ -49,12 +25,12 @@ export interface IGpacCommunication {
   /**
    * Sends message to GPAC service.
    * @param message - Formatted GPAC message
-   * @throws {GpacMessageError} On send failure
+   * @throws {Error} When the WebSocket is not connected (GpacService rejects its promise instead)
    */
   send(message: GpacMessage): void;
 
   /**
-   * Registers message handler for specific message types.
+   * Registers a message handler that receives every incoming message.
    * @param handler - Message handler implementation
    * @returns Cleanup function for handler removal
    */

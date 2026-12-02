@@ -11,7 +11,7 @@ export const formatSessionId = (sessionId: string): string => {
 
 type TsFraction = { n: number; d: number } | { num: number; den: number };
 
-/** Formats a µs duration to a human-readable string. Returns '—' for invalid values. */
+/** Formats a µs duration to a human-readable string. Returns '—' for null, undefined, NaN or negative values. */
 export const formatMicroseconds = (
   value: number | null | undefined,
 ): string => {
@@ -171,7 +171,7 @@ export const formatBufferTime = (microseconds: number): string => {
 
 /**
  * Format seconds for chart X-axis display
- * 0-60s -> "Xs", 60-3600s -> "Xm Ys", >3600s -> "Xh Ym"
+ * <60s -> "Xs", <3600s -> "Xm Ys", otherwise "Xh Ym"; a zero second/minute part is omitted
  */
 export const formatChartSeconds = (seconds: number): string => {
   if (seconds < 60) return `${seconds.toFixed(0)}s`;

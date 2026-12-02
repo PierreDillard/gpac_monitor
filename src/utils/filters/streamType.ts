@@ -10,7 +10,7 @@ import {
 export const DEFAULT_STREAM_COLOR = '#E11D48';
 
 /**
- * Color constants for filter types — single source of truth for all stream type colors
+ * Hex color per filter type (graph, legend, properties header); badge classes are in BADGE_CLASSES
  */
 export const FILTER_COLORS: Record<FilterType, string> = {
   video: '#3b82f6',
@@ -27,26 +27,6 @@ export const FILTER_LABELS: Record<FilterType, string> = {
   audio: 'Audio',
   text: 'Text',
   file: 'File',
-};
-
-/**
- * Icon color classes for filter types (Tailwind CSS classes for text color)
- */
-export const FILTER_ICON_COLORS: Record<FilterType, string> = {
-  video: 'text-debug',
-  audio: 'text-info',
-  text: 'text-warning',
-  file: 'text-danger',
-};
-
-/**
- * Border color classes for media types (used in PID cards)
- */
-export const MEDIA_BORDER_COLORS: Record<FilterType, string> = {
-  video: 'border-l-blue-500/60',
-  audio: 'border-l-emerald-500/60',
-  text: 'border-l-amber-500/60',
-  file: 'border-l-rose-500/60',
 };
 
 /**
@@ -92,7 +72,7 @@ export const getStreamTypeBadgeConfig = (
 };
 
 /**
- * Map string stream type to FilterType (case-insensitive, handles 'Visual', 'Video', etc.)
+ * Map GPAC stream type to FilterType (exact keys: Visual, Audio, Text, File; other types have no entry)
  */
 export const STREAM_TYPE_TO_FILTER: Partial<
   Record<GpacStreamType, FilterType>
@@ -105,22 +85,6 @@ export const STREAM_TYPE_TO_FILTER: Partial<
 
 const mapStreamTypeToFilterType = (type: string): FilterType => {
   return STREAM_TYPE_TO_FILTER[type as GpacStreamType] ?? 'file';
-};
-
-/**
- * Get border color class for media type (from GPAC stream_type)
- */
-export const getBorderColorForMediaType = (type: string): string => {
-  const filterType = mapStreamTypeToFilterType(type);
-  return MEDIA_BORDER_COLORS[filterType];
-};
-
-/**
- * Get icon color class for media type (case-insensitive, handles 'Visual', 'Video', etc.)
- */
-export const getIconColorForMediaType = (type: string): string => {
-  const filterType = mapStreamTypeToFilterType(type);
-  return FILTER_ICON_COLORS[filterType];
 };
 
 /**

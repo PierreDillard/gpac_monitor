@@ -54,7 +54,7 @@ export type GpacLogConfig = `${GpacLogTool}@${GpacLogLevel}`;
 
 /**
  * Multiple log configurations string
- * Format: "tool1@level1,tool2@level2,..." (e.g., "core@info,demux@warning,all@quiet")
+ * Format: "tool1@level1:tool2@level2:..." (e.g., "core@info:demux@warning:all@quiet")
  */
 export type GpacLogConfigString = string;
 
@@ -77,59 +77,6 @@ export interface GpacLogEntry {
   /** Caller identifier: filter type, idx, or name (logx mode) */
   caller?: string | number | null;
 }
-
-/**
- * Log subscription message payload
- */
-export interface LogSubscriptionMessage {
-  message: 'subscribe_logs';
-  /** Optional log level override (defaults to "all@warning") */
-  logLevel?: GpacLogConfig;
-}
-
-/**
- * Log unsubscription message payload
- */
-export interface LogUnsubscriptionMessage {
-  message: 'unsubscribe_logs';
-}
-
-/**
- * Log level update message payload
- */
-export interface LogLevelUpdateMessage {
-  message: 'update_log_level';
-  /** New log level configuration */
-  logLevel: GpacLogConfig;
-}
-
-/**
- * Log entry notification message
- */
-export interface LogEntryMessage {
-  message: 'log_entry';
-  /** The log entry data */
-  log: GpacLogEntry;
-}
-
-/**
- * Log configuration changed notification
- */
-export interface LogConfigChangedMessage {
-  message: 'log_config_changed';
-  /** New log level configuration */
-  logLevel: GpacLogConfig;
-}
-
-/**
- * Union type for all log-related messages
- */
-export type GpacLogMessage =
-  | LogSubscriptionMessage
-  | LogUnsubscriptionMessage
-  | LogLevelUpdateMessage
-  | LogEntryMessage
-  | LogConfigChangedMessage;
 
 /**
  * Log level numeric mapping for comparison operations

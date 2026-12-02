@@ -17,7 +17,7 @@ export interface PreparedCpuMemoryData {
 /**
  * Prepare CPU/Memory chart data for uPlot.
  * x-axis = integer indices [0, 1, ..., n-1] — stable range regardless of time span.
- * timeLabels = formatted relative-second strings for axis/tooltip display.
+ * Axis/tooltip labels come from formatCpuMemoryTimeLabel, not from this result.
  */
 export function prepareCpuMemoryData(
   dataPoints: CpuMemoryDataPoint[],

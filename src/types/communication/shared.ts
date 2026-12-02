@@ -25,17 +25,8 @@ export type GpacMessageType =
   | 'stop_pid_preview';
 
 /**
- * Base message structure for GPAC communication.
- * All specific message types extend this interface.
- */
-export interface GpacMessageBase {
-  readonly type: GpacMessageType;
-  readonly timestamp?: number;
-}
-
-/**
- * Union type of all possible GPAC messages.
- * Provides type safety for message handling.
+ * Outgoing message to the GPAC server: a `type` (also sent as `message`)
+ * plus any message-specific fields.
  */
 export interface GpacMessage {
   type: GpacMessageType;

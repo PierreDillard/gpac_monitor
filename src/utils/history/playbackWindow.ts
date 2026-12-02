@@ -3,7 +3,7 @@ import type { TimelineViewport } from './timelineViewport';
 const visibleEndUs = (viewport: TimelineViewport) =>
   viewport.visibleStartUs + viewport.visibleDurationUs;
 
-/** Session time where Play starts: the playhead if visible, otherwise the visible window start. */
+/** Session time where Play starts: the playhead if visible and playback has not ended, otherwise the visible window start. */
 export function getPlayStartUs(
   viewport: TimelineViewport,
   playheadUs: number,

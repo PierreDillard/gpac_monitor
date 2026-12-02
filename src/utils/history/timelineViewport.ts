@@ -6,7 +6,7 @@ export interface TimelineViewport {
   visibleDurationUs: number;
 }
 
-/** Keeps the visible window inside [0, sessionDuration]; never mutates the input. */
+/** Keeps the visible window inside [0, sessionDuration], at least MIN_VISIBLE_DURATION_US long (so it overflows a shorter session); never mutates the input. */
 export function clampViewport(viewport: TimelineViewport): TimelineViewport {
   const visibleDurationUs = Math.max(
     MIN_VISIBLE_DURATION_US,
@@ -41,7 +41,7 @@ export function zoomViewportAroundTime(
   });
 }
 
-/** Centers the visible window on timeUs without changing its duration. */
+/** Centers the visible window on timeUs as far as the session bounds allow; its duration changes only if it was out of bounds. */
 export function centerViewportOnTime(
   viewport: TimelineViewport,
   timeUs: number,

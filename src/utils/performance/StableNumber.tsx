@@ -9,10 +9,11 @@ interface StableNumberProps {
 
 /**
  * Stable number display for live counters that update frequently.
- * Prevents CLS (Cumulative Layout Shift) with fixed width.
+ * Limits CLS (Cumulative Layout Shift) with a minimum width (stat-num class).
  * Uses tabular-nums for monospaced digits.
  *
- * Default: Shows exact count if < maxValue (default 100), otherwise "+{maxValue}"
+ * Without `format`: shows exact count if < maxValue (default 100), otherwise "+{maxValue}"
+ * Re-renders only when `value` changes.
  */
 export const StableNumber = memo<StableNumberProps>(
   ({ value, className = '', maxValue = 100, format }) => {

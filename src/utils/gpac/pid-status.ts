@@ -1,34 +1,4 @@
-import { LuCircleAlert, LuCheck } from 'react-icons/lu';
 import { TabPIDData } from '@/types/ui';
-
-export interface StatusInfo {
-  status: string;
-  variant: 'destructive' | 'default' | 'outline' | 'secondary';
-  icon: typeof LuCheck;
-}
-
-/**
- * Calculate overall status for a group of PIDs
- * Used by InputCard and OutputCard components
- */
-export const getOverallStatus = (pids: TabPIDData[]): StatusInfo => {
-  const allPids = pids;
-
-  if (allPids.some((pid) => pid.stats?.disconnected || pid.would_block)) {
-    return { status: 'Error', variant: 'destructive', icon: LuCircleAlert };
-  }
-
-  if (allPids.some((pid) => pid.playing)) {
-    return { status: 'Active', variant: 'default', icon: LuCheck };
-  }
-
-  // Check if all PIDs are EOS (end of stream)
-  if (allPids.length > 0 && allPids.every((pid) => pid.eos)) {
-    return { status: 'EOS', variant: 'secondary', icon: LuCheck };
-  }
-
-  return { status: 'Idle', variant: 'outline', icon: LuCheck };
-};
 
 /**
  * Get status badge info for individual PID

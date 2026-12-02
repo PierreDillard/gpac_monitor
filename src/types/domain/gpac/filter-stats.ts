@@ -33,14 +33,6 @@ export interface SessionFilterStatistics extends Record<string, unknown> {
 }
 
 /**
- * Session stats response from server (send_session_stats)
- */
-export interface SessionStatsResponse {
-  message: 'session_stats';
-  stats: SessionFilterStatistics[];
-}
-
-/**
  * Performance stats nested within PID data
  */
 export interface PIDStats {
@@ -68,7 +60,7 @@ export interface PIDStats {
 }
 
 /**
- * Filter-specific stats response from server (initializeFilterStatsLoop)
+ * Filter-specific stats response from server (`filter_stats` message)
  */
 export interface FilterStatsResponse {
   message?: 'filter_stats';

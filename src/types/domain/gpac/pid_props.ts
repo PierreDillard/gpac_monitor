@@ -21,12 +21,3 @@ export interface PidProperty<T extends keyof GPACTypes = keyof GPACTypes> {
  * Value: PidProperty with type and value
  */
 export type PidPropsMap = Record<string, PidProperty>;
-
-/**
- * Information about selected edge for Redux state
- * Used to identify which edge is selected and fetch its IPID properties
- */
-export interface SelectedEdgeInfo {
-  filterIdx: number; // Destination filter index
-  ipidIdx: number; // Input PID index on destination filter
-}

@@ -25,12 +25,12 @@ export interface IGpacMessageHandler {
   onStatusChange?(status: ConnectionStatus): void;
 
   /**
-   * Handles successful connection events
+   * Optional connection callback; the current service never calls it.
    */
   onConnect?(): void;
 
   /**
-   * Processes disconnection events
+   * Optional disconnection callback; the current service never calls it.
    */
   onDisconnect?(): void;
 }
