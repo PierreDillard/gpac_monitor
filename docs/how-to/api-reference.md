@@ -1,0 +1,72 @@
+# Generate and update the API reference
+
+This page shows how to build the API reference of the front end, how to browse it, and how to keep
+its comments true when you change the code. For the overall picture, see the
+[architecture overview](../architecture/overview.md).
+
+## What the API reference is
+
+[TypeDoc](https://typedoc.org/) reads the TypeScript files under `src/` and the `/** … */` comments
+written above their declarations, then writes a static HTML site. Each exported class, function,
+hook, type and selector gets a page with its signature and its comment.
+
+The site is built on your machine and is never committed: the comments in the code are the only
+source, and the HTML is a copy you can rebuild at any time. Its settings live in
+[`typedoc.json`](../../typedoc.json).
+
+## Prerequisites
+
+- Project dependencies installed with `pnpm install`, as in the [Quick Start](../../README.md#quick-start).
+  TypeDoc is one of the development dependencies.
+
+## Generate the reference
+
+```bash
+pnpm docs:api
+```
+
+The command reads every `.ts` and `.tsx` file under `src/`, except tests, and writes the site to
+`dist/api/`. It prints warnings about links inside comments copied from libraries (for example the
+selectors built with `createSelector`); they do not stop the generation.
+
+`pnpm build` empties `dist/`, so run `pnpm docs:api` again after a build.
+
+## Browse the reference
+
+Open `dist/api/index.html` in a browser; no server is needed. The menu follows the folders of
+`src/`. When you do not know where a feature lives, type a method or hook name in the search box:
+`load`, for example, leads to `HistoryController.load`.
+
+Only exported symbols appear, with their public and `protected` members. Members marked `private`
+and functions that are not exported are left out. Internal logic is explained in the architecture
+pages, not here; each symbol page shows the file where it is defined.
+
+## Document a symbol
+
+Comment only the entry points other code calls: hooks, service facades, selectors and exposed
+classes. Describe the contract — what to call, what you get back, side effects, errors — not how
+the code does it: a description of the implementation goes stale at the next refactor.
+
+Put the `/** … */` block directly above the declaration it documents. A block placed above another
+declaration is shown on that one.
+
+The comment on [`HistoryController.load`](../../src/services/historyService/historyController.ts)
+is the model:
+
+```ts
+/**
+ * Opens a recorded session and shows its initial state, without starting playback.
+ *
+ * The store is reset and filled with the state recorded at session start; the player
+ * stays `idle` until {@link HistoryController.play} or
+ * {@link HistoryController.seek} is called.
+ *
+ * @param source - Where the recording is read from: a local folder or the server.
+ * @param dispatch - Store dispatch, used only by the internal `HistoryAdapter`.
+ * @throws Error when the session has no manifest.
+ */
+async load(source: HistorySource, dispatch: AppDispatch) {
+```
+
+`{@link …}` becomes a link to the other symbol's page; `@param` and `@throws` become the
+Parameters and Throws sections.
