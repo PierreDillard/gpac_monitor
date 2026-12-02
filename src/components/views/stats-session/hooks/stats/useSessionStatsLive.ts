@@ -30,10 +30,9 @@ export function useSessionStatsLive(enabled = true): SessionStatsResult {
 
     const setup = async () => {
       try {
-        const unsub = await gpacService.subscribe(
-          { type: SubscriptionType.SESSION_STATS },
-          () => {},
-        );
+        const unsub = await gpacService.subscribe({
+          type: SubscriptionType.SESSION_STATS,
+        });
         if (isMounted) {
           unsubscribeRef.current = unsub;
         } else {

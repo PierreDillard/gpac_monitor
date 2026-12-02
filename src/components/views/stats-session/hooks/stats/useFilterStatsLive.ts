@@ -31,10 +31,10 @@ export function useFilterStatsLive(
 
     const setup = async () => {
       try {
-        const unsub = await gpacService.subscribe(
-          { type: SubscriptionType.FILTER_STATS, filterIdx: filterId },
-          () => {},
-        );
+        const unsub = await gpacService.subscribe({
+          type: SubscriptionType.FILTER_STATS,
+          filterIdx: filterId,
+        });
         if (isMounted) {
           unsubscribe = unsub;
         } else {

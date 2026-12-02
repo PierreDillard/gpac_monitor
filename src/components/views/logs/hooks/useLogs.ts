@@ -27,13 +27,10 @@ export function useLogs(options: UseLogsOptions = {}) {
 
     const setupSubscription = async () => {
       try {
-        const unsubscribeFunc = await gpacService.subscribe(
-          {
-            type: SubscriptionType.LOGS,
-            logLevel: initialLogConfig,
-          },
-          () => {},
-        );
+        const unsubscribeFunc = await gpacService.subscribe({
+          type: SubscriptionType.LOGS,
+          logLevel: initialLogConfig,
+        });
 
         if (isMounted) {
           setIsSubscribed(true);
