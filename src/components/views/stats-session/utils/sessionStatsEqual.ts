@@ -17,7 +17,8 @@ export const sessionFilterStatEqual = (
 
 /**
  * True when two session stats snapshots carry the same UI-visible values.
- * Used to skip a setState when GPAC re-sends an identical payload.
+ * Compared position by position; lets useSessionStatsLive keep its previous
+ * array reference when GPAC re-sends an identical payload.
  */
 export const sessionStatsEqual = (
   prev: SessionFilterStatistics[],

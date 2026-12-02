@@ -1,6 +1,6 @@
 /**
  * Shared CSS class constants for all filter stats tabs
- * Ensures visual consistency and prevents re-render by memoizing classes
+ * Ensures visual consistency across tabs
  */
 
 export const TAB_STYLES = {

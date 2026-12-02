@@ -65,12 +65,3 @@ export interface InputsTabProps {
   previewPidIdxs: number[];
   onTogglePreview: (pidIdx: number) => void;
 }
-
-/**
- * Props for InputCard component
- */
-export interface InputCardProps {
-  inputName: string;
-  pidsByType: Record<string, PIDWithIndex[]>;
-  filterIdx: number;
-}

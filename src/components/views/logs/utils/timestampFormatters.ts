@@ -8,7 +8,7 @@
  * Compact format for long sessions:
  * - < 1min: "12.345s" (with milliseconds)
  * - < 1h: "5m23s" (minutes + seconds)
- * - >= 1h: "2h15m" (hours + minutes, max 6 chars)
+ * - >= 1h: "2h15m" (hours + zero-padded minutes; hours are unbounded)
  */
 export const formatLogTimestampRelative = (microseconds: number): string => {
   const totalSeconds = microseconds / 1000000;

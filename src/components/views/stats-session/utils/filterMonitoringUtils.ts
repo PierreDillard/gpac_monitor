@@ -17,7 +17,7 @@ export const isFilterDetached = (
 };
 
 /**
- * Check if a filter is currently monitored (inline tab view)
+ * Check if a filter is in the given monitored-filter map (inline and/or detached, per caller)
  */
 export const isFilterMonitored = (
   filterIdx: number,

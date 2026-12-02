@@ -79,8 +79,8 @@ const pidMapEqual = (
 
 /**
  * True when two filter stats snapshots carry the same UI-visible values
- * (Overview + PID tables). Used to skip a setState when GPAC re-sends
- * an identical payload for a monitored filter.
+ * (Overview + PID tables). Used as the equality function of the live
+ * filter stats selector; a PID's full `properties` map is not compared.
  */
 export const filterStatsEqual = (
   prev: MonitoredFilterStats | null,

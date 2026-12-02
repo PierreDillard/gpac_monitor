@@ -12,7 +12,7 @@ import {
 /**
  * Enriches static filters with session stats, keeping a stable reference
  * per filter idx when its data didn't change, and freezing the result
- * while resizing (no recompute, no blank grid).
+ * while resizing (no recompute; returns the last computed result, empty if none yet).
  */
 export function useEnrichedFilters(
   staticFilters: GraphFilterData[],
