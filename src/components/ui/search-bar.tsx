@@ -12,7 +12,7 @@ import { Input } from './input';
 import { cn } from '@/utils/core';
 
 export interface SearchBarProps {
-  /** Callback when search value changes (debounced) */
+  /** Debounced callback with the current value, also fired on mount and when the callback or delay changes */
   onSearchChange: (query: string) => void;
   /** Debounce delay in ms (default: 150ms) */
   debounceMs?: number;

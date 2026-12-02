@@ -24,7 +24,7 @@ export type NumericMetric = {
   rawValue: number | null;
   /** True when this metric is worth plotting on a time-series chart. */
   graphable: boolean;
-  /** True when all metrics in this status represent a completion snapshot (done flag present). */
+  /** True on every numeric metric of a status carrying the boolean done flag; such metrics are never graphable. */
   completionSnapshot?: boolean;
 };
 

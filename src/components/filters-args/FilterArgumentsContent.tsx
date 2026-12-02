@@ -20,9 +20,7 @@ interface FilterArgumentsContentProps {
 }
 
 /**
- * Optimized filter arguments display with expert/advanced filtering
- * - Uses memoization to prevent unnecessary re-renders
- * - Extracts ArgumentItem for better performance
+ * Display filter arguments with optional advanced, expert, and search filters.
  */
 const FilterArgumentsContent = ({
   filterId,

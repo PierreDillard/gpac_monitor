@@ -8,7 +8,7 @@ interface MonitoredBadgeProps {
    */
   isMonitored: boolean;
   /**
-   * Badge variant (default: red for high visibility)
+   * Badge variant (default: outline)
    */
   variant?: 'default' | 'outline' | 'secondary' | 'destructive';
   /**
@@ -28,7 +28,6 @@ interface MonitoredBadgeProps {
  * @example
  * ```tsx
  * <MonitoredBadge isMonitored={true} />
- * <MonitoredBadge isMonitored={filter.isDetached} title="Filter is actively monitored" />
  * ```
  */
 export const MonitoredBadge = memo(

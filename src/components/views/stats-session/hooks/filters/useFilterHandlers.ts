@@ -10,7 +10,8 @@ import { useSidebar } from '@/shared/hooks/ui/useSidebar';
 
 /**
  * Hook to provide filter action handlers
- * Centralizes all filter-related actions (open, detach, close, properties)
+ * Handles open, detach, close and properties actions for a filter;
+ * open, detach and close also switch the tab through onTabChange
  */
 export const useFilterHandlers = (onTabChange?: (tab: string) => void) => {
   const dispatch = useAppDispatch();

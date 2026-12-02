@@ -7,7 +7,8 @@ import {
 
 /**
  * Local timeline zoom state for the history dock — no Redux.
- * Holds the visible window and the zoom target rectangle inside it.
+ * Holds the visible window and the zoom target rectangle, at least 1 s long
+ * (so it overflows a shorter window).
  */
 export function useTimelineViewport(sessionDurationUs: number) {
   const [state, dispatch] = useReducer(

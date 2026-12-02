@@ -22,7 +22,7 @@ export const formatLogTimestampRelative = (microseconds: number): string => {
 };
 
 /**
- * Format absolute log timestamp from Date.now()
+ * Format absolute log timestamp from Date.now(), in the browser's local time zone
  * Returns: "HH:MM:SS.mmm" (12 chars max)
  */
 export const formatLogTimestampAbsolute = (timestampMs: number): string => {

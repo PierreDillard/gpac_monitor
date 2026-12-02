@@ -11,8 +11,8 @@ export function getBasename(pathOrName: string): string {
 }
 
 /**
- * Truncate string in the middle, keeping start and end visible
- * Example: "very_long_filename.txt" -> "very_long...name.txt"
+ * Truncate string in the middle, keeping start and end visible (maxLen >= 6)
+ * Example: ("very_long_filename.txt", 21) -> "very_long...name.txt"
  */
 export function truncateMiddle(str: string, maxLen: number): string {
   if (!str || str.length <= maxLen) return str;

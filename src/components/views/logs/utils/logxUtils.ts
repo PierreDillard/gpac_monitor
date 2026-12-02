@@ -3,8 +3,6 @@
  * @module
  */
 
-import { GpacLogEntry } from '@/types/domain/gpac/log-types';
-
 /**
  * Color palette for deterministic thread/caller coloring
  */
@@ -65,11 +63,4 @@ export function getCallerColor(
 export function getThreadColor(threadId: number | undefined): string {
   if (threadId === undefined) return '';
   return hashToColor(threadId);
-}
-
-/**
- * Check if log has logx data (thread_id or caller)
- */
-export function hasLogxData(log: GpacLogEntry): boolean {
-  return log.thread_id !== undefined || log.caller !== undefined;
 }

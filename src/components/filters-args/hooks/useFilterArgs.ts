@@ -9,7 +9,8 @@ const NO_ARGS: GpacArgument[] = [];
 
 /**
  * Read filter argument values from Redux, in live and history.
- * In live, also request the filter's arguments when the panel opens.
+ * In live, also request them each time a filter index is set or changes;
+ * the GPAC service must be loaded.
  */
 export const useFilterArgs = (filterIdx: number | undefined) => {
   const gpacService = useGpacService();

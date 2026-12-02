@@ -13,7 +13,6 @@ import { StableNumber } from '@/utils/performance/StableNumber';
 
 /**
  * Convert signed thread ID to unsigned 32-bit for display
- * GPAC displays thread IDs as unsigned in log messages
  */
 const toUnsignedThreadId = (threadId: number): number => {
   return threadId >>> 0;

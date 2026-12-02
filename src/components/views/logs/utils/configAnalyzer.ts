@@ -5,9 +5,9 @@ import {
 } from '@/types/domain/gpac/log-types';
 
 /**
- * Determine if any config change requires a backend call
+ * Keep only the config changes more verbose than what the backend currently collects
  * @param changes - Array of config changes
- * @param defaultAllLevel - Default level for 'all' tool
+ * @param defaultAllLevel - Default level for 'all' tool, also the fallback for a tool never sent
  * @param lastSentLevelsByTool - Last sent levels to backend
  * @returns { needsBackend: boolean, backendOnlyChanges: string, reason: string }
  */

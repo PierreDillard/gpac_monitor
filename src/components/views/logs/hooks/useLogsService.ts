@@ -16,7 +16,7 @@ const selectLogsState = (state: RootState) => state.logs;
 
 /**
  * Hook to sync per-tool log configuration with backend
- * Only calls backend when requested level > current level
+ * While subscribed, only calls backend when a requested level exceeds the last one sent
  */
 export function useLogsService() {
   const dispatch = useAppDispatch();
@@ -85,9 +85,4 @@ export function useLogsService() {
     updateBackendConfig,
     dispatch,
   ]);
-
-  return {
-    currentConfig: configString,
-    updateConfig: updateBackendConfig,
-  };
 }

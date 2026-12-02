@@ -22,7 +22,7 @@ interface LineHistoryChartProps {
   height?: number;
 }
 
-/** Multi-series time chart with real X timestamps and end-value labels (uPlot). */
+/** Multi-series time chart over the supplied X values (data[0]), with optional end-value labels (uPlot). */
 const LineHistoryChart = memo(
   ({
     series,
