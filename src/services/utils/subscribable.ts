@@ -94,7 +94,7 @@ export class Subscribable<D, N = undefined, E extends object = ExtraData> {
    *
    * @param type - The type of the notification.
    * @param extraData - Additional data to be included in the notification.
-   * @note Depending on `debounce` option, the notifications will be batched and extraData will follow the same order as the types.
+   * @remarks Depending on `debounce` option, the notifications will be batched and extraData will follow the same order as the types.
    */
   protected notify(type?: N, extraData?: Partial<E>) {
     // Add the notification to the list

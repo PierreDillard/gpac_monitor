@@ -4,5 +4,10 @@
   "entryPointStrategy": "expand",
   "exclude": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],
   "tsconfig": "tsconfig.json",
-  "out": "dist/api"
+  "out": "dist/api",
+  "validation": { "notExported": false },
+  "externalSymbolLinkMappings": {
+    "reselect": { "*": "https://reselect.js.org/api/createselector" },
+    "@types/react": { "*": "https://react.dev/reference/react/Component" }
+  }
 }
