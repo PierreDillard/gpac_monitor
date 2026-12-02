@@ -5,6 +5,39 @@ connection, the graph, statistics, logs and filter arguments. It is for develope
 of these flows and need to know where its logic lives and what it can break. Read the
 [architecture overview](overview.md) first.
 
+## What happens when the Live tab opens
+
+```mermaid
+sequenceDiagram
+  participant W as Widgets of the layout
+  participant S as gpacService
+  participant ST as Redux store
+  participant SRV as server/server.js
+
+  W->>S: ready(address), only the first call opens the WebSocket
+  SRV-->>S: monitor_config (first message, sent as soon as the client connects)
+  S->>SRV: get_all_filters
+  S->>ST: status CONNECTED
+  SRV-->>S: filters
+  S->>ST: filtersUpdated
+  ST-->>W: widgets are ready
+  W->>S: subscribe (System Metrics, Session Filters, System Logs)
+  S->>SRV: subscribe_cpu_stats, subscribe_session, subscribe_logs
+  loop at each interval
+    SRV-->>S: cpu_stats, session_stats, log_batch
+    S->>ST: store writes
+  end
+  Note over W: a widget closes
+  W->>S: unsubscribe
+  S->>SRV: unsubscribe_* 100 ms after the last subscriber
+  Note over S,SRV: logs stay subscribed for the whole connection
+```
+
+With the default layout, four widgets mount together. Each Live hook waits until the store says the
+connection is ready, then subscribes. Pipeline Graph subscribes to nothing: the graph comes from
+`get_all_filters` and the later `filters` broadcasts. Filter arguments are a one-off request, not a
+subscription. The sections below follow each flow.
+
 ## How the Live tab connects
 
 The store holds one connection at a time, the active connection: an address and a status
@@ -38,12 +71,12 @@ to the store.
 All statuses are set in
 [`service.initialization.ts`](../../src/services/gpacService/service/service.initialization.ts).
 
-| Status         | Set when                                                     | Search            |
-| -------------- | ------------------------------------------------------------ | ----------------- |
-| `CONNECTING`   | `load` starts and the socket is not open                     | `load`            |
-| `CONNECTED`    | the socket opens; the same handler sends `get_all_filters`   | `addConnectHandler` |
-| `ERROR`        | the socket never opens                                       | `load`            |
-| `DISCONNECTED` | an open socket closes                                        | `addDisconnectHandler` |
+| Status         | Set when                                                   | Search                 |
+| -------------- | ---------------------------------------------------------- | ---------------------- |
+| `CONNECTING`   | `load` starts and the socket is not open                   | `load`                 |
+| `CONNECTED`    | the socket opens; the same handler sends `get_all_filters` | `addConnectHandler`    |
+| `ERROR`        | the socket never opens                                     | `load`                 |
+| `DISCONNECTED` | an open socket closes                                      | `addDisconnectHandler` |
 
 The client never reconnects automatically. After an error, the graph shows a **Retry** button
 ([`useGraphConnectionError.ts`](../../src/components/views/graph/hooks/connection/useGraphConnectionError.ts)).
@@ -52,12 +85,15 @@ already dropped its promise, so this call opens a new socket.
 
 ### First message from the server
 
-When a client connects, [`server/server.js`](../../server/server.js) (search
-`sys.rmt_on_new_client`) creates a `JSClient`, adds it to `all_clients`, and sends `monitor_config`
-right away. The client stores the stats intervals and the protocol version from it. If the
+When a client connects, GPAC calls `sys.rmt_on_new_client` in
+[`server/server.js`](../../server/server.js). The server registers the client and sends
+`monitor_config` right away: it is always the first message the client receives.
+
+It gives the client the protocol version, the GPAC version and the statistics intervals. The
+client does not answer it and does not wait for it before sending `get_all_filters`. If the
 protocol versions do not match, it shows a warning
 ([`baseMessageHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/baseMessageHandler.ts),
-`case 'monitor_config'`).
+`case 'monitor_config'`) and keeps the connection open.
 
 ## How the graph reaches the store
 
@@ -83,12 +119,12 @@ dispatches `filtersUpdated`. This global action
 ([`globalActions.ts`](../../src/shared/store/actions/globalActions.ts)) is the only way a new
 graph enters the store, in Live and in History. Several slices react to it:
 
-| Slice                                                                               | What it does with the new graph                 |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [`graphSlice.ts`](../../src/shared/store/slices/graphSlice.ts)                      | stores the filters and rebuilds the graph nodes |
-| [`monitoredFilterSlice.ts`](../../src/shared/store/slices/monitoredFilterSlice.ts)  | drops selected PIDs and Live statistics of filters that are gone |
-| [`logs.slice.ts`](../../src/shared/store/slices/logs/logs.slice.ts)                 | drops alerts of filters that are gone           |
-| [`widgetsSlice.ts`](../../src/shared/store/widgets/widgetsSlice.ts)                 | drops views of filters that are gone            |
+| Slice                                                                              | What it does with the new graph                                  |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`graphSlice.ts`](../../src/shared/store/slices/graphSlice.ts)                     | stores the filters and rebuilds the graph nodes                  |
+| [`monitoredFilterSlice.ts`](../../src/shared/store/slices/monitoredFilterSlice.ts) | drops selected PIDs and Live statistics of filters that are gone |
+| [`logs.slice.ts`](../../src/shared/store/slices/logs/logs.slice.ts)                | drops alerts of filters that are gone                            |
+| [`widgetsSlice.ts`](../../src/shared/store/widgets/widgetsSlice.ts)                | drops views of filters that are gone                             |
 
 Each filter also carries its status text. The handler parses only the statuses that changed and
 stores them with `setParsedStatuses`.
@@ -97,11 +133,11 @@ stores them with `setParsedStatuses`.
 
 Three messages carry statistics. The server sends each one only while a widget subscribes to it.
 
-| Message         | Subscribed by                                                        | Content                                                                    | Interval |
-| --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------- |
-| `session_stats` | the Dashboard tab of Session Overview (`useSessionStatsLive`)        | counters of every filter, with `is_eos` and `last_ts_sent`                 | 1 s      |
+| Message         | Subscribed by                                                              | Content                                                                   | Interval |
+| --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- | -------- |
+| `session_stats` | the Dashboard tab of Session Filters (`useSessionStatsLive`)               | counters of every filter, with `is_eos` and `last_ts_sent`                | 1 s      |
 | `filter_stats`  | the view of one filter and the PID properties panel (`useFilterStatsLive`) | counters of one filter, with its input and output PIDs (`ipids`, `opids`) | 1 s      |
-| `cpu_stats`     | the System Metrics widget (`useCPUStatsLive`)                        | CPU and memory of the GPAC process                                         | 0.5 s    |
+| `cpu_stats`     | the System Metrics widget (`useCPUStatsLive`)                              | CPU and memory of the GPAC process                                        | 0.5 s    |
 
 The intervals are defined in [`live.config.js`](../../server/config/live.config.js)
 (`UPDATE_INTERVALS`) and sent to the client in `monitor_config`. Both filter messages read the same
@@ -131,11 +167,11 @@ widget through the subscription. Every message goes to the store, and widgets re
 [`storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts) writes
 each message:
 
-| Message         | Store writes                                                                                       |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| `session_stats` | `updateSessionStats`, status samples, network points                                               |
-| `filter_stats`  | `setLiveFilterStats` (the whole message, by filter), status samples, PID samples, network points  |
-| `cpu_stats`     | `setSystemStats`                                                                                   |
+| Message         | Store writes                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `session_stats` | `updateSessionStats`, status samples, network points                                             |
+| `filter_stats`  | `setLiveFilterStats` (the whole message, by filter), status samples, PID samples, network points |
+| `cpu_stats`     | `setSystemStats`                                                                                 |
 
 Both filter messages also carry the status text, stored with `setParsedStatuses` as for the graph.
 Before `setLiveFilterStats`, the filter stats handler fills the codec, size and bitrate fields of
@@ -162,7 +198,7 @@ cannot know which filter you will open later, so it stores lighter PIDs (`buffer
 search `recordSessionStats`). Live cannot read the session stats either: they freeze while a
 filter tab is open (see below).
 
-While a filter tab is open, Session Overview unsubscribes from `session_stats`
+While a filter tab is open, Session Filters unsubscribes from `session_stats`
 ([`entry.tsx`](../../src/components/views/stats-session/session-overview/entry.tsx), search
 `isDashboardActive`). The session stats in the store then stop changing until the Dashboard tab is
 active again; the open filter keeps receiving `filter_stats`.
@@ -252,6 +288,7 @@ groups the changes in one task, reads the new arguments of each filter (`all_arg
 for History.
 
 The client dispatches two actions:
+
 - `markArgUpdated` shows a change badge for 3 s on the graph node, the filter card and the filter
   view ([`FilterChangeBadge.tsx`](../../src/components/common/FilterChangeBadge.tsx),
   [`useFilterChangeStatusLive.ts`](../../src/shared/hooks/filters/filterChangeStatus/useFilterChangeStatusLive.ts));
