@@ -161,8 +161,9 @@ without any subscriber.
 A Live hook calls `gpacService.subscribe` once the service is ready. The handler of each message
 keeps track of its subscribers: it sends `subscribe_*` for the first one and, through
 [`SubscriptionLifecycle.ts`](../../src/services/utils/SubscriptionLifecycle.ts), `unsubscribe_*`
-100 ms after the last one leaves, so a re-render does not drop the subscription. The hooks pass an empty callback: data never reaches a
-widget through the subscription. Every message goes to the store, and widgets read the store.
+100 ms after the last one leaves, so a re-render does not drop the subscription. `subscribe` takes
+no callback: it starts the stream and returns the function that stops it. Every message goes to
+the store, and widgets read the store.
 
 [`storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts) writes
 each message:
@@ -300,3 +301,26 @@ History sends no request. Replay fills the same `argsByFilter` with `hydrateFilt
 snapshot, the checkpoints and the recorded `filter_arg_updated` events, and applies each recorded
 `update_arg` with `applyArgUpdate`
 ([`historyAdapter.ts`](../../src/services/historyService/integration/historyAdapter.ts)).
+
+## What can I break?
+
+- **The Live WebSocket in History.** A new Live hook must wait for `useServiceReady`, which does
+  nothing in History. A direct `gpacService` call from History registers one more client on the
+  server, and the server sends it every Live graph update.
+- **Data outside the store.** `subscribe` returns no data: widgets read the store, which Live and
+  History fill with the same actions. A widget that keeps its own copy of server data shows
+  nothing in History, where nothing subscribes.
+- **Subscription lifetimes.** The 100 ms delay keeps a subscription when a component unmounts and
+  mounts again (mostly React StrictMode in development, which mounts each component twice).
+  Closing the logs subscription freezes the alert counts in the header.
+- **The monitoring loop.** It also records History: do not stop it when the last client leaves.
+  Each tick runs on the GPAC thread for every client, so data added there delays the media
+  session. This is why full PIDs go only to the filter you watch.
+- **The log level and the hub guard.** `update_log_level` changes the level for every client and
+  for the recording: a more verbose level costs GPAC time for all of them. Keep the `sending`
+  guard of `LogHub.js`: without it, logs produced while sending go to other clients, which send
+  them back.
+- **Filter arguments.** Do not cache `filter_args_details`: a filter can rewrite an argument
+  without GPAC reporting it, and the panel would show an old value.
+- **Hidden filters (preview).** Every message that lists filters drops them with
+  `is_hidden_filter`. A new one must do the same.
