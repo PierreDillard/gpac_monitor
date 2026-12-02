@@ -14,10 +14,9 @@ export function useCPUStatsLive(enabled: boolean): void {
 
     const setup = async () => {
       try {
-        const unsub = await gpacService.subscribe(
-          { type: SubscriptionType.CPU_STATS },
-          () => {},
-        );
+        const unsub = await gpacService.subscribe({
+          type: SubscriptionType.CPU_STATS,
+        });
         if (isMounted) {
           unsubscribeRef.current = unsub;
         } else {

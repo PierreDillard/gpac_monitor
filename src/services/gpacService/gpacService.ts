@@ -16,10 +16,7 @@ import type {
 } from './infrastructure/messageHandler/preview/previewHandler';
 import { GpacCoreService } from './core/gpacCore';
 import { createStoreCallbacks } from './liveAdapter/storeIntegration';
-import {
-  SubscriptionCallback,
-  SubscriptionConfig,
-} from '@/types/communication/subscription';
+import { SubscriptionConfig } from '@/types/communication/subscription';
 import { FilterSubscriptionsStore } from './monitored-filter/FilterSubscriptionStore';
 
 // Import modular methods
@@ -217,11 +214,8 @@ export class GpacService implements IGpacCommunication {
   // ============================================================================
   // SUBSCRIPTIONS
   // ============================================================================
-  public async subscribe<T = unknown>(
-    config: SubscriptionConfig,
-    callback: SubscriptionCallback<T>,
-  ): Promise<() => void> {
-    return subscriptionMethods.subscribe(this.state, config, callback, () =>
+  public async subscribe(config: SubscriptionConfig): Promise<() => void> {
+    return subscriptionMethods.subscribe(this.state, config, () =>
       this.isLoaded(),
     );
   }

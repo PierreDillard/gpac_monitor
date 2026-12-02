@@ -12,12 +12,3 @@ export interface SubscriptionConfig {
   argumentName?: string;
   logLevel?: string;
 }
-
-export interface SubscriptionResult<T = unknown> {
-  data: T;
-  timestamp: number;
-  subscriptionId: string;
-}
-export type SubscriptionCallback<T = unknown> = (
-  result: SubscriptionResult<T>,
-) => void;
