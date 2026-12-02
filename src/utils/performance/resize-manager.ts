@@ -101,7 +101,7 @@ class ResizeManager extends Subscribable<ResizeData, ResizeNotification> {
 }
 
 // Global instance
-export const resizeManager = new ResizeManager();
+const resizeManager = new ResizeManager();
 
 const observeElement = (element: Element, id?: string) =>
   resizeManager.observeElement(element, id);

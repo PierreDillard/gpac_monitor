@@ -1,10 +1,6 @@
 import { GpacLogTool } from '@/types/domain/gpac/log-types';
 
 /**
- * Simple boolean-based tool filtering logic
- */
-
-/**
  * Handles ALL checkbox toggle
  * @param isAllChecked current ALL state
  * @returns new ALL state
@@ -21,15 +17,15 @@ export function toggleAll(isAllChecked: boolean): boolean {
  */
 export function toggleTool(
   tool: GpacLogTool,
-  toolsChecked: GpacLogTool[]
+  toolsChecked: GpacLogTool[],
 ): GpacLogTool[] {
   if (!toolsChecked) return [tool];
-  
+
   const isChecked = toolsChecked.includes(tool);
-  
+
   if (isChecked) {
     // Remove tool from checked list
-    return toolsChecked.filter(t => t !== tool);
+    return toolsChecked.filter((t) => t !== tool);
   } else {
     // Add tool to checked list
     return [...toolsChecked, tool];
@@ -46,7 +42,7 @@ export function toggleTool(
 export function getVisibleTools(
   isAllChecked: boolean,
   toolsChecked: GpacLogTool[],
-  currentTool: GpacLogTool
+  currentTool: GpacLogTool,
 ): GpacLogTool[] {
   if (isAllChecked) {
     // ALL mode: return empty array (will be handled to show all)
@@ -72,10 +68,10 @@ export function calculateLogCount(
   visibleTools: GpacLogTool[],
   logCountsByTool: Record<string, number>,
   configuredTools: GpacLogTool[],
-  isAllChecked: boolean
+  isAllChecked: boolean,
 ): number {
   const toolsToCount = isAllChecked ? configuredTools : visibleTools;
-  
+
   return toolsToCount.reduce((total, tool) => {
     return total + (logCountsByTool[tool] || 0);
   }, 0);
@@ -91,12 +87,12 @@ export function calculateLogCount(
 export function getDisplayLabel(
   isAllChecked: boolean,
   toolsChecked: GpacLogTool[],
-  currentTool: GpacLogTool
+  currentTool: GpacLogTool,
 ): string {
   if (isAllChecked) {
     return 'ALL';
   } else if (toolsChecked && toolsChecked.length > 1) {
-    return toolsChecked.map(t => t.toUpperCase()).join(',');
+    return toolsChecked.map((t) => t.toUpperCase()).join(',');
   } else if (toolsChecked && toolsChecked.length === 1) {
     return toolsChecked[0].toUpperCase();
   } else {

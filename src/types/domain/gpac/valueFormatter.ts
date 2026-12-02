@@ -1,8 +1,3 @@
-/**
- * GPAC Value Formatter
- * Utility functions for formatting GPAC values (filter args, PID properties)
- */
-
 import type { GPACTypes } from './gpac_args';
 
 /**

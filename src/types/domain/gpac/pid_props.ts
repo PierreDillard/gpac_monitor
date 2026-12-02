@@ -1,14 +1,14 @@
 import type { GPACTypes } from './gpac_args';
 
-/**
- * PID Property structure (same format as FilterArgument)
- * Represents a single property of a PID with its type and value
- */
 type BinaryGpacType = 'mem' | 'cmem';
 
 export type PidPropertyValue<T extends keyof GPACTypes> =
   T extends BinaryGpacType ? string | null : GPACTypes[T];
 
+/**
+ * PID Property structure
+ * Represents a single property of a PID with its type and value
+ */
 export interface PidProperty<T extends keyof GPACTypes = keyof GPACTypes> {
   name: string;
   type: T;

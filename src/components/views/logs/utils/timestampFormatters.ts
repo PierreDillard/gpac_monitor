@@ -1,9 +1,4 @@
 /**
- * Log-specific timestamp formatting utilities
- * Optimized for compact display in log entries
- */
-
-/**
  * Format relative log timestamp from sys.clock_us
  * Compact format for long sessions:
  * - < 1min: "12.345s" (with milliseconds)

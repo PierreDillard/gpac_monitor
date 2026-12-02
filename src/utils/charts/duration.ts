@@ -1,8 +1,9 @@
 /**
- * Chart duration utilities - Reusable across all chart types
- * (CPU, Session Stats, Audio, Memory, etc.)
+ * Chart duration utilities - shared by the CPU, Network, Status and PID charts
+ * @module
  */
 
+/** Supported time windows for charts. */
 export type ChartDuration = '20s' | '1min' | '5min' | '10min' | 'unlimited';
 
 /**

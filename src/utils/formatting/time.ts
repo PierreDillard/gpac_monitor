@@ -1,5 +1,6 @@
 /**
  * Time formatting utilities
+ * @module
  */
 
 /** Formats a session id (`YYYY-MM-DD_HH-MM-SS`) for display, e.g. "2026-07-21 14:32:05". */

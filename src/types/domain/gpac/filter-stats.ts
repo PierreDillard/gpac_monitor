@@ -5,9 +5,6 @@ import { GpacStreamType } from './stream-types';
 // SERVER RESPONSE TYPES
 // =======================================
 
-/**
- * Session filter statistics (from GPAC session)
- */
 /** Compact per-PID dynamic data recorded in session_stats history events */
 export interface PIDDynamicData {
   buffer: number;
@@ -16,6 +13,9 @@ export interface PIDDynamicData {
   stats?: PIDStats;
 }
 
+/**
+ * Session filter statistics (from GPAC session)
+ */
 export interface SessionFilterStatistics extends Record<string, unknown> {
   idx: number;
   status: string;

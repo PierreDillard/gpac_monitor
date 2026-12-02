@@ -1,8 +1,4 @@
 /**
- * CPU monitoring constants
- */
-
-/**
  * Default chart history duration
  */
 export const DEFAULT_CPU_HISTORY = '20s' as const;

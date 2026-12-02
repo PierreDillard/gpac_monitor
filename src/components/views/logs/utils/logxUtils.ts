@@ -1,5 +1,6 @@
 /**
  * Utilities for logx mode (thread_id, caller mapping, colors)
+ * @module
  */
 
 import { GpacLogEntry } from '@/types/domain/gpac/log-types';

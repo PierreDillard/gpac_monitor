@@ -5,7 +5,6 @@ import {
   selectDefaultAllLevel,
 } from './logsSelectors';
 
-/** Generate GPAC log config string for backend communication (format: "core@info,demux@warning,all@quiet") */
 /** Returns the full log configuration: `all@<level>` first, then one `tool@level` per override, joined by `:`. */
 export const selectLogsConfigString = createSelector(
   [selectLevelsByTool, selectDefaultAllLevel],

@@ -1,8 +1,10 @@
 /**
  * WebSocket Parser Worker
  * Offloads heavy JSON parsing from Main Thread
+ * @module
  */
 
+/** Request to parse incoming WebSocket data. */
 interface ParseRequest {
   id: number;
   data: ArrayBuffer | string;
