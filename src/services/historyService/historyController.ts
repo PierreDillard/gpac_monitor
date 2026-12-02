@@ -37,14 +37,14 @@ import {
   hasNextSegment,
 } from './sessionIndexParser';
 
-/**
- * HistoryController — orchestrates snapshot loading + event replay.
- * Owns the EventPlayer and HistoryAdapter instances.
- */
 export type ReplayNotificationHandlers = {
   onChunkUnreadable?: (position: number) => void;
 };
 
+/**
+ * HistoryController — orchestrates snapshot loading + event replay.
+ * Owns the EventPlayer and HistoryAdapter instances.
+ */
 export class HistoryController {
   private player = new EventPlayer();
   private adapter: HistoryAdapter | null = null;
@@ -252,6 +252,17 @@ export class HistoryController {
     this.preloader?.ensureOneChunkAhead();
   }
 
+  /**
+   * Opens a recorded session and shows its initial state, without starting playback.
+   *
+   * The store is reset and filled with the state recorded at session start; the player
+   * stays `idle` until {@link HistoryController.play} or
+   * {@link HistoryController.seek} is called.
+   *
+   * @param source - Where the recording is read from: a local folder or the server.
+   * @param dispatch - Store dispatch, used only by the internal `HistoryAdapter`.
+   * @throws Error when the session has no manifest.
+   */
   async load(source: HistorySource, dispatch: AppDispatch) {
     const sessionIndex = await source.getSessionIndex();
     this.sessionIndex = sessionIndex;
