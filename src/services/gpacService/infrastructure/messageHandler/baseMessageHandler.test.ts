@@ -21,9 +21,11 @@ function createMockCallbacks(): MessageHandlerCallbacks {
     onLogSubscriptionChange: vi.fn(),
     onPidReconfigured: vi.fn(),
     onArgUpdated: vi.fn(),
+    onFilterArgs: vi.fn(),
     onSetMetricDefinitions: vi.fn(),
     onFilterStatuses: vi.fn(),
     onSetMonitorConfig: vi.fn(),
+    onSetServerProtocolVersion: vi.fn(),
   };
 }
 
@@ -72,22 +74,6 @@ describe('BaseMessageHandler', () => {
   beforeEach(() => {
     callbacks = createMockCallbacks();
     handler = createHandler(callbacks);
-  });
-
-  it('should create message handler instance', () => {
-    expect(handler).toBeDefined();
-  });
-
-  it('should expose session stats handler', () => {
-    expect(handler.getSessionStatsHandler()).toBeDefined();
-  });
-
-  it('should expose filter stats handler', () => {
-    expect(handler.getFilterStatsHandler()).toBeDefined();
-  });
-
-  it('should expose CPU stats handler', () => {
-    expect(handler.getCPUStatsHandler()).toBeDefined();
   });
 
   describe('filter_pid_reconfigured', () => {
@@ -193,7 +179,7 @@ describe('BaseMessageHandler', () => {
   });
 
   describe('monitor_config → protocol version handshake', () => {
-    it('stores intervals and stays silent when versions match', () => {
+    it('stores intervals and protocol version without a mismatch notification', () => {
       const notificationHandlers = createNotificationHandlers();
       const handlerWithNotifications = createHandler(
         callbacks,
@@ -208,6 +194,9 @@ describe('BaseMessageHandler', () => {
 
       expect(callbacks.onSetMonitorConfig).toHaveBeenCalledWith(
         typedMonitorConfigFixture.intervals,
+      );
+      expect(callbacks.onSetServerProtocolVersion).toHaveBeenCalledWith(
+        typedMonitorConfigFixture.ws_protocol_version,
       );
       expect(
         notificationHandlers.onProtocolVersionMismatch,

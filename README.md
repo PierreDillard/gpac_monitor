@@ -2,6 +2,9 @@
 
 Real-time monitoring dashboard for GPAC.
 
+Watch a running GPAC session from your browser: filter graph, per-filter stats, CPU and memory,
+logs and live video preview of PIDs. Record sessions and replay them later, with or without GPAC.
+
 ## Quick Start
 
 ### Development Mode
@@ -19,6 +22,8 @@ pnpm dev
 ```
 
 Dashboard available at `http://localhost:5173`
+
+To work on the server, run `pnpm build` and start GPAC with `-rmt -rmt-path=release/server.js`.
 
 ### Production Mode
 
@@ -51,7 +56,7 @@ gpac -i input.mp4 vout -rmt
 
 **System Metrics** - Performance metrics
 
-- Real-time CPU usage per filter
+- Real-time CPU usage of the GPAC process
 - Memory consumption tracking
 - Time-series charts
 
@@ -59,7 +64,19 @@ gpac -i input.mp4 vout -rmt
 
 - Log streaming from GPAC
 - Filter by tool/level
-- Search functionality
+
+**Previews** - Live video preview of PIDs
+
+- Decoded in the browser with WebCodecs (H.264, HEVC, AV1, depending on browser support)
+- Open from the Preview button of a video PID, or from the Previews widget
+- Keyframes only when the source runs faster than 1.5x real time
+- Live sessions only; requires a GPAC version that supports preview
+
+### Session Replay
+
+- Record a session: `gpac ... -rmt -rmt-log=<folder>`
+- Replay it from the session list of a connected GPAC, or drop the folder in the browser (no GPAC needed)
+- Seek on the timeline: graph, stats and logs show the state at that time
 
 ### View Panels
 
@@ -72,13 +89,12 @@ gpac -i input.mp4 vout -rmt
 
 **Filter Arguments**
 
-- View filter configuration
-- Inspect filter parameters
-- See current values
+- View filter arguments and their current values
+- Edit updatable arguments live
 
 **Connection Manager**
 
-- Multiple GPAC connections
+- Saved GPAC connections, one active at a time
 - Default connection: `ws://localhost:6363`
 - Add/remove/switch connections
 
@@ -86,20 +102,19 @@ gpac -i input.mp4 vout -rmt
 
 ```bash
 pnpm dev              # Development server (Vite)
-pnpm build            # Production build (single HTML file)
+pnpm build            # Production build (single HTML file + bundled server)
 pnpm preview          # Preview production build
 pnpm test             # Run tests (Vitest)
 pnpm lint             # ESLint check
 pnpm format           # Format with Prettier
 pnpm typecheck        # TypeScript type check
-
 ```
 
 ## Tech Stack
 
 - **Frontend:** React 18 · TypeScript · Vite
 - **State:** Redux Toolkit · Reselect
-- **Visualization:** @xyflow/react · Recharts
+- **Visualization:** @xyflow/react · uPlot · WebCodecs
 - **Styling:** TailwindCSS · Radix UI
 - **Communication:** WebSocket
 - **Testing:** Vitest · Testing Library
@@ -109,7 +124,7 @@ pnpm typecheck        # TypeScript type check
 ```
 src/
 ├── components/       # UI components (views, layout, widgets)
-├── services/         # Business logic (WebSocket, handlers)
+├── services/         # Business logic (WebSocket, handlers, history replay)
 ├── shared/           # Redux store, hooks, selectors
 ├── types/            # TypeScript types
 ├── utils/            # Pure utility functions
@@ -117,15 +132,17 @@ src/
 
 server/               # GPAC-side monitoring server
 ├── server.js         # Entry point
-├── JSClient/         # Client management
-└── filterUtils.js    # Data transformation
+├── JSClient/         # Client management, filterUtils.js, Preview/
+└── history/          # Session recording
 ```
 
 ## Key Features
 
 - **Real-time Updates:** WebSocket connection to GPAC
-- **Multiple Connections:** Monitor multiple GPAC instances
+- **Saved Connections:** Switch between GPAC instances
 - **Filter Graph:** Interactive visualization with zoom/pan
 - **Performance Tracking:** CPU, memory, bandwidth metrics
 - **Log Streaming:** Real-time logs with filtering
+- **Video Preview:** Live WebCodecs preview of video PIDs
+- **Session Replay:** Record a session and replay it on a timeline
 - **Single File Build:** Production build generates one HTML file

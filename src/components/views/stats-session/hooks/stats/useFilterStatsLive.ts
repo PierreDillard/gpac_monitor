@@ -1,60 +1,48 @@
-import { useState, useEffect, useCallback } from 'react';
-import type { MonitoredFilterStats } from '@/types/domain/gpac';
+import { useEffect, useState } from 'react';
 import { gpacService } from '@/services/gpacService';
 import { SubscriptionType } from '@/types/communication/subscription';
+import { useAppSelector } from '@/shared/hooks/redux';
+import { useServiceReady } from '@/shared/hooks/connection/useServiceReady';
+import { selectLiveFilterStats } from '@/shared/store/selectors/monitoredFilter';
 import { filterStatsEqual } from '../../utils/filterStatsEqual';
+import type { MonitoredFilterStats } from '@/types/domain/gpac';
 import type { FilterStatsResult } from './types';
 
 export function useFilterStatsLive(
   filterId: number | undefined,
   enabled = true,
-  interval = 1000,
 ): FilterStatsResult {
-  const [stats, setStats] = useState<MonitoredFilterStats | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleUpdate = useCallback((newStats: MonitoredFilterStats) => {
-    setStats((prev) => (filterStatsEqual(prev, newStats) ? prev : newStats));
-    setIsLoading(false);
-  }, []);
+  const { isReady } = useServiceReady({ enabled });
+  const isActive = enabled && isReady && filterId !== undefined;
+  const storedStats = useAppSelector<MonitoredFilterStats | null>(
+    (state) =>
+      filterId === undefined ? null : selectLiveFilterStats(state, filterId),
+    filterStatsEqual,
+  );
+  const stats = isActive ? storedStats : null;
+  const [subscribeFailed, setSubscribeFailed] = useState(false);
 
   useEffect(() => {
-    if (filterId === undefined || !enabled || !gpacService.isConnected()) {
-      setStats(null);
-      setIsLoading(false);
-      return;
-    }
+    if (!isActive) return;
+    setSubscribeFailed(false);
 
     let unsubscribe: (() => void) | null = null;
     let isMounted = true;
 
-    setStats(null);
-    setIsLoading(true);
-
     const setup = async () => {
       try {
-        const unsub = await gpacService.subscribe(
-          {
-            type: SubscriptionType.FILTER_STATS,
-            filterIdx: filterId,
-            interval,
-          },
-          (result) => {
-            if (result.data && isMounted) {
-              handleUpdate(result.data as MonitoredFilterStats);
-            }
-          },
-        );
+        const unsub = await gpacService.subscribe({
+          type: SubscriptionType.FILTER_STATS,
+          filterIdx: filterId,
+        });
         if (isMounted) {
           unsubscribe = unsub;
         } else {
           unsub();
         }
-      } catch {
-        if (isMounted) {
-          setStats(null);
-          setIsLoading(false);
-        }
+      } catch (error) {
+        console.error('[useFilterStatsLive] Subscription failed:', error);
+        if (isMounted) setSubscribeFailed(true);
       }
     };
 
@@ -62,9 +50,13 @@ export function useFilterStatsLive(
 
     return () => {
       isMounted = false;
-      if (unsubscribe) unsubscribe();
+      unsubscribe?.();
     };
-  }, [filterId, enabled, interval, handleUpdate]);
+  }, [isActive, filterId]);
 
-  return { stats, isLoading, isSubscribed: !!stats };
+  return {
+    stats,
+    isLoading: isActive && !stats && !subscribeFailed,
+    isSubscribed: !!stats,
+  };
 }

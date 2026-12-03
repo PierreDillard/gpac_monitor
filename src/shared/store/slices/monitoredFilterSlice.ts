@@ -5,6 +5,8 @@ import type {
 } from '@/components/views/stats-session/types/pid';
 import type { StatusMetricSample } from '@/components/views/stats-session/types/statusMetric';
 import type { ParsedFilterStatus } from '@/utils/metrics/filterStatusParser';
+import { filtersUpdated } from '@/shared/store/actions/globalActions';
+import type { MonitoredFilterStats } from '@/types/domain/gpac';
 
 /**
  * Generic data point for charts (time-series data)
@@ -43,6 +45,7 @@ export interface MonitoredFilterState {
   statusMetricSamples: Record<string, StatusMetricSample[]>;
   selectedStatusMetricByFilter: Record<number, string[]>;
   parsedStatusByFilterIdx: Record<number, ParsedFilterStatus>;
+  liveFilterStatsByIdx: Record<number, MonitoredFilterStats>;
 }
 
 const initialState: MonitoredFilterState = {
@@ -54,6 +57,7 @@ const initialState: MonitoredFilterState = {
   statusMetricSamples: {},
   selectedStatusMetricByFilter: {},
   parsedStatusByFilterIdx: {},
+  liveFilterStatsByIdx: {},
 };
 
 const monitoredFilterSlice = createSlice({
@@ -301,6 +305,10 @@ const monitoredFilterSlice = createSlice({
       }
     },
 
+    setLiveFilterStats: (state, action: PayloadAction<MonitoredFilterStats>) => {
+      state.liveFilterStatsByIdx[action.payload.idx] = action.payload;
+    },
+
     clearStatusMetricsByFilter: (state, action: PayloadAction<number>) => {
       const prefix = `${action.payload}:`;
       for (const key of Object.keys(state.statusMetricSamples)) {
@@ -315,6 +323,17 @@ const monitoredFilterSlice = createSlice({
     setMaxPoints: (state, action: PayloadAction<number>) => {
       state.maxPoints = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(filtersUpdated, (state, action) => {
+      const validIdxs = action.payload.map((filter) => filter.idx);
+      state.selectedPidTargets = state.selectedPidTargets.filter((target) =>
+        validIdxs.includes(target.filterIdx),
+      );
+      for (const idx of Object.keys(state.liveFilterStatsByIdx).map(Number)) {
+        if (!validIdxs.includes(idx)) delete state.liveFilterStatsByIdx[idx];
+      }
+    });
   },
 });
 
@@ -337,6 +356,7 @@ export const {
   setSelectedStatusMetric,
   clearStatusMetricsByFilter,
   setParsedStatuses,
+  setLiveFilterStats,
 } = monitoredFilterSlice.actions;
 
 export default monitoredFilterSlice.reducer;

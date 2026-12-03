@@ -1,28 +1,13 @@
-import { createWidgetInstance } from '@/components/widget/registry';
-import { widgetRegistry } from '@/components/widget/registry';
-import { WidgetConfig, Widget } from '@/types/ui/widget';
 import { WidgetsState } from './types';
 import { loadLayoutFromStorage, loadLastUsedLayout } from './layoutStorage';
-
-const defaultConfig: WidgetConfig = {
-  isMaximized: false,
-  isMinimized: false,
-  settings: {},
-};
+import { DEFAULT_LAYOUT, getLayoutPreset } from './layoutPresets';
 
 function buildFactoryDefaultState(): WidgetsState {
-  const activeWidgets = Object.values(widgetRegistry)
-    .filter((def) => def.enabled)
-    .map((def) => createWidgetInstance(def.type))
-    .filter(Boolean) as Widget[];
-
-  const configs = Object.fromEntries(
-    activeWidgets.map((w) => [w.id, { ...defaultConfig }]),
-  );
+  const defaultLayout = getLayoutPreset(DEFAULT_LAYOUT);
 
   return {
-    activeWidgets,
-    configs,
+    activeWidgets: defaultLayout?.widgets ?? [],
+    configs: defaultLayout?.configs ?? {},
     savedLayouts: {},
     viewByFilter: {},
     currentLayout: undefined,
@@ -36,21 +21,13 @@ export const initialState: WidgetsState = (() => {
     return base;
   }
 
-  const savedLayouts = loadLayoutFromStorage();
-
-  // No saved layouts at all
-  if (!savedLayouts || Object.keys(savedLayouts).length === 0) {
-    return base;
-  }
-
-  // Try to load last used layout, fallback to 'default'
+  const savedLayouts = loadLayoutFromStorage() ?? {};
   const lastUsedLayoutName = loadLastUsedLayout();
-  const layoutNameToLoad =
-    lastUsedLayoutName && savedLayouts[lastUsedLayoutName]
-      ? lastUsedLayoutName
-      : 'default';
-
-  const layoutToLoad = savedLayouts[layoutNameToLoad];
+  const lastUsedLayout = lastUsedLayoutName
+    ? (savedLayouts[lastUsedLayoutName] ?? getLayoutPreset(lastUsedLayoutName))
+    : undefined;
+  const layoutNameToLoad = lastUsedLayout ? lastUsedLayoutName! : 'default';
+  const layoutToLoad = lastUsedLayout ?? savedLayouts.default;
 
   // No layout to load, but preserve all saved layouts
   if (!layoutToLoad) {

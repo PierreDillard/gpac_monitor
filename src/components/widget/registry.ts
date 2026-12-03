@@ -4,6 +4,7 @@ import LogsMonitor from '../views/logs/LogsMonitor';
 import MetricsMonitor from '../views/cpu/MetricsMonitor';
 import GraphMonitor from '../views/graph/GraphMonitor';
 import MultiFilterMonitor from '../views/stats-session/session-overview/entry';
+import PreviewsMonitor from '../views/previews/PreviewsMonitor';
 import { generateID } from '@/utils/core';
 import { widgetIcons } from './widgetIcons';
 
@@ -27,9 +28,9 @@ export const widgetRegistry: Record<WidgetType, WidgetDefinition> = {
     title: 'Session Filters',
     icon: widgetIcons[WidgetType.FILTERSESSION],
     component: MultiFilterMonitor,
-    defaultSize: { w: 11, h: 8 },
+    defaultSize: { w: 18, h: 6 },
     minWidth: 10,
-    defaultPosition: { x: 13, y: 0 },
+    defaultPosition: { x: 6, y: 0 },
     defaultZIndex: 1000,
     description: 'Manage session filters effectively.',
     enabled: true,
@@ -39,9 +40,9 @@ export const widgetRegistry: Record<WidgetType, WidgetDefinition> = {
     title: 'Pipeline Graph',
     icon: widgetIcons[WidgetType.GRAPH],
     component: GraphMonitor,
-    defaultSize: { w: 13, h: 8 },
+    defaultSize: { w: 16, h: 6 },
     minWidth: 2,
-    defaultPosition: { x: 0, y: 0 },
+    defaultPosition: { x: 0, y: 6 },
     defaultZIndex: 1004,
     description: 'Visualize the processing pipeline graph.',
     enabled: true,
@@ -51,9 +52,9 @@ export const widgetRegistry: Record<WidgetType, WidgetDefinition> = {
     title: 'System Metrics',
     icon: widgetIcons[WidgetType.METRICS],
     component: MetricsMonitor,
-    defaultSize: { w: 6, h: 4 },
+    defaultSize: { w: 6, h: 6 },
     minWidth: 4,
-    defaultPosition: { x: 0, y: 8 },
+    defaultPosition: { x: 0, y: 0 },
     defaultZIndex: 1001,
     description: 'Display real-time system performance metrics.',
     enabled: true,
@@ -63,11 +64,23 @@ export const widgetRegistry: Record<WidgetType, WidgetDefinition> = {
     title: 'System Logs',
     icon: widgetIcons[WidgetType.LOGS],
     component: LogsMonitor,
-    defaultSize: { w: 18, h: 4 },
+    defaultSize: { w: 8, h: 6 },
     minWidth: 2,
-    defaultPosition: { x: 6, y: 8 },
+    defaultPosition: { x: 16, y: 6 },
     defaultZIndex: 1002,
     description: 'View and filter system logs.',
+    enabled: true,
+  },
+  [WidgetType.PREVIEWS]: {
+    type: WidgetType.PREVIEWS,
+    title: 'Previews',
+    icon: widgetIcons[WidgetType.PREVIEWS],
+    component: PreviewsMonitor,
+    defaultSize: { w: 6, h: 8 },
+    minWidth: 4,
+    defaultPosition: { x: 0, y: 0 },
+    defaultZIndex: 1003,
+    description: 'Open a video PID preview in one click.',
     enabled: true,
   },
 };

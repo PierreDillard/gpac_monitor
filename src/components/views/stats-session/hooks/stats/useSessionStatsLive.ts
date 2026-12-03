@@ -8,10 +8,7 @@ import { selectSessionStats } from '@/shared/store/selectors/session/sessionStat
 import { sessionStatsEqual } from '../../utils/sessionStatsEqual';
 import type { SessionStatsResult } from './types';
 
-export function useSessionStatsLive(
-  enabled = true,
-  interval = 1000,
-): SessionStatsResult {
+export function useSessionStatsLive(enabled = true): SessionStatsResult {
   const sessionStatsMap = useSelector(selectSessionStats);
   const prevStatsRef = useRef<SessionFilterStatistics[]>([]);
   const stats = useMemo(() => {
@@ -33,10 +30,9 @@ export function useSessionStatsLive(
 
     const setup = async () => {
       try {
-        const unsub = await gpacService.subscribe(
-          { type: SubscriptionType.SESSION_STATS, interval },
-          () => {},
-        );
+        const unsub = await gpacService.subscribe({
+          type: SubscriptionType.SESSION_STATS,
+        });
         if (isMounted) {
           unsubscribeRef.current = unsub;
         } else {
@@ -54,7 +50,7 @@ export function useSessionStatsLive(
       unsubscribeRef.current?.();
       unsubscribeRef.current = null;
     };
-  }, [enabled, isReady, interval]);
+  }, [enabled, isReady]);
 
   return { stats, isSubscribed: stats.length > 0 };
 }

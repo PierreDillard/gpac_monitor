@@ -1,10 +1,8 @@
 import { Sys as sys } from 'gpaccore';
-import { DEFAULT_FILTER_FIELDS, UPDATE_INTERVALS } from '../config.js';
-import { cacheManager } from '../Cache/CacheManager.js';
 import { HistoryFileReader } from '../../history/HistoryFileReader.js';
 
 // Read from the same directory HistoryCollector writes to (-rmt-log)
-const historyReader = new HistoryFileReader(sys.get_opt('core', 'rmt-log') || 'history');
+const historyReader = new HistoryFileReader(sys.get_opt('core', 'rmt-log'));
 
 function MessageHandler(client) {
     this.client = client;
@@ -26,15 +24,8 @@ function MessageHandler(client) {
                         this.client.filterManager.requestDetails(idx);
                     },
 
-                    'stop_filter_args': () => {
-                        let idx = jtext['idx'];
-                        this.client.filterManager.stopDetails(idx);
-                    },
-
                     'subscribe_session': () => {
-                        const interval = jtext['interval'] || UPDATE_INTERVALS.SESSION_STATS;
-                        const fields = jtext['fields'] || DEFAULT_FILTER_FIELDS;
-                        this.client.sessionStatsManager.subscribe(interval, fields);
+                        this.client.sessionStatsManager.subscribe();
                         this.client.ensureMonitoringLoop();
                     },
 
@@ -44,11 +35,7 @@ function MessageHandler(client) {
 
                     'subscribe_filter': () => {
                         const idx = jtext.idx;
-                        let pidScope = jtext.pidScope || 'both';
-                        if(!pidScope) {
-                            pidScope = 'both';
-                        }
-                        this.client.filterManager.subscribeToFilter(idx, pidScope);
+                        this.client.filterManager.subscribeToFilter(idx);
                         this.client.ensureMonitoringLoop();
                     },
                     
@@ -64,14 +51,16 @@ function MessageHandler(client) {
                     
                     
 
-                    'get_png': () => {
-                        this.client.filterManager.addPngProbe(jtext['idx'], jtext['name']);
+                    'start_pid_preview': () => {
+                        this.client.previewManager.startPreview(jtext['idx'], jtext['name'], jtext['direction'], jtext['pidIdx'], jtext['previewId'], jtext['maxKeyframesPerSec']);
+                    },
+
+                    'stop_pid_preview': () => {
+                        this.client.previewManager.stopPreview(jtext['idx'], jtext['direction'], jtext['pidIdx']);
                     },
 
                     'subscribe_cpu_stats': () => {
-                        const interval = jtext['interval'] || UPDATE_INTERVALS.CPU_STATS;
-                        const fields = jtext['fields'] || [];
-                        this.client.cpuStatsManager.subscribe(interval, fields);
+                        this.client.cpuStatsManager.subscribe();
                         this.client.ensureMonitoringLoop();
                     },
 
@@ -89,42 +78,13 @@ function MessageHandler(client) {
                         this.client.logManager.unsubscribe();
                     },
 
-                    'update_log_level': () => {
+                    'update_log_level': () => {             
                         const logLevel = jtext['logLevel'] || "all@warning";
                         this.client.logManager.updateLogLevel(logLevel);
                     },
 
-                    'get_log_status': () => {
-                        const status = this.client.logManager.getStatus();
-                        this.client.client.send(JSON.stringify({
-                            message: 'log_status',
-                            status: status
-                        }));
-                    },
-
-                    'get_ipid_props': () => {
-                        const props = this.client.pidPropsCollector.collectIpidProps(
-                            jtext['filterIdx'],
-                            jtext['ipidIdx']
-                        );
-                        this.client.client.send(JSON.stringify({
-                            message: 'ipid_props_response',
-                            filterIdx: jtext['filterIdx'],
-                            ipidIdx: jtext['ipidIdx'],
-                            properties: props
-                        }));
-                    },
-
                     'get_command_line': () => {
                         this.client.commandLineManager.sendCommandLine();
-                    },
-
-                    'get_cache_stats': () => {
-                        const stats = cacheManager.stats();
-                        this.client.client.send(JSON.stringify({
-                            message: 'cache_stats',
-                            stats: stats
-                        }));
                     },
 
                     'list_sessions': () => {
@@ -133,17 +93,6 @@ function MessageHandler(client) {
                             command: 'list_sessions',
                             status: 'ok',
                             sessions
-                        }));
-                    },
-
-                    'read_events_range': () => {
-                        const { sessionId, fromUs, toUs } = jtext;
-                        const events = historyReader.readEventsRange(sessionId, fromUs, toUs);
-                        this.client.client.send(JSON.stringify({
-                            command: 'events_range',
-                            status: 'ok',
-                            sessionId,
-                            events,
                         }));
                     },
 
@@ -162,6 +111,8 @@ function MessageHandler(client) {
                             this.client.client.send(JSON.stringify({
                                 command: 'read_file',
                                 status: 'error',
+                                sessionId,
+                                file,
                                 error: result.error,
                                 detail: result.detail
                             }));

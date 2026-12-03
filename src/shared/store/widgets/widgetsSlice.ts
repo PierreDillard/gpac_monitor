@@ -5,6 +5,10 @@ import {
 } from '@reduxjs/toolkit';
 import { initialState } from './widgetsInitialState';
 import * as reducers from './widgetUtils';
+import {
+  openPidPreviewReducer,
+  setFilterViewStateReducer,
+} from './filterViewReducers';
 import { saveLayoutsToStorage, saveLastUsedLayout } from './layoutStorage';
 import { filtersUpdated } from '@/shared/store/actions/globalActions';
 
@@ -39,7 +43,10 @@ const widgetsSlice = createSlice({
     openFilterInline: reducers.openFilterInlineReducer,
     detachFilter: reducers.detachFilterReducer,
     attachFilter: reducers.attachFilterReducer,
+    replaceDetachedFilter: reducers.replaceDetachedFilterReducer,
     closeFilter: reducers.closeFilterReducer,
+    setFilterViewState: setFilterViewStateReducer,
+    openPidPreview: openPidPreviewReducer,
   },
   extraReducers: (builder) => {
     builder.addCase(filtersUpdated, (state, action) => {
@@ -75,7 +82,10 @@ export const {
   openFilterInline,
   detachFilter,
   attachFilter,
+  replaceDetachedFilter,
   closeFilter,
+  setFilterViewState,
+  openPidPreview,
 } = widgetsSlice.actions;
 
 export default widgetsSlice.reducer;

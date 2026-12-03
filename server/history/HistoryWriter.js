@@ -22,8 +22,13 @@ function formatSessionId(date) {
     return `${datePart}_${timePart}`;
 }
 
+/**
+ * HistoryWriter - writes one segment's chunks/logs/checkpoints/manifest to disk.
+ * @param {string} historyDir
+ * @param {string} [sessionId]
+ */
 function HistoryWriter(historyDir, sessionId) {
-    const baseDir = historyDir || 'history';
+    const baseDir = historyDir;
     const id = sessionId || formatSessionId(new Date());
     const dir = `${baseDir}/${id}`;
     const chunksDir = `${dir}/chunks`;
@@ -40,9 +45,6 @@ function HistoryWriter(historyDir, sessionId) {
     this._sessionStartUs = null;
     this._lastEventUs = null;
     this._checkpoints = [];
-    this._eventsIndex = [];
-    this._journalTsUs = [];
-    this._journalTypes = [];
     this._lastManifestUs = null;
 
     this._init = function() {
@@ -65,43 +67,6 @@ function HistoryWriter(historyDir, sessionId) {
         this._lastEventUs = tsUs;
     };
 
-    this.addEventIndex = function(tsUs, type, metadata) {
-        if (!Number.isFinite(tsUs)) return;
-        this._eventsIndex.push(metadata ? { ts_us: tsUs, type, ...metadata } : { ts_us: tsUs, type });
-    };
-
-    // error/warning facts: columnar (parallel arrays), not an array of objects,
-    // so manifest/journal stay cheap to re-serialize even rewritten in full.
-    this.recordJournalFact = function(tsUs, type) {
-        if (!Number.isFinite(tsUs)) return;
-        this._journalTsUs.push(tsUs);
-        this._journalTypes.push(type);
-    };
-
-    this._writeJournalIndex = function() {
-        if (this._journalTsUs.length === 0) return;
-        const baseTsUs = this._journalTsUs[0];
-        const journalIndex = {
-            baseTsUs,
-            tsDeltaUs: this._journalTsUs.map((tsUs) => tsUs - baseTsUs),
-            types: this._journalTypes,
-        };
-        writeFileAtomic(`${dir}/journal_index.json`, JSON.stringify(journalIndex) + '\n');
-    };
-
-    this._getJournalPointer = function() {
-        if (this._journalTsUs.length === 0) return undefined;
-        const errorCount = this._journalTypes.filter((type) => type === 1).length;
-        const warningCount = this._journalTypes.filter((type) => type === 2).length;
-        return {
-            file: 'journal_index.json',
-            format: 'columnar-delta-v1',
-            eventCount: this._journalTsUs.length,
-            errorCount,
-            warningCount,
-        };
-    };
-
     this._writeManifest = function() {
         const manifest = {
             version: 1,
@@ -113,10 +78,7 @@ function HistoryWriter(historyDir, sessionId) {
             checkpoints: this._checkpoints,
             eventChunks: this._events ? this._events.getAllChunksIncludingOpen() : [],
             logChunks: this._logs ? this._logs.getAllChunksIncludingOpen() : [],
-            eventsIndex: [...this._eventsIndex].sort((a, b) => a.ts_us - b.ts_us),
-            journalIndex: this._getJournalPointer(),
         };
-        this._writeJournalIndex();
         writeFileAtomic(`${dir}/manifest.json`, JSON.stringify(manifest) + '\n');
         this._lastManifestUs = this._lastEventUs;
     };
@@ -182,4 +144,4 @@ function HistoryWriter(historyDir, sessionId) {
     };
 }
 
-export { HistoryWriter };
+export { HistoryWriter, writeFileAtomic, formatSessionId };

@@ -1,6 +1,7 @@
 import { GpacServiceState, GpacServiceCallbacks } from './service.types';
 import { ConnectionStatus } from '../../../types/communication/IgpacCommunication';
 import type { GpacMessage } from '@/types/communication/shared';
+import { PVWC_MAGIC } from '@/services/ws/types';
 
 export const initializationMethods = {
   /**
@@ -25,11 +26,19 @@ export const initializationMethods = {
       state.messageHandler.handleDefaultMessage.bind(state.messageHandler),
     );
 
+    state.ws.addMessageHandler(PVWC_MAGIC, (_connection, dataView) => {
+      state.messageHandler.getPreviewHandler().handleWebCodecsFrame(dataView);
+    });
+
     state.ws.addDisconnectHandler(() => {
+      // A socket that never opened is a failure: keep the ERROR status set by load().
+      const wasLoaded = state.isLoaded;
       state.isLoaded = false;
       state.readyPromise = null;
       state.messageHandler.cleanup();
-      callbacks.onConnectionStatusChange?.(ConnectionStatus.DISCONNECTED);
+      if (wasLoaded) {
+        callbacks.onConnectionStatusChange?.(ConnectionStatus.DISCONNECTED);
+      }
       callbacks.onDisconnect?.();
       handleDisconnect();
     });
@@ -50,7 +59,9 @@ export const initializationMethods = {
     }
 
     try {
-      callbacks.onConnectionStatusChange?.(ConnectionStatus.CONNECTING);
+      if (!isConnected()) {
+        callbacks.onConnectionStatusChange?.(ConnectionStatus.CONNECTING);
+      }
       await state.connectionManager.connect(address);
       await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -72,7 +83,6 @@ export const initializationMethods = {
    * Clears filters and subscriptions
    */
   cleanup(state: GpacServiceState): void {
-    state.coreService.setCurrentFilterId(null);
     state.filterSubscriptionsStore.clear();
   },
 

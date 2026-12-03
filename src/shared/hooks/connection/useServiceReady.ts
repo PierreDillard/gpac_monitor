@@ -1,23 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { gpacService } from '@/services/gpacService';
-import { useAppSelector } from '../redux';
+import { useAppDispatch, useAppSelector } from '../redux';
 import { selectActiveConnection } from '@/shared/store/selectors';
+import { clearAllSessionData } from '@/shared/store/actions/globalActions';
 import { useDataSource } from '@/services/dataSource/DataSourceContext';
+import { ConnectionStatus } from '@/types/communication/shared';
 
-type UseServiceReadyOptions = { enabled?: boolean; timeoutMs?: number };
-type UseServiceReadyResult = {
-  isReady: boolean;
-  isLoading: boolean;
-  error: Error | null;
-};
+type UseServiceReadyOptions = { enabled?: boolean };
+type UseServiceReadyResult = { isReady: boolean; retry: () => void };
 
 export function useServiceReady({
   enabled = true,
-  timeoutMs = 5000,
 }: UseServiceReadyOptions = {}): UseServiceReadyResult {
-  const [isReady, setIsReady] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const dispatch = useAppDispatch();
   const activeConnection = useAppSelector(selectActiveConnection);
   const { mode } = useDataSource();
 
@@ -28,40 +23,20 @@ export function useServiceReady({
   const liveEnabled = enabled && mode !== 'history';
 
   useEffect(() => {
-    if (!liveEnabled || !connectionAddress) {
-      setIsReady(false);
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
+    if (!liveEnabled || !connectionAddress) return;
+    gpacService.ready(connectionAddress).catch(() => undefined);
+  }, [liveEnabled, connectionId, connectionAddress]);
 
-    let cancelled = false;
-    setIsLoading(true);
-    setError(null);
+  // A failed ready() drops its cached promise, so calling it again retries.
+  const retry = useCallback(() => {
+    if (!liveEnabled || !connectionAddress) return;
+    dispatch(clearAllSessionData());
+    gpacService.ready(connectionAddress).catch(() => undefined);
+  }, [dispatch, liveEnabled, connectionAddress]);
 
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('Service timeout')), timeoutMs),
-    );
-
-    Promise.race([gpacService.ready(connectionAddress), timeout])
-      .then(() => {
-        if (!cancelled) {
-          setIsReady(true);
-        }
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setError(e instanceof Error ? e : new Error('Service failed'));
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [liveEnabled, timeoutMs, connectionId, connectionAddress]);
-
-  return { isReady, isLoading, error };
+  return {
+    isReady:
+      liveEnabled && activeConnection?.status === ConnectionStatus.CONNECTED,
+    retry,
+  };
 }

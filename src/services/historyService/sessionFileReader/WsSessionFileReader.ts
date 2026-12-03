@@ -4,11 +4,36 @@ import type {
   LogEvent,
   JournalIndex,
 } from '../types';
-import type { HistoryManifest } from '../source/types';
+import type {
+  HistoryManifest,
+  HistorySessionIndex,
+  ManifestEventEntry,
+} from '../source/types';
 import type { SessionInfo } from './types';
-import { parseEventsJsonl } from '../loader/eventLoader';
+import { parseEventsJsonl, parseLogEventsJsonl } from '../loader/eventLoader';
 import { parseManifest } from '../manifestParser';
-import { parseJournalIndex } from '../journalIndexParser';
+import { parseSnapshot } from '../snapshotParser';
+import { parseJournalIndex, parseJournalJsonl } from '../journalIndexParser';
+import { parseSessionIndex, parseEventsIndex } from '../sessionIndexParser';
+
+function segmentFile(file: string, segmentDir?: string): string {
+  return segmentDir ? `${segmentDir}/${file}` : file;
+}
+
+function fileContent(response: Record<string, unknown>): string {
+  if (typeof response.content !== 'string') {
+    throw new Error(`read_file response without content: ${response.file}`);
+  }
+  return response.content;
+}
+
+function isSessionInfo(value: unknown): value is SessionInfo {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as Record<string, unknown>).sessionId === 'string'
+  );
+}
 
 /**
  * WsSessionFileReader — reads history sessions from a remote GPAC server over WebSocket.
@@ -55,28 +80,72 @@ export class WsSessionFileReader {
   async listSessions(): Promise<SessionInfo[]> {
     await this.ensureConnected();
     const response = await this.sendCommand({ message: 'list_sessions' });
-    return response.sessions as SessionInfo[];
+    const { sessions } = response;
+    if (!Array.isArray(sessions) || !sessions.every(isSessionInfo)) {
+      throw new Error('list_sessions response without valid sessions');
+    }
+    return sessions;
   }
 
-  async readSnapshot(sessionId: string): Promise<HistorySnapshot> {
+  async readSnapshot(
+    sessionId: string,
+    segmentDir?: string,
+  ): Promise<HistorySnapshot> {
     await this.ensureConnected();
     const response = await this.sendCommand({
       message: 'read_file',
       sessionId,
-      file: 'snapshot.json',
+      file: segmentFile('snapshot.json', segmentDir),
     });
-    return JSON.parse(response.content as string) as HistorySnapshot;
+    return parseSnapshot(JSON.parse(fileContent(response)));
   }
 
-  async readManifest(sessionId: string): Promise<HistoryManifest | null> {
+  async readManifest(
+    sessionId: string,
+    segmentDir?: string,
+  ): Promise<HistoryManifest | null> {
     await this.ensureConnected();
     try {
       const response = await this.sendCommand({
         message: 'read_file',
         sessionId,
-        file: 'manifest.json',
+        file: segmentFile('manifest.json', segmentDir),
       });
-      return parseManifest(JSON.parse(response.content as string));
+      return parseManifest(JSON.parse(fileContent(response)));
+    } catch {
+      return null;
+    }
+  }
+
+  async readSessionIndex(
+    sessionId: string,
+  ): Promise<HistorySessionIndex | null> {
+    await this.ensureConnected();
+    let content: string;
+    try {
+      const response = await this.sendCommand({
+        message: 'read_file',
+        sessionId,
+        file: 'session.json',
+      });
+      content = fileContent(response);
+    } catch {
+      return null;
+    }
+    return parseSessionIndex(JSON.parse(content));
+  }
+
+  async readEventsIndex(
+    sessionId: string,
+  ): Promise<ManifestEventEntry[] | null> {
+    await this.ensureConnected();
+    try {
+      const response = await this.sendCommand({
+        message: 'read_file',
+        sessionId,
+        file: 'events_index.jsonl',
+      });
+      return parseEventsIndex(parseEventsJsonl(fileContent(response)));
     } catch {
       return null;
     }
@@ -88,9 +157,24 @@ export class WsSessionFileReader {
       const response = await this.sendCommand({
         message: 'read_file',
         sessionId,
+        file: 'journal_index.jsonl',
+      });
+      return parseJournalJsonl(fileContent(response));
+    } catch {
+      return this.readLegacyJournalIndex(sessionId);
+    }
+  }
+
+  private async readLegacyJournalIndex(
+    sessionId: string,
+  ): Promise<JournalIndex | null> {
+    try {
+      const response = await this.sendCommand({
+        message: 'read_file',
+        sessionId,
         file: 'journal_index.json',
       });
-      return parseJournalIndex(JSON.parse(response.content as string));
+      return parseJournalIndex(JSON.parse(fileContent(response)));
     } catch {
       return null;
     }
@@ -99,16 +183,20 @@ export class WsSessionFileReader {
   async readCheckpoint(
     sessionId: string,
     chunkIndex: number,
+    segmentDir?: string,
   ): Promise<unknown> {
     await this.ensureConnected();
-    const file = `checkpoints/cp_${String(chunkIndex).padStart(4, '0')}.json`;
+    const file = segmentFile(
+      `checkpoints/cp_${String(chunkIndex).padStart(4, '0')}.json`,
+      segmentDir,
+    );
     try {
       const response = await this.sendCommand({
         message: 'read_file',
         sessionId,
         file,
       });
-      return JSON.parse(response.content as string);
+      return JSON.parse(fileContent(response));
     } catch {
       return null;
     }
@@ -117,39 +205,37 @@ export class WsSessionFileReader {
   async readChunk(
     sessionId: string,
     chunkIndex: number,
+    segmentDir?: string,
   ): Promise<HistoryEvent[]> {
     await this.ensureConnected();
-    const file = `chunks/chunk_${String(chunkIndex).padStart(4, '0')}.jsonl`;
-    try {
-      const response = await this.sendCommand({
-        message: 'read_file',
-        sessionId,
-        file,
-      });
-      return parseEventsJsonl(response.content as string);
-    } catch {
-      return [];
-    }
+    const file = segmentFile(
+      `chunks/chunk_${String(chunkIndex).padStart(4, '0')}.jsonl`,
+      segmentDir,
+    );
+    const response = await this.sendCommand({
+      message: 'read_file',
+      sessionId,
+      file,
+    });
+    return parseEventsJsonl(fileContent(response));
   }
 
   async readLogChunk(
     sessionId: string,
     chunkIndex: number,
+    segmentDir?: string,
   ): Promise<LogEvent[]> {
     await this.ensureConnected();
-    const file = `logs/logs_${String(chunkIndex).padStart(4, '0')}.jsonl`;
-    try {
-      const response = await this.sendCommand({
-        message: 'read_file',
-        sessionId,
-        file,
-      });
-      return parseEventsJsonl(
-        response.content as string,
-      ) as unknown as LogEvent[];
-    } catch {
-      return [];
-    }
+    const file = segmentFile(
+      `logs/logs_${String(chunkIndex).padStart(4, '0')}.jsonl`,
+      segmentDir,
+    );
+    const response = await this.sendCommand({
+      message: 'read_file',
+      sessionId,
+      file,
+    });
+    return parseLogEventsJsonl(fileContent(response));
   }
 
   private async ensureConnected(): Promise<void> {
@@ -203,8 +289,17 @@ export class WsSessionFileReader {
 
   /** Maps server response command to the matching pending key */
   private responseKey(data: Record<string, unknown>): string {
-    if (data.command === 'read_file')
-      return `read_file:${data.sessionId}:${data.file}`;
-    return data.command as string;
+    if (data.command !== 'read_file') return data.command as string;
+    if (data.status === 'error' && data.file === undefined)
+      return this.oldestPendingReadFileKey();
+    return `read_file:${data.sessionId}:${data.file}`;
+  }
+
+  /** Legacy server: read_file errors without sessionId/file */
+  private oldestPendingReadFileKey(): string {
+    for (const key of this.pending.keys()) {
+      if (key.startsWith('read_file:')) return key;
+    }
+    return 'read_file:';
   }
 }

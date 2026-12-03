@@ -1,6 +1,5 @@
 import { GpacTransport } from '../../../ws/GpacTransport';
 import { GpacNotificationHandlers } from '../../types';
-import { generateID } from '@/utils/core';
 import { SessionStatsHandler } from './sessionStatsHandler';
 import { FilterStatsHandler } from './filterStatsHandler';
 
@@ -12,21 +11,16 @@ import { checkProtocolVersionMismatch } from '@/services/ws/protocolVersion';
 import { CPUStatsHandler } from './cpuStatsHandler';
 import { FilterArgsHandler } from './filterArgsHandler';
 import { LogHandler } from './logHandler';
-import { PidPropsHandler } from './pidPropsHandler';
 import { CommandLineHandler } from './commandLineHandler';
+import { PreviewHandler } from './preview/previewHandler';
 import {
   LogBatchResponse,
-  LogHistoryResponse,
-  LogStatusResponse,
-  LogConfigChangedResponse,
   IncomingWsMessage,
   FiltersMessage,
-  UpdateMessage,
   DetailsMessage,
   SessionStatsMessage,
   CpuStatsMessage,
   FilterStatsMessage,
-  IpidPropsResponseMessage,
   SessionEndMessage,
 } from '@/services/ws/types';
 
@@ -38,8 +32,8 @@ export class BaseMessageHandler {
   private cpuStatsHandler: CPUStatsHandler;
   private filterArgsHandler: FilterArgsHandler;
   private logHandler: LogHandler;
-  private pidPropsHandler: PidPropsHandler;
   private commandLineHandler: CommandLineHandler;
+  private previewHandler: PreviewHandler;
   private messageBatcher: WSMessageBatcher;
 
   constructor(
@@ -60,8 +54,8 @@ export class BaseMessageHandler {
     this.cpuStatsHandler = new CPUStatsHandler(dependencies, () => true);
     this.filterArgsHandler = new FilterArgsHandler(dependencies, () => true);
     this.logHandler = new LogHandler(dependencies, () => true, callbacks);
-    this.pidPropsHandler = new PidPropsHandler(dependencies);
     this.commandLineHandler = new CommandLineHandler(dependencies);
+    this.previewHandler = new PreviewHandler(dependencies);
 
     // Register log batch handler (only high-frequency message type)
     this.messageBatcher.registerLogHandler((logs) => {
@@ -89,11 +83,11 @@ export class BaseMessageHandler {
   public getLogHandler(): LogHandler {
     return this.logHandler;
   }
-  public getPidPropsHandler(): PidPropsHandler {
-    return this.pidPropsHandler;
-  }
   public getCommandLineHandler(): CommandLineHandler {
     return this.commandLineHandler;
+  }
+  public getPreviewHandler(): PreviewHandler {
+    return this.previewHandler;
   }
 
   public handleJsonMessage(_: GpacTransport, dataView: DataView): void {
@@ -127,9 +121,6 @@ export class BaseMessageHandler {
       case 'filters':
         this.handleFiltersMessage(data);
         break;
-      case 'update':
-        this.handleUpdateMessage(data);
-        break;
       case 'details':
         this.handleDetailsMessage(data);
         break;
@@ -145,26 +136,24 @@ export class BaseMessageHandler {
       case 'log_batch':
         this.handleLogBatchMessage(data);
         break;
-      case 'log_history':
-        this.handleLogHistoryMessage(data);
-        break;
-      case 'log_status':
-        this.handleLogStatusMessage(data);
-        break;
       case 'log_config_changed':
-        this.handleLogConfigChangedMessage(data);
-        break;
-      case 'ipid_props_response':
-        this.handleIpidPropsResponseMessage(data);
         break;
       case 'command_line_response':
         this.commandLineHandler.handleCommandLineResponse(data);
+        this.callbacks.onUpdateCommandLine(data.commandLine);
+        break;
+      case 'preview_error':
+        this.previewHandler.handlePreviewError(data);
+        break;
+      case 'preview_stopped':
+        this.previewHandler.handlePreviewStopped(data);
         break;
       case 'filter_pid_reconfigured':
         this.callbacks.onPidReconfigured(data.indexes);
         break;
       case 'filter_arg_updated':
         this.callbacks.onArgUpdated(data.indexes);
+        if (data.argsByFilter) this.callbacks.onFilterArgs(data.argsByFilter);
         break;
       case 'session_metrics':
         this.callbacks.onSetMetricDefinitions(
@@ -173,6 +162,7 @@ export class BaseMessageHandler {
         break;
       case 'monitor_config': {
         this.callbacks.onSetMonitorConfig(data.intervals);
+        this.callbacks.onSetServerProtocolVersion(data.ws_protocol_version);
         const versionMismatch = checkProtocolVersionMismatch(
           data.ws_protocol_version,
           data.gpac_version,
@@ -222,15 +212,13 @@ export class BaseMessageHandler {
     }
   }
 
-  private handleUpdateMessage(data: UpdateMessage): void {
-    if (Array.isArray(data.filters)) {
-      this.callbacks.onUpdateGraphData(data.filters);
-    }
-  }
-
   private handleDetailsMessage(data: DetailsMessage): void {
     if (!data.filter) return;
-    this.filterArgsHandler.handleFilterArgs(data);
+    if (data.filter.gpac_args) {
+      this.callbacks.onFilterArgs({
+        [String(data.filter.idx)]: data.filter.gpac_args,
+      });
+    }
   }
 
   private handleSessionStatsMessage(data: SessionStatsMessage): void {
@@ -248,8 +236,9 @@ export class BaseMessageHandler {
 
   private handleCpuStatsMessage(data: CpuStatsMessage): void {
     if (data.stats) {
-      // Process immediately (low frequency: ~6 msgs/sec)
+      // Process immediately (low frequency: ~2 msgs/sec)
       this.cpuStatsHandler.handleCPUStats(data.stats);
+      this.callbacks.onCpuStats(data.stats);
     }
   }
 
@@ -266,7 +255,8 @@ export class BaseMessageHandler {
         last_task_time: data.last_task_time,
       });
       // Process immediately (low frequency: ~1 msg/sec per filter)
-      this.filterStatsHandler.handleFilterStatsUpdate(data);
+      const filterStats = this.filterStatsHandler.handleFilterStatsUpdate(data);
+      if (filterStats) this.callbacks.onLiveFilterStats(filterStats);
     }
   }
 
@@ -274,28 +264,6 @@ export class BaseMessageHandler {
     if (data.logs && Array.isArray(data.logs)) {
       this.messageBatcher.addLogBatch(data);
     }
-  }
-
-  private handleLogHistoryMessage(data: LogHistoryResponse): void {
-    if (data.logs && Array.isArray(data.logs)) {
-      this.logHandler.handleLogHistory(data.logs);
-    }
-  }
-
-  private handleLogStatusMessage(data: LogStatusResponse): void {
-    if (data.status) {
-      this.logHandler.handleLogStatus(data.status);
-    }
-  }
-
-  private handleLogConfigChangedMessage(data: LogConfigChangedResponse): void {
-    if (data.logLevel) {
-      this.logHandler.handleLogConfigChanged(data.logLevel);
-    }
-  }
-
-  private handleIpidPropsResponseMessage(data: IpidPropsResponseMessage): void {
-    this.pidPropsHandler.handleIpidPropsResponse(data);
   }
 
   private handleSessionEnd(data: SessionEndMessage): void {
@@ -328,13 +296,6 @@ export class BaseMessageHandler {
   }
 
   /**
-   * Generate a unique ID for messages
-   */
-  protected static generateMessageId(): string {
-    return generateID();
-  }
-
-  /**
    * Cleanup all handlers and timers (called on disconnect)
    */
   public cleanup(): void {
@@ -346,6 +307,6 @@ export class BaseMessageHandler {
     this.sessionStatsHandler.cleanup();
     this.filterStatsHandler.cleanup();
     this.logHandler.cleanup();
-    this.pidPropsHandler.cleanup();
+    this.previewHandler.cleanup();
   }
 }

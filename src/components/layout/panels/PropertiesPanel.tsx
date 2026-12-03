@@ -6,7 +6,7 @@ import FilterArgumentsContent from '@/components/filters-args/FilterArgumentsCon
 import IPIDPropertiesContent from '../../ipid-properties/IPIDPropertiesContent';
 import PropertiesHeader from './PropertiesHeader';
 import { useFetchIPIDProperties } from '../../ipid-properties/hooks/useFetchIPIDProperties';
-import { useFilterArgsSubscription } from '../../filters-args/hooks/useFilterArgsSubscription';
+import { useFilterArgs } from '../../filters-args/hooks/useFilterArgs';
 import {
   getFilterInfoByIdx,
   STREAM_TYPE_TO_FILTER,
@@ -46,7 +46,7 @@ const PropertiesPanel = () => {
       : undefined;
 
   const ipidProperties = useFetchIPIDProperties(filterIdxForPid, ipidIdx);
-  const filterArgs = useFilterArgsSubscription(filterIdxForArgs);
+  const filterArgs = useFilterArgs(filterIdxForArgs);
 
   useEffect(() => {
     if (sidebarContent && !filterInfo) {

@@ -3,7 +3,6 @@ import { UpdatableSubscribable } from '@/services/utils/UpdatableSubcribable';
 import { MessageThrottler } from '@/services/utils/MessageThrottler';
 import { SubscriptionLifecycle } from '@/services/utils/SubscriptionLifecycle';
 import { hydrateIpidFields } from '@/services/utils/hydrateIpidFields';
-import { generateID } from '@/utils/core';
 import { MessageHandlerDependencies } from './types';
 
 const FILTER_STATS_THROTTLE_MS = 500;
@@ -32,7 +31,6 @@ export class FilterStatsHandler {
     return this.lifecycle.subscribe(idx, () =>
       this.dependencies.send({
         type: 'subscribe_filter',
-        id: generateID(),
         idx,
       }),
     );
@@ -43,16 +41,17 @@ export class FilterStatsHandler {
     return this.lifecycle.unsubscribe(idx, () =>
       this.dependencies.send({
         type: 'unsubscribe_filter',
-        id: generateID(),
         idx,
       }),
     );
   }
 
-  public handleFilterStatsUpdate(filter: MonitoredFilterStats): void {
+  public handleFilterStatsUpdate(
+    filter: MonitoredFilterStats,
+  ): MonitoredFilterStats | null {
     const idx = filter.idx;
     const subscribable = this.filterStatsSubscribableMap.get(idx);
-    if (!subscribable) return;
+    if (!subscribable) return null;
 
     const prev = subscribable.getSnapshot();
     if (prev?.ipids && filter.ipids) {
@@ -75,6 +74,7 @@ export class FilterStatsHandler {
       FILTER_STATS_THROTTLE_MS,
       filter,
     );
+    return filter;
   }
 
   public subscribeToFilterStatsUpdates(
@@ -106,7 +106,7 @@ export class FilterStatsHandler {
       (data) => {
         if (data) callback(data);
       },
-      { immediate: false },
+      { immediate: !isFirstSubscriber },
     );
 
     if (isFirstSubscriber) {

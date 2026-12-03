@@ -1,5 +1,5 @@
 import { Sys as sys } from 'gpaccore';
-import { gpac_filter_to_object, gpac_filter_to_minimal_object } from '../JSClient/filterUtils.js';
+import { gpac_filter_to_object, gpac_filter_to_minimal_object, is_hidden_filter } from '../JSClient/filterUtils.js';
 import { PidDataCollector } from '../JSClient/Filters/PID/PidDataCollector.js';
 
 /**
@@ -41,7 +41,7 @@ function SnapshotBuilder() {
         session.lock_filters(true);
         for (let i = 0; i < session.nb_filters; i++) {
             const f = session.get_filter(i);
-            if (!f.is_destroyed()) filters.push(this.buildFilterEntry(f));
+            if (!f.is_destroyed() && !is_hidden_filter(f)) filters.push(this.buildFilterEntry(f));
         }
         session.lock_filters(false);
 

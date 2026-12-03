@@ -10,13 +10,13 @@ import type { IncomingWsMessage } from '../ws/types';
 import { GpacNotificationHandlers } from './types';
 import { ConnectionManager } from './infrastructure/connectionManager';
 import { BaseMessageHandler } from './infrastructure/messageHandler/baseMessageHandler';
+import type {
+  PreviewEntry,
+  PreviewSource,
+} from './infrastructure/messageHandler/preview/previewHandler';
 import { GpacCoreService } from './core/gpacCore';
 import { createStoreCallbacks } from './liveAdapter/storeIntegration';
-import {
-  SubscriptionCallback,
-  SubscriptionConfig,
-} from '@/types/communication/subscription';
-import { PidProperty } from '@/types';
+import { SubscriptionConfig } from '@/types/communication/subscription';
 import { FilterSubscriptionsStore } from './monitored-filter/FilterSubscriptionStore';
 
 // Import modular methods
@@ -40,7 +40,10 @@ export class GpacService implements IGpacCommunication {
   // STATE
   // ============================================================================
   private state: GpacServiceState;
-  private callbacks: GpacServiceCallbacks = {};
+  private callbacks: GpacServiceCallbacks = {
+    onConnectionStatusChange: (status) =>
+      this.onConnectionStatusChange?.(status),
+  };
 
   public onConnectionStatusChange?: (status: ConnectionStatus) => void;
 
@@ -110,20 +113,12 @@ export class GpacService implements IGpacCommunication {
     return connectionMethods.connect(this.state, address);
   }
 
-  public async connectService(address: string): Promise<void> {
-    return connectionMethods.connect(this.state, address);
-  }
-
   public disconnect(): void {
     initializationMethods.disconnect(this.state);
   }
 
   public isConnected(): boolean {
     return connectionMethods.isConnected(this.state);
-  }
-
-  public getConnectedAddress(): string | null {
-    return connectionMethods.getAddress(this.state);
   }
 
   public isLoaded(): boolean {
@@ -166,30 +161,6 @@ export class GpacService implements IGpacCommunication {
   // ============================================================================
   // FILTER OPERATIONS
   // ============================================================================
-  public getFilterDetails(idx: number): void {
-    filterMethods.getFilterDetails(this.state, idx, (msg) =>
-      this.sendMessage(msg),
-    );
-  }
-
-  public setCurrentFilterId(id: number | null): void {
-    filterMethods.setCurrentFilterId(this.state, id);
-  }
-
-  public getCurrentFilterId(): number | null {
-    return filterMethods.getCurrentFilterId(this.state);
-  }
-
-  public async subscribeToFilterArgs(idx: number): Promise<void> {
-    return filterMethods.subscribeToFilterArgs(this.state, idx);
-  }
-
-  public unsubscribeFromFilter(filterIdx: string): void {
-    filterMethods.unsubscribeFromFilter(filterIdx, (msg) =>
-      this.sendMessage(msg),
-    );
-  }
-
   public async updateFilterArg(
     idx: number,
     name: string,
@@ -214,20 +185,23 @@ export class GpacService implements IGpacCommunication {
     return filterMethods.getFilterSubscriptions(this.state);
   }
 
-  // ============================================================================
-  // PID FETCHING
-  // ============================================================================
-  public async getPidProps(
-    filterIdx: number | undefined,
-    ipidIdx: number | undefined,
-  ): Promise<PidProperty[]> {
-    return filterMethods.getPidProps(this.state, filterIdx, ipidIdx, () =>
-      this.isLoaded(),
-    );
-  }
-
   public async getCommandLine(): Promise<string | null> {
     return filterMethods.getCommandLine(this.state, () => this.isLoaded());
+  }
+  public requestPidPreview(
+    filterIdx: number,
+    pidIdx: number,
+    direction: 'input' | 'output',
+    filterName: string,
+    source: PreviewSource,
+  ): PreviewEntry {
+    return this.state.messageHandler
+      .getPreviewHandler()
+      .requestPreview(filterIdx, pidIdx, direction, filterName, source);
+  }
+
+  public releasePidPreview(preview: PreviewEntry): void {
+    this.state.messageHandler.getPreviewHandler().releasePreview(preview);
   }
 
   // ============================================================================
@@ -240,11 +214,8 @@ export class GpacService implements IGpacCommunication {
   // ============================================================================
   // SUBSCRIPTIONS
   // ============================================================================
-  public async subscribe<T = unknown>(
-    config: SubscriptionConfig,
-    callback: SubscriptionCallback<T>,
-  ): Promise<() => void> {
-    return subscriptionMethods.subscribe(this.state, config, callback, () =>
+  public async subscribe(config: SubscriptionConfig): Promise<() => void> {
+    return subscriptionMethods.subscribe(this.state, config, () =>
       this.isLoaded(),
     );
   }

@@ -17,6 +17,7 @@ import {
   setSelectedNode,
 } from '@/shared/store/slices/graphSlice';
 import WidgetWrapper from '@/components/widget/WidgetWrapper';
+import { DetachedFilterSelector } from '../monitored_filters/DetachedFilterSelector';
 import ConnectionErrorState from '@/components/common/ConnectionErrorState';
 import { WidgetProps } from '@/types/ui/widget';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -38,6 +39,7 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
     const [activeTab, setActiveTab] = useState('main');
     const [isResizing, setIsResizing] = useState(false);
     const tabsRef = useRef<HTMLDivElement>(null);
+    const detachedContentRef = useRef<HTMLDivElement>(null);
 
     // Resize Handling
     const { ref } = useOptimizedResize({
@@ -110,15 +112,11 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
 
     // Auto-scroll to bottom when widget is detached
     useEffect(() => {
-      if (isDetached) {
-        requestAnimationFrame(() => {
-          const scroller = document.querySelector('main');
-          scroller?.scrollTo({
-            top: scroller.scrollHeight,
-            behavior: 'smooth',
-          });
-        });
-      }
+      if (!isDetached) return;
+      const frameId = requestAnimationFrame(() => {
+        detachedContentRef.current?.scrollIntoView({ block: 'nearest' });
+      });
+      return () => cancelAnimationFrame(frameId);
     }, [isDetached]);
 
     // Disable callbacks during resize to avoid expensive re-renders
@@ -147,9 +145,15 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
       }
 
       return (
-        <WidgetWrapper id={id}>
-          <div className="h-full">
+        <WidgetWrapper
+          id={id}
+          customTitle={
+            <DetachedFilterSelector widgetId={id} filterIdx={filter.idx} />
+          }
+        >
+          <div ref={detachedContentRef} className="h-full">
             <MonitoredFilterContent
+              key={filter.idx}
               idx={filter.idx}
               filter={filter}
               isActive={true}

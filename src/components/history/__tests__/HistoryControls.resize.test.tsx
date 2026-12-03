@@ -3,13 +3,15 @@ import { render } from '@testing-library/react';
 import HistoryControls from '../timeline/HistoryControls';
 
 vi.mock('@/services/dataSource/DataSourceContext', () => ({
-  useDataSource: () => ({ mode: 'history', manifest: null }),
+  useDataSource: () => ({ mode: 'history' }),
 }));
 
 vi.mock('@/services/historyService/usePlayerState', () => ({
   usePlayerState: () => ({
     state: 'idle',
     currentTimeUs: 0,
+    durationUs: 0,
+    sessionStartUs: 0,
     play: vi.fn(),
     pause: vi.fn(),
     seek: vi.fn(),

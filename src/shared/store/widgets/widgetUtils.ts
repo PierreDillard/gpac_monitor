@@ -2,6 +2,11 @@ import { PayloadAction } from '@reduxjs/toolkit';
 import { Widget, WidgetConfig, WidgetType } from '@/types/ui/widget';
 import { createWidgetInstance } from '@/components/widget/registry';
 import { WidgetsState } from './types';
+import { getLayoutPreset } from './layoutPresets';
+import { writeFilterViewMode } from './filterViewMode';
+import { DETACHED_SIZE } from './gridPlacement';
+import { placeAddedWidget } from './addedWidgetPlacement';
+import { slideWidgetsOnClose } from './closedWidgetPlacement';
 
 // Basic widget management
 export const addWidgetReducer = (
@@ -10,7 +15,9 @@ export const addWidgetReducer = (
 ) => {
   const instance = createWidgetInstance(action.payload);
   if (!instance) return;
-  const exists = state.activeWidgets.some((w) => w.type === instance.type);
+  const exists = state.activeWidgets.some(
+    (widget) => !widget.isDetached && widget.type === instance.type,
+  );
   if (exists) return;
 
   // Restore position from current layout if fixedPosition
@@ -23,6 +30,8 @@ export const addWidgetReducer = (
     }
   }
 
+  if (!instance.fixedPosition) placeAddedWidget(state, instance);
+
   state.activeWidgets.push(instance as Widget);
 };
 
@@ -31,6 +40,10 @@ export const removeWidgetReducer = (
   action: PayloadAction<string>,
 ) => {
   const widgetId = action.payload;
+  const closedWidget = state.activeWidgets.find(
+    (widget) => widget.id === widgetId,
+  );
+  if (closedWidget) slideWidgetsOnClose(state, widgetId);
   state.activeWidgets = state.activeWidgets.filter((w) => w.id !== widgetId);
   if (state.configs[widgetId]) {
     const { [widgetId]: _, ...remainingConfigs } = state.configs;
@@ -140,7 +153,7 @@ export const loadLayoutReducer = (
   action: PayloadAction<string>,
 ) => {
   const layoutName = action.payload;
-  const layout = state.savedLayouts[layoutName];
+  const layout = state.savedLayouts[layoutName] ?? getLayoutPreset(layoutName);
   if (!layout) return;
   state.activeWidgets = layout.widgets.map((w) => ({ ...w }));
   const newConfigs: Record<string, WidgetConfig> = {};
@@ -171,51 +184,34 @@ export const openFilterInlineReducer = (
   const current = state.viewByFilter[filterIdx];
 
   if (current?.mode === 'detached' && current.widgetId) {
+    slideWidgetsOnClose(state, current.widgetId);
     state.activeWidgets = state.activeWidgets.filter(
       (w) => w.id !== current.widgetId,
     );
     delete state.configs[current.widgetId];
   }
 
-  state.viewByFilter[filterIdx] = { mode: 'inline' };
+  writeFilterViewMode(state, filterIdx, 'inline');
 };
 
 export const detachFilterReducer = (
   state: WidgetsState,
   action: PayloadAction<{ idx: number; name: string }>,
+) => detachFilterView(state, action.payload.idx, action.payload.name);
+
+export const detachFilterView = (
+  state: WidgetsState,
+  idx: number,
+  name: string,
 ) => {
-  const { idx, name } = action.payload;
   const widget = createWidgetInstance(WidgetType.FILTERSESSION);
   if (!widget) return;
 
   widget.isDetached = true;
   widget.detachedFilterIdx = idx;
   widget.title = name;
-
-  // Get all grid widgets (non-detached)
-  const gridWidgets = state.activeWidgets.filter((w) => !w.isDetached);
-
-  // Calculate max Y from existing grid widgets
-  const maxY = gridWidgets.reduce((max, w) => Math.max(max, w.y + w.h), 0);
-
-  // Count existing detached widgets
-  const detachedCount = Object.values(state.viewByFilter).filter(
-    (v) => v?.mode === 'detached',
-  ).length;
-
-  // Position in grid at bottom, with smart layout
-  const cols = 24;
-  const widgetWidth = 8; // 1/3 of 24 cols
-  const widgetHeight = 6;
-  const maxWidgetsPerRow = Math.floor(cols / widgetWidth);
-
-  const row = Math.floor(detachedCount / maxWidgetsPerRow);
-  const col = detachedCount % maxWidgetsPerRow;
-
-  widget.x = col * widgetWidth;
-  widget.y = maxY + row * (widgetHeight + 1);
-  widget.w = widgetWidth;
-  widget.h = widgetHeight;
+  Object.assign(widget, DETACHED_SIZE);
+  placeAddedWidget(state, widget);
 
   state.activeWidgets.push(widget as Widget);
   state.configs[widget.id] = {
@@ -224,7 +220,34 @@ export const detachFilterReducer = (
     settings: {},
   };
 
-  state.viewByFilter[idx] = { mode: 'detached', widgetId: widget.id };
+  writeFilterViewMode(state, idx, 'detached', widget.id);
+};
+
+export const replaceDetachedFilterReducer = (
+  state: WidgetsState,
+  action: PayloadAction<{ widgetId: string; filterIdx: number; name: string }>,
+) => {
+  const { widgetId, filterIdx, name } = action.payload;
+  const widget = state.activeWidgets.find(
+    (candidate) => candidate.id === widgetId,
+  );
+  if (
+    !widget?.isDetached ||
+    widget.type !== WidgetType.FILTERSESSION ||
+    widget.detachedFilterIdx === undefined ||
+    widget.detachedFilterIdx === filterIdx ||
+    state.activeWidgets.some(
+      (candidate) =>
+        candidate.isDetached && candidate.detachedFilterIdx === filterIdx,
+    )
+  )
+    return;
+
+  writeFilterViewMode(state, widget.detachedFilterIdx, 'inline');
+  delete state.viewByFilter[widget.detachedFilterIdx]?.openPreviews;
+  writeFilterViewMode(state, filterIdx, 'detached', widgetId);
+  widget.detachedFilterIdx = filterIdx;
+  widget.title = name;
 };
 
 export const attachFilterReducer = (
@@ -239,7 +262,7 @@ export const attachFilterReducer = (
       (w) => w.id !== view.widgetId,
     );
     delete state.configs[view.widgetId];
-    state.viewByFilter[filterIdx] = { mode: 'inline' };
+    writeFilterViewMode(state, filterIdx, 'inline');
   }
 };
 

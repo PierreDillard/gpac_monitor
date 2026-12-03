@@ -1,5 +1,6 @@
 import { Sys as sys } from 'gpaccore';
 import { JSClient } from './JSClient/index.js';
+import { is_hidden_filter } from './JSClient/filterUtils.js';
 import { HistoryCollector } from './history/HistoryCollector.js';
 import { GraphManager } from './GraphManager.js';
 import { buildSessionStatsPayload } from './JSClient/Session/buildSessionStatsPayload.js';
@@ -9,7 +10,8 @@ import { PidDataCollector } from './JSClient/Filters/PID/PidDataCollector.js';
 // HISTORY — record only when gpac is launched with -rmt-log=<dir>
 const recordPath = sys.get_opt("core", "rmt-log");
 const historyCollector = new HistoryCollector(recordPath);
-print(recordPath ? `[History] Recording enabled -> ${recordPath}` : '[History] Recording disabled (no -rmt-log)');
+
+
 
 // GLOBAL STATE
 let all_clients = [];
@@ -83,14 +85,14 @@ session.set_new_filter_fun((f) => {
     f.idx = filter_uid++;
     f.iname = '' + f.idx;
     all_filters.push(f);
-    if (f.itag == "NODISPLAY") return;
+    if (is_hidden_filter(f)) return;
     graphManager.onGraphEvent();
 });
 
 session.set_del_filter_fun((f) => {
     let idx = all_filters.indexOf(f);
     if (idx >= 0) all_filters.splice(idx, 1);
-    if (f.itag == "NODISPLAY") return;
+    if (is_hidden_filter(f)) return;
     graphManager.onGraphEvent();
 });
 
@@ -98,6 +100,7 @@ const pidCollector = new PidDataCollector();
 
 let pidReconfigured = new Set();
 session.set_filter_pid_modified_fun((f) => {
+    if (is_hidden_filter(f)) return;
     pidReconfigured.add(f.idx);
     if (pidReconfigured.size > 1) return;
     session.post_task(() => {
@@ -127,7 +130,7 @@ session.set_filter_arg_updated_fun((f) => {
             const filter = all_filters.find(f => f.idx === idx);
             if (filter) argsByFilter[idx] = filter.all_args(true).filter(Boolean);
         }
-        const msg = JSON.stringify({ message: 'filter_arg_updated', indexes });
+        const msg = JSON.stringify({ message: 'filter_arg_updated', indexes, argsByFilter });
         for (const c of all_clients) if (c.client) c.client.send(msg);
         historyCollector.recordArgUpdated(indexes, argsByFilter);
         return false;

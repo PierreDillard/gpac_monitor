@@ -16,15 +16,11 @@ export const connectionMethods = {
     return state.connectionManager.isConnected();
   },
 
-  getAddress(state: GpacServiceState): string | null {
-    return state.connectionManager.getAddress();
-  },
-
   /**
-   * Check if service is loaded and connected
+   * Check if the WebSocket is connected
    */
   isLoaded(state: GpacServiceState): boolean {
-    return state.isLoaded && state.connectionManager.isConnected();
+    return state.connectionManager.isConnected();
   },
 
   /**
@@ -32,12 +28,18 @@ export const connectionMethods = {
    * Returns cached promise if already loading
    */
   async ready(
-    state: GpacServiceState,
+    state: Pick<GpacServiceState, 'readyPromise'>,
     address: string,
     loadFn: (address: string) => Promise<boolean>,
   ): Promise<void> {
     if (!state.readyPromise) {
-      state.readyPromise = loadFn(address).then(() => {});
+      state.readyPromise = loadFn(address).then(
+        () => {},
+        (error) => {
+          state.readyPromise = null;
+          throw error;
+        },
+      );
     }
     return state.readyPromise;
   },

@@ -9,7 +9,14 @@ import {
   updateSessionStats,
   setMetricDefinitions,
 } from '@/shared/store/slices/sessionStatsSlice';
-import { setMonitorConfig } from '@/shared/store/slices/monitorConfigSlice';
+import {
+  setSystemStats,
+  setCommandLine,
+} from '@/shared/store/slices/sessionDetailsSlice';
+import {
+  setMonitorConfig,
+  setServerProtocolVersion,
+} from '@/shared/store/slices/monitorConfigSlice';
 import {
   appendLogsForAllTools,
   setSubscriptionStatus,
@@ -19,7 +26,9 @@ import {
   addStatusMetricSamples,
   addPIDSamples,
   addCombinedNetworkPoint,
+  setLiveFilterStats,
 } from '@/shared/store/slices/monitoredFilterSlice';
+import { hydrateFilterArgs } from '@/shared/store/slices/filterArgumentSlice';
 import { selectMetricDefinitions } from '@/shared/store/selectors';
 import { buildStatusSamplesFromParsed } from '@/utils/metrics/statusMetricGraph';
 import type { ParsedFilterStatus } from '@/utils/metrics/filterStatusParser';
@@ -72,6 +81,18 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
       for (const point of perfSamples)
         store.dispatch(addCombinedNetworkPoint(point));
     },
+    onCpuStats: (stats) => {
+      const sessionStartUs = selectSessionStartUs(store.getState());
+      store.dispatch(
+        setSystemStats(
+          sessionStartUs === null
+            ? stats
+            : { ...stats, sessionTimeUs: stats.timestamp - sessionStartUs },
+        ),
+      );
+    },
+    onUpdateCommandLine: (commandLine) =>
+      store.dispatch(setCommandLine(commandLine)),
     onUpdateFilterStats: (payload) => {
       const state = store.getState();
       const sessionStartUs = selectSessionStartUs(state);
@@ -134,6 +155,7 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
         });
       }
     },
+    onLiveFilterStats: (filter) => store.dispatch(setLiveFilterStats(filter)),
     onLogsUpdate: (logs: GpacLogEntry[]) => {
       store.dispatch(appendLogsForAllTools(logs));
     },
@@ -143,10 +165,14 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
       store.dispatch(markPidReconfigured(indexes)),
     onArgUpdated: (indexes: number[]) =>
       store.dispatch(markArgUpdated(indexes)),
+    onFilterArgs: (argsByFilter) =>
+      store.dispatch(hydrateFilterArgs(argsByFilter)),
     onSetMetricDefinitions: (definitions) =>
       store.dispatch(setMetricDefinitions(definitions)),
     onSetMonitorConfig: (intervals) =>
       store.dispatch(setMonitorConfig(intervals)),
+    onSetServerProtocolVersion: (version) =>
+      store.dispatch(setServerProtocolVersion(version)),
     onFilterStatuses: (entries) => {
       const state = store.getState();
       const changedEntries = entries.filter(

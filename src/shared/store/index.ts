@@ -11,8 +11,11 @@ import monitoredFilterReducer from './slices/monitoredFilterSlice';
 import connectionsReducer, {
   connectionsListenerMiddleware,
 } from './slices/connectionsSlice';
+import './slices/connectionsReloadListener';
 import sessionDetailsReducer from './slices/sessionDetailsSlice';
-import monitorConfigReducer from './slices/monitorConfigSlice';
+import monitorConfigReducer, {
+  monitorConfigListenerMiddleware,
+} from './slices/monitorConfigSlice';
 
 export const store = configureStore({
   reducer: {
@@ -35,6 +38,7 @@ export const store = configureStore({
       },
     })
       .prepend(connectionsListenerMiddleware.middleware)
+      .prepend(monitorConfigListenerMiddleware.middleware)
       .prepend(widgetsListenerMiddleware.middleware),
 });
 export type AppDispatch = typeof store.dispatch;

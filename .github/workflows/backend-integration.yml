@@ -2,6 +2,7 @@ name: backend integration
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -40,6 +41,15 @@ jobs:
             -rmt -rmt-port=6390 -rmt-localhost -rmt-path=/srv/server.js -logs=rmtws@info \
             avgen reframer:rt=on inspect:allp
 
+      - name: Start GPAC with history recording
+        run: |
+          docker run -d --name gpac-history --network host -v "$PWD/ci:/srv:ro" --entrypoint gpac gpac/ubuntu:latest \
+            -rmt -rmt-port=6391 -rmt-localhost -rmt-path=/srv/server.js -rmt-log=/tmp/rmt-log -logs=rmtws@info \
+            avgen reframer:rt=on inspect:allp
+
+      - name: Monitor config
+        run: timeout 20 node server/tests/integration/monitorConfig.mjs
+
       - name: Query filter graph
         run: timeout 20 node server/tests/integration/getAllFilters.mjs
 
@@ -55,9 +65,28 @@ jobs:
       - name: Client isolation
         run: timeout 40 node server/tests/integration/clientIsolation.mjs
 
+      - name: History recording
+        run: timeout 45 node server/tests/integration/historyRecording.mjs
+
+      - name: Start GPAC with H.264 encoder
+        run: |
+          docker run -d --name gpac-preview --network host -v "$PWD/ci:/srv:ro" --entrypoint gpac gpac/ubuntu:latest \
+            -rmt -rmt-port=6392 -rmt-localhost -rmt-path=/srv/server.js -logs=rmtws@info \
+            avgen:type=v:sizes=320x240 c=264 reframer:rt=on inspect:allp
+
+      - name: Preview
+        run: timeout 45 node server/tests/integration/preview.mjs
+
+      - name: Stop GPAC with H.264 encoder
+        run: docker rm -f gpac-preview
+
       - name: GPAC diagnostics
         if: always()
         run: |
           docker run --rm --entrypoint gpac gpac/ubuntu:latest -version || true
           docker logs gpac || true
           docker rm -f gpac || true
+          docker logs gpac-history || true
+          docker rm -f gpac-history || true
+          docker logs gpac-preview || true
+          docker rm -f gpac-preview || true

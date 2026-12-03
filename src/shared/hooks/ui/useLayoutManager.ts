@@ -1,5 +1,10 @@
 import { useEffect } from 'react';
+import {
+  getPresetNames,
+  getLayoutPreset,
+} from '@/shared/store/widgets/layoutPresets';
 import { useAppDispatch, useAppSelector } from '../redux';
+import { useDataMode } from '../data/useDataMode';
 import {
   saveLayout,
   loadLayout,
@@ -15,6 +20,7 @@ export const useLayoutManager = () => {
   const dispatch = useAppDispatch();
   const savedLayouts = useAppSelector(selectSavedLayouts);
   const currentLayout = useAppSelector(selectCurrentLayout);
+  const { isHistory } = useDataMode();
 
   const save = (layoutName: string) => {
     dispatch(saveLayout(layoutName));
@@ -30,7 +36,8 @@ export const useLayoutManager = () => {
 
   const getLayoutNames = () => Object.keys(savedLayouts);
 
-  const getLayout = (layoutName: string) => savedLayouts[layoutName];
+  const getLayout = (layoutName: string) =>
+    savedLayouts[layoutName] ?? getLayoutPreset(layoutName);
 
   useEffect(() => {
     saveLayoutsToStorage(savedLayouts);
@@ -42,6 +49,7 @@ export const useLayoutManager = () => {
 
   return {
     savedLayouts,
+    presetNames: getPresetNames(isHistory),
     currentLayout,
     save,
     load,

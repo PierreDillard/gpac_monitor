@@ -6,9 +6,14 @@ import type {
   SessionFilterStatistics,
 } from '@/types/domain/gpac/filter-stats';
 import type { MonitorIntervals } from '@/shared/store/slices/monitorConfigSlice';
-import type { GraphFilterData } from '@/types/domain/gpac/model';
+import type {
+  GraphFilterData,
+  MonitoredFilterStats,
+} from '@/types/domain/gpac/model';
 import type { SessionEndMessage } from '@/services/ws/types';
 import type { GpacMessage } from '@/types/communication/shared';
+import type { CPUStats } from '@/types/domain/system';
+import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 
 export interface FilterStatsPayload {
   idx: number;
@@ -29,15 +34,33 @@ export interface MessageHandlerCallbacks {
   onUpdateGraphData: (data: GraphFilterData[]) => void;
   onSetLoading: (loading: boolean) => void;
   onUpdateSessionStats: (stats: SessionStatsUpdate) => void;
+  onCpuStats: (stats: CPUStats) => void;
+  onUpdateCommandLine: (commandLine: string | null) => void;
   onLogsUpdate: (logs: GpacLogEntry[]) => void;
   onLogSubscriptionChange: (isSubscribed: boolean) => void;
   onPidReconfigured: (indexes: number[]) => void;
   onArgUpdated: (indexes: number[]) => void;
+  onFilterArgs: (argsByFilter: Record<string, GpacArgument[]>) => void;
   onSetMetricDefinitions: (definitions: MetricDefinitionMap) => void;
   onFilterStatuses: (entries: FilterStatusInput[]) => void;
   onUpdateFilterStats: (payload: FilterStatsPayload) => void;
+  onLiveFilterStats: (filter: MonitoredFilterStats) => void;
   onSetMonitorConfig: (intervals: MonitorIntervals) => void;
+  onSetServerProtocolVersion: (version: number | undefined) => void;
   onSessionEnd?: (data: SessionEndMessage) => void;
+}
+
+export interface PreviewSource {
+  codec: string;
+  decoderConfig: string | null | undefined;
+}
+
+export interface PreviewHandlerState {
+  filterIdx: number | null;
+  pidIdx: number | null;
+  loading: boolean;
+  error: string | null;
+  keyframesOnly: boolean;
 }
 
 export interface MessageHandlerDependencies {

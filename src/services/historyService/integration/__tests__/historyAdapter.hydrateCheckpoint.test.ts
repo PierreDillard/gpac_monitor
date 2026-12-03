@@ -36,7 +36,6 @@ const baseFilter: HistoryFilter = {
 const makeCheckpoint = (
   overrides?: Partial<HistoryCheckpoint>,
 ): HistoryCheckpoint => ({
-  version: 1,
   ts_us: 5_000_000,
   graph_v: 1,
   filters: [baseFilter],
@@ -44,7 +43,6 @@ const makeCheckpoint = (
 });
 
 const makeSnapshot = (filters: HistoryFilter[]): HistorySnapshot => ({
-  version: 1,
   ts_us: 0,
   command_line: null,
   graph_v: 1,
@@ -166,44 +164,6 @@ describe('HistoryAdapter.hydrateCheckpoint', () => {
     expect(ipid?.codec).toBe('264');
   });
 
-  it('applies arg_state as delta over base args', () => {
-    const store = makeStore();
-    const a = new HistoryAdapter(store.dispatch);
-
-    const filter1: HistoryFilter = {
-      ...baseFilter,
-      idx: 1,
-      gpac_args: [{ name: 'dst', value: 'out.mp4' } as any],
-    };
-    a.hydrate(makeSnapshot([baseFilter, filter1]), 0);
-
-    const arg_state = {
-      '0': [{ name: 'src', value: 'file2.mp4' } as any],
-    };
-    a.hydrateCheckpoint(
-      makeCheckpoint({ filters: [baseFilter, filter1], arg_state }),
-    );
-
-    const argsByFilter = store.getState().filterArgument.argsByFilter;
-    expect(argsByFilter['0']).toEqual(arg_state['0']);
-    expect(argsByFilter['1']).toEqual(filter1.gpac_args);
-  });
-
-  it('resets temporal state — no stats dispatched after checkpoint', () => {
-    adapter.setSilent(true);
-    adapter.hydrateCheckpoint(makeCheckpoint());
-    dispatch.mockClear();
-
-    adapter.flush();
-    const statsTypes = dispatch.mock.calls
-      .map(([action]: any) => action.type)
-      .filter(
-        (type: string) =>
-          type.includes('bulkAdd') || type.includes('addNetworkDataPoint'),
-      );
-    expect(statsTypes).toHaveLength(0);
-  });
-
   it('works with empty filters', () => {
     expect(() =>
       adapter.hydrateCheckpoint(makeCheckpoint({ filters: [] })),
@@ -227,6 +187,43 @@ describe('HistoryAdapter.hydrateCheckpoint', () => {
           type.includes('NetworkData') || type.includes('SystemStats'),
       );
     expect(statsTypes).toHaveLength(0);
+  });
+
+  it('drops bandwidth buffered before the checkpoint', () => {
+    adapter.setSilent(true);
+    for (const [ts_us, bytes] of [
+      [1_237_805, 727_528],
+      [2_237_805, 1_455_056],
+    ]) {
+      adapter.handleEvent({
+        message: 'session_stats',
+        ts_us,
+        stats: [
+          {
+            idx: 0,
+            status: '',
+            bytes_done: bytes,
+            bytes_sent: bytes,
+            pck_sent: 167,
+            pck_done: 167,
+            time: 4967,
+            nb_ipid: 2,
+            nb_opid: 2,
+            is_eos: false,
+            last_ts_sent: { n: 73, d: 30 },
+          },
+        ],
+      });
+    }
+
+    adapter.hydrateCheckpoint(makeCheckpoint());
+    dispatch.mockClear();
+    adapter.flush();
+
+    const bulkTypes = dispatch.mock.calls
+      .map(([action]: any) => action.type)
+      .filter((type: string) => type === 'monitoredFilter/bulkAddNetworkData');
+    expect(bulkTypes).toHaveLength(0);
   });
 
   it('applies baseArgs + arg_state delta (unaffected filter preserved)', () => {

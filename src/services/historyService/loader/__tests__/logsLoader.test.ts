@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEventsJsonl } from '../eventLoader';
+import { parseEventsJsonl, parseLogEventsJsonl } from '../eventLoader';
 
 /** Real logs.jsonl content from server/history/1775129444476/logs.jsonl */
 const LOGS_JSONL = [
@@ -27,20 +27,13 @@ describe('logs.jsonl parsing', () => {
     expect(batch).toMatchSnapshot();
   });
 
-  it('log_batch contains expected log entries', () => {
-    const events = parseEventsJsonl(LOGS_JSONL);
-    const batch = events[1] as { logs: unknown[] };
+  it('skips a log_batch line without logs and keeps the valid lines', () => {
+    const truncatedBatch = '{"message":"log_batch","ts_us":5}';
+    const events = parseLogEventsJsonl(`${LOGS_JSONL}\n${truncatedBatch}`);
 
-    expect(batch.logs).toHaveLength(2);
-    expect(batch.logs[0]).toMatchObject({
-      tool: 'core',
-      level: 1,
-      timestamp: expect.any(Number),
-    });
-    expect(batch.logs[1]).toMatchObject({
-      tool: 'core',
-      level: 2,
-      timestamp: expect.any(Number),
-    });
+    expect(events.map((event) => event.message)).toEqual([
+      'log_config_changed',
+      'log_batch',
+    ]);
   });
 });

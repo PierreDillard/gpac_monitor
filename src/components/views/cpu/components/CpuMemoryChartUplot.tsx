@@ -14,73 +14,46 @@ import {
 import { selectSystemStatsHistory } from '@/shared/store/selectors/sessionDetails/sessionDetailsSelectors';
 
 interface CpuMemoryChartUplotProps {
-  currentCPUPercent: number;
-  currentMemoryBytes: number;
-  animating: boolean;
-  maxPoints?: number;
-  windowDuration?: number;
+  windowDuration: number;
 }
 
 export const CpuMemoryChartUplot = memo(
-  ({
-    currentCPUPercent,
-    currentMemoryBytes,
-    animating,
-    maxPoints = 400,
-    windowDuration,
-  }: CpuMemoryChartUplotProps) => {
+  ({ windowDuration }: CpuMemoryChartUplotProps) => {
     const { isHistory } = useDataMode();
     const systemStatsHistory = useSelector(selectSystemStatsHistory);
-    const timeLabelsRef = useRef<string[]>([]);
+    const dataPointsRef = useRef<CpuMemoryDataPoint[]>([]);
     const containerRef = useRef<HTMLDivElement>(null);
     const dimensions = useContainerSize(containerRef);
 
-    const currentMemoryMB = useMemo(
-      () => currentMemoryBytes / (1024 * 1024),
-      [currentMemoryBytes],
+    const dataPoints = useChartData(systemStatsHistory, windowDuration);
+
+    const peakMemoryMB = useMemo(
+      () =>
+        dataPoints.reduce((peak, point) => Math.max(peak, point.memory_mb), 0),
+      [dataPoints],
     );
 
     const [stableYMax, setStableYMax] = useState(() =>
-      calculateMemoryYMax(currentMemoryMB),
+      calculateMemoryYMax(peakMemoryMB),
     );
 
-    const currentMemoryMBRef = useRef(currentMemoryMB);
-    currentMemoryMBRef.current = currentMemoryMB;
+    const peakMemoryMBRef = useRef(peakMemoryMB);
+    peakMemoryMBRef.current = peakMemoryMB;
 
     useEffect(() => {
-      setStableYMax(calculateMemoryYMax(currentMemoryMBRef.current));
+      setStableYMax(calculateMemoryYMax(peakMemoryMBRef.current));
     }, [isHistory]);
 
     useEffect(() => {
-      const next = calculateMemoryYMax(currentMemoryMB);
+      const next = calculateMemoryYMax(peakMemoryMB);
       if (next > stableYMax) setStableYMax(next);
-    }, [currentMemoryMB, stableYMax]);
-
-    const { dataPoints: liveDataPoints } = useChartData(
-      currentCPUPercent,
-      currentMemoryMB,
-      animating,
-      maxPoints,
-      windowDuration,
-      150,
-    );
-
-    const historyDataPoints = useMemo((): CpuMemoryDataPoint[] => {
-      return systemStatsHistory.map((s) => ({
-        timestamp: s.timestamp / 1000,
-        time: s.time,
-        cpu_percent: s.process_cpu_usage,
-        memory_mb: s.process_memory / (1024 * 1024),
-      }));
-    }, [systemStatsHistory]);
-
-    const dataPoints = isHistory ? historyDataPoints : liveDataPoints;
+    }, [peakMemoryMB, stableYMax]);
 
     const options = useMemo(
       () =>
         createCpuMemoryUplotConfig({
           memoryYAxisMax: stableYMax,
-          timeLabelsRef,
+          dataPointsRef,
           width: dimensions.width,
           height: dimensions.height,
         }),
@@ -88,9 +61,8 @@ export const CpuMemoryChartUplot = memo(
     );
 
     const data = useMemo(() => {
-      const { alignedData, timeLabels } = prepareCpuMemoryData(dataPoints);
-      timeLabelsRef.current = timeLabels;
-      return alignedData;
+      dataPointsRef.current = dataPoints;
+      return prepareCpuMemoryData(dataPoints).alignedData;
     }, [dataPoints]);
 
     return (

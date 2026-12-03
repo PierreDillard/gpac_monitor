@@ -8,6 +8,7 @@ import useGraphMonitor from '../useGraphMonitor';
 import graphReducer, {
   setSelectedNode,
 } from '@/shared/store/slices/graphSlice';
+import widgetsReducer from '@/shared/store/widgets/widgetsSlice';
 
 vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>();
@@ -23,16 +24,15 @@ vi.mock('@/shared/hooks/index', async (importOriginal) => {
   };
 });
 
-vi.mock('../../connection/useGraphConnection', () => ({
-  useGraphConnection: () => ({ retryConnection: vi.fn() }),
+vi.mock('../../connection/useGraphConnectionError', () => ({
+  useGraphConnectionError: () => ({
+    connectionError: null,
+    retryConnection: vi.fn(),
+  }),
 }));
 
 vi.mock('../../interaction/useGraphNotifications', () => ({
   useGraphNotifications: vi.fn(),
-}));
-
-vi.mock('../../interaction/useFilterArgs', () => ({
-  useFilterArgs: () => ({ getFilterArgs: vi.fn(), hasFilterArgs: vi.fn() }),
 }));
 
 vi.mock('@/services/dataSource/DataSourceContext', () => ({
@@ -75,7 +75,7 @@ describe('useGraphMonitor layout stability', () => {
   it('preserves Dagre positions when selecting a node changes edge state', async () => {
     const initialGraphState = graphReducer(undefined, { type: 'test/init' });
     const store = configureStore({
-      reducer: { graph: graphReducer },
+      reducer: { graph: graphReducer, widgets: widgetsReducer },
       preloadedState: {
         graph: { ...initialGraphState, nodes: graphNodes, edges: graphEdges },
       },
