@@ -96,7 +96,7 @@ export const buffersReducers = {
           if (!a) continue;
           if (log.level === 1) a.errors--;
           else if (log.level === 2) a.warnings--;
-          else a.info--;
+          else if (key.startsWith('t:')) a.info--;
           if (a.errors + a.warnings + a.info <= 0)
             delete alertsByFilterKey[key];
         }
