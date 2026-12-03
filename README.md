@@ -104,11 +104,25 @@ gpac -i input.mp4 vout -rmt
 pnpm dev              # Development server (Vite)
 pnpm build            # Production build (single HTML file + bundled server)
 pnpm preview          # Preview production build
-pnpm test             # Run tests (Vitest)
+pnpm test             # Run tests (Vitest, watch mode in a terminal)
+pnpm test:run         # Run tests once (as in CI)
 pnpm lint             # ESLint check
 pnpm format           # Format with Prettier
 pnpm typecheck        # TypeScript type check
 ```
+
+## Tests
+
+The project has two kinds of tests:
+
+- **Unit tests** (Vitest) next to the code they test: `__tests__/` folders under `src/`, and
+  `*.test.js` files under `server/`. Server tests run without GPAC: the GPAC modules they import
+  (`gpaccore`, `std`, `os`) are replaced by stubs.
+- **Backend integration tests** in `server/tests/integration/`: each script talks to the server
+  running inside a real GPAC session over WebSocket.
+
+Before you push, run `pnpm typecheck` and `pnpm test:run`. GitHub CI runs both on every push, and
+the integration tests in a separate workflow.
 
 ## Tech Stack
 
