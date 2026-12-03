@@ -122,7 +122,8 @@ The project has two kinds of tests:
   running inside a real GPAC session over WebSocket.
 
 Before you push, run `pnpm typecheck` and `pnpm test:run`. GitHub CI runs both on every push, and
-the integration tests in a separate workflow.
+the integration tests in a separate workflow. To run a single test or add one, see
+[Run and add tests](docs/how-to/testing.md).
 
 ## Tech Stack
 
