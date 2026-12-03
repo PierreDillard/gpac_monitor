@@ -7,11 +7,30 @@ for when CI runs these tests, see [CI and branches](../reference/ci.md).
 
 ## Which tests exist
 
+A unit test file is named `*.test.*` (`.ts`, `.tsx` or `.js`): Vitest runs every file with this
+name, under `src/` and `server/` alike.
+
 | Kind | Where | Runs with | Needs GPAC | CI workflow |
 |---|---|---|---|---|
-| Front-end unit tests | `__tests__/` folders and `*.test.ts(x)` files under `src/` | Vitest | No | `unit tests` |
-| Server unit tests | `*.test.js` files next to the code under `server/` | Vitest | No, GPAC modules are stubbed | `unit tests` |
+| Front-end unit tests | `src/`, mostly in `__tests__/` folders | Vitest | No | `unit tests` |
+| Server unit tests | `server/`, next to the file they test | Vitest | No, GPAC modules are stubbed | `unit tests` |
 | Backend integration tests | `server/tests/integration/*.mjs` | Node | Yes, in Docker | `backend integration` |
+
+### Server unit test or integration test?
+
+Both test the server, at two levels that prove different things.
+
+- A **server unit test** runs the server's JavaScript in Vitest, with the GPAC modules replaced by
+  stubs. It proves the logic of the code: how a payload is built, how the History writer rotates
+  its files, what happens when a GPAC binding is missing. It is fast, and it can reproduce cases
+  that are hard to get from a real GPAC, such as a truncated file or an older GPAC binary.
+- A **backend integration test** loads the bundled server into a real GPAC session and talks to it
+  over a real WebSocket, as the browser does. It proves what a stub cannot: that GPAC calls the
+  server, returns the data the server expects, and that the messages reach the client.
+
+Choose by what the behavior depends on. Logic that only depends on its inputs gets a unit test.
+Behavior that depends on GPAC itself (a filter, a PID property, a log, the session lifecycle) needs
+an integration test: a stub only returns what the test author believed GPAC returns.
 
 ## Prerequisites
 
@@ -48,9 +67,8 @@ file without tests goes unnoticed by the tests.
 
 ### Add a unit test
 
-1. Put the file next to the code it tests: in a `__tests__/` folder or as `<name>.test.ts` under
-   `src/`, as `<name>.test.js` beside the file under `server/`. Vitest finds every
-   `*.test.*` file; nothing to register.
+1. Name the file `*.test.*` and put it next to the code it tests: in the nearest `__tests__/`
+   folder under `src/`, beside the file under `server/`. Vitest finds it; nothing to register.
 2. Test an observable behavior: a reducer's resulting state, a selector's output, a function's
    return value. A test that only checks that a function was called breaks on every refactor and
    proves little.

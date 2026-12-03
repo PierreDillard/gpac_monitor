@@ -115,9 +115,9 @@ pnpm typecheck        # TypeScript type check
 
 The project has two kinds of tests:
 
-- **Unit tests** (Vitest) next to the code they test: `__tests__/` folders under `src/`, and
-  `*.test.js` files under `server/`. Server tests run without GPAC: the GPAC modules they import
-  (`gpaccore`, `std`, `os`) are replaced by stubs.
+- **Unit tests** (Vitest) next to the code they test: files named `*.test.*`, under `src/`
+  (mostly in `__tests__/` folders) and under `server/`. Server tests run without GPAC: the GPAC
+  modules they import (`gpaccore`, `std`, `os`) are replaced by stubs.
 - **Backend integration tests** in `server/tests/integration/`: each script talks to the server
   running inside a real GPAC session over WebSocket.
 
