@@ -20,7 +20,12 @@ function parseClockSeconds(text: string): number | null {
   );
 }
 
-/** Parses a typed session time (Nd HH:MM:SS, Nd, HH:MM:SS, hours may exceed 24, MM:SS, or digits only read from the right) into relative µs; null if invalid or past the session end. */
+/**
+ * Parses a typed session time into a relative offset in µs.
+ * Accepts `Nd HH:MM:SS`, `Nd`, `HH:MM:SS` (hours may exceed 24), `MM:SS`, or 3+ digits read
+ * from the right (`130` = 1:30, `10203` = 1:02:03); minutes and seconds must be ≤ 59.
+ * Returns `null` if invalid or past the session end.
+ */
 export function parseSessionTimeInput(
   input: string,
   sessionDurationUs: number,

@@ -60,7 +60,7 @@ export function sliceVisibleEvents(
   return events.slice(startIndex, endIndex);
 }
 
-/** Keeps events inside the visible window and positions them relative to it. */
+/** Keeps events inside the visible window (edges included) with their position as a percentage of it. `events` must be sorted by sessionTimeUs. */
 export function getVisibleEvents(
   viewport: TimelineViewport,
   events: TimelineEvent[],
@@ -80,7 +80,7 @@ export function getCursorPercent(
   return Math.max(0, Math.min(100, toPercent(currentSessionTimeUs, viewport)));
 }
 
-/** Groups events closer than minGapPercent into clusters; others stay individual. */
+/** Groups consecutive events whose gap to the previous one is below minGapPercent (a cluster can span more than that); a lone event stays individual. `visible` must be sorted by position. */
 export function clusterVisibleEvents(
   visible: PositionedEvent[],
   minGapPercent: number,

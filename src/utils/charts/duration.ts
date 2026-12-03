@@ -7,7 +7,7 @@
 export type ChartDuration = '20s' | '1min' | '5min' | '10min' | 'unlimited';
 
 /**
- * Maximum points for unlimited duration
+ * Maximum number of CPU/system samples kept in `systemStatsHistory`, whatever the chart duration.
  */
 export const UNLIMITED_MAX_POINTS = 10000;
 

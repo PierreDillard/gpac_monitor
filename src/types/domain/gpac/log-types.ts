@@ -1,4 +1,4 @@
-/** Unique identifier for a log entry */
+/** Identifier of a log entry, stable for the same entry object (see `generateLogId`). */
 export type LogId = string;
 
 /**
@@ -47,8 +47,7 @@ export enum GpacLogTool {
 }
 
 /**
- * Log configuration string builder helper
- * Format: "tool@level" (e.g., "all@warning", "core@debug")
+ * A single log configuration entry: `tool@level` (e.g. `all@warning`, `core@debug`).
  */
 export type GpacLogConfig = `${GpacLogTool}@${GpacLogLevel}`;
 
@@ -74,7 +73,7 @@ export interface GpacLogEntry {
   message: string;
   /** Thread ID that emitted the log (logx mode) */
   thread_id?: number;
-  /** Caller identifier: filter type, idx, or name (logx mode) */
+  /** Index of the calling filter, else its name, else `null` (logx mode) */
   caller?: string | number | null;
 }
 

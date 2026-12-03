@@ -36,7 +36,7 @@ export interface OverviewTabData {
 }
 
 /**
- * Enhanced PID data for Input/Output tabs (alias to PIDproperties)
+ * PID data shown in the Input/Output tabs (same shape as `PIDproperties`).
  */
 export type TabPIDData = PIDproperties;
 

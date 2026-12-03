@@ -1,7 +1,8 @@
 /**
- * Convert argument value to GPAC-compatible string format
- * GPAC parses all arguments as strings internally, so we normalize
- * values to their string representation according to type
+ * Converts a filter argument value to the string sent to GPAC, according to its GPAC type
+ * (`bool` → `true`/`false`, fractions → `num/den`, lists → comma-separated).
+ * GPAC parses that string itself (`filter.update`).
+ * Returns `null` for a `null` or `undefined` value.
  */
 export function convertArgumentValue(
   value: unknown,

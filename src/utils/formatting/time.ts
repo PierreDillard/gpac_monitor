@@ -92,7 +92,7 @@ export const formatFractionAsTime = (num: number, den: number): string => {
   return `${hours}:${remainingMins}:${secs}`;
 };
 
-/** Formats a GPAC time fraction as readable duration plus the raw fraction, e.g. "21.32s (1918917/90000)". */
+/** Formats a GPAC time fraction as readable duration plus the raw fraction, e.g. "21.32s (1918917/90000)"; `—` alone if `den` is 0. */
 export const formatFractionAsTimeWithRaw = (
   num: number,
   den: number,

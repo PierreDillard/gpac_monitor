@@ -44,7 +44,7 @@ export interface FilterArgument<T extends keyof GPACTypes = keyof GPACTypes> {
 /** Derived from GPACTypes to stay in sync with the canonical GPAC type map */
 export type GPACArgumentType = keyof GPACTypes;
 
-/** Union of all possible GPAC argument values (matches GPACTypes value range) */
+/** A GPAC argument value: any value type of `GPACTypes`, or `null`. */
 export type GpacArgumentValue = GPACTypes[keyof GPACTypes] | null;
 
 /** Runtime GPAC argument as received from the server */

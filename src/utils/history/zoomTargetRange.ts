@@ -34,7 +34,7 @@ export function centeredHalfRange(viewport: TimelineViewport): TimeRange {
   });
 }
 
-/** Moves one edge of the range to timeUs; the other edge stays fixed. */
+/** Moves one edge of the range toward timeUs, within the visible window and at least MIN_VISIBLE_DURATION_US from the other edge, which stays fixed. */
 export function resizeRangeEdge(
   viewport: TimelineViewport,
   range: TimeRange,

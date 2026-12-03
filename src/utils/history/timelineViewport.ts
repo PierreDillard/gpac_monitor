@@ -20,7 +20,7 @@ export function clampViewport(viewport: TimelineViewport): TimelineViewport {
   return { ...viewport, visibleStartUs, visibleDurationUs };
 }
 
-/** Zooms the window by zoomFactor and centers it on anchorTimeUs, clamped to the session. */
+/** Scales the visible duration by zoomFactor (between MIN_VISIBLE_DURATION_US and the session duration) and centers it on anchorTimeUs as far as the session bounds allow. */
 export function zoomViewportAroundTime(
   viewport: TimelineViewport,
   anchorTimeUs: number,

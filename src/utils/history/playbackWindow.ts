@@ -15,7 +15,7 @@ export function getPlayStartUs(
   return isVisible && !isEnded ? playheadUs : viewport.visibleStartUs;
 }
 
-/** Next visible window start once the playhead reaches the right edge; null otherwise. */
+/** New visible window start (the playhead itself) once the playhead reaches the right edge; null before that or when the window already ends at the session end. */
 export function getPagedStartUs(
   viewport: TimelineViewport,
   playheadUs: number,
