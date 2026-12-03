@@ -39,7 +39,7 @@ function isSessionInfo(value: unknown): value is SessionInfo {
  * WsSessionFileReader — reads history sessions from a remote GPAC server over WebSocket.
  * Opens its own dedicated WS connection (separate from the live monitoring socket).
  * Delegates all file I/O to HistoryFileReader.js on the server via list_sessions/read_file commands.
- * Same interface as LocalFileSessionFileReader so ChunkLoader works with either.
+ * Read by ChunkLoader through RemoteHistorySource, which adapts it to HistorySource.
  */
 export class WsSessionFileReader {
   private ws: WebSocket | null = null;
@@ -287,7 +287,8 @@ export class WsSessionFileReader {
     return cmd.message as string;
   }
 
-  /** Maps server response command to the matching pending key */
+  /** Pending key for a server response; a legacy read_file error without `file` falls back to
+   *  the oldest pending read_file, which may not be the failed request. */
   private responseKey(data: Record<string, unknown>): string {
     if (data.command !== 'read_file') return data.command as string;
     if (data.status === 'error' && data.file === undefined)

@@ -6,8 +6,10 @@ export class MessageThrottler {
   private pendingCallbacks = new Map<string, NodeJS.Timeout>();
 
   /**
-   * Throttles a callback for a given message type
-   * @param messageType
+   * Throttles a callback per message type: called at once outside the interval, otherwise the
+   * latest call replaces the pending one and runs when the interval ends. An immediate call does
+   * not cancel an already pending one.
+   * @param messageType Key the interval is tracked by
    * @param callback Function to call
    * @param minInterval Minimum interval between calls (ms)
    * @param data Data to pass to the callback

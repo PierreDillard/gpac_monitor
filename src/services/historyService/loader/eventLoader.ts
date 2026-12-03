@@ -28,7 +28,7 @@ function isLogEvent(value: unknown): value is LogEvent {
   return false;
 }
 
-/** Parse JSONL text into HistoryEvent array. */
+/** Parse JSONL text, skipping blank and malformed lines; the shape of each event is not validated. */
 export function parseEventsJsonl(text: string): HistoryEvent[] {
   return parseJsonlLines(text) as HistoryEvent[];
 }

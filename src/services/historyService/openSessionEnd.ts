@@ -1,6 +1,7 @@
 import type { HistoryManifest, HistorySource } from './source/types';
 
-/** Real end of a session killed before close(): last complete event of the unlisted open chunk. */
+/** End of a session killed before close(): manifest endUs, extended to the latest event of the
+ *  unlisted open chunk when there is one and it is readable; undefined without a manifest. */
 export async function readOpenSessionEndUs(
   source: HistorySource,
   segmentDir: string,

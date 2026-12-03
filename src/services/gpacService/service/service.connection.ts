@@ -3,7 +3,8 @@ import { ConnectionStatus } from '../../../types/communication/IgpacCommunicatio
 
 export const connectionMethods = {
   /**
-   * Connect to GPAC server at specified address
+   * Connect to the GPAC server at the given address.
+   * The address is ignored if a connection or a connection attempt is already active.
    */
   async connect(state: GpacServiceState, address: string): Promise<void> {
     return state.connectionManager.connect(address);
@@ -24,8 +25,8 @@ export const connectionMethods = {
   },
 
   /**
-   * Wait for service to be ready
-   * Returns cached promise if already loading
+   * Wait for the service load to complete.
+   * Reuses the current or completed load until a disconnect clears it; a failed load is cleared and rethrown.
    */
   async ready(
     state: Pick<GpacServiceState, 'readyPromise'>,

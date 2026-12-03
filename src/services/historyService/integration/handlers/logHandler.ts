@@ -50,9 +50,10 @@ export function dispatchLogEvents(
   flushLogs();
 }
 
-/** `replace: true` = logLevel is a complete recorded state (snapshot), not a
- *  delta: levelsByTool replaces the current map, clearing stale entries
- *  inherited from the live localStorage config. */
+/** Dispatch a recorded log level string as a log config restore.
+ *  `replace: true` = logLevel is a complete recorded state (snapshot), not a delta:
+ *  levelsByTool replaces the current map, clearing stale per-tool entries inherited from
+ *  the live localStorage config. defaultAllLevel changes only if logLevel has an `all` entry. */
 export function applyLogConfig(
   dispatch: AppDispatch,
   logLevel: string,

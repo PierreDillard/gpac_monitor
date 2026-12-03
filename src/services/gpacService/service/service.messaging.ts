@@ -50,7 +50,8 @@ export const messagingMethods = {
   },
 
   /**
-   * Set notification handlers for connection events
+   * Store the notification handlers (errors, connection status, backend notifications, protocol
+   * version mismatch) and pass them to the connection manager and message handler.
    */
   setNotificationHandlers(
     state: GpacServiceState,

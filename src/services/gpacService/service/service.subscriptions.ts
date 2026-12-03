@@ -14,8 +14,8 @@ export const subscriptionMethods = {
   },
 
   /**
-   * Subscribe to GPAC data updates
-   * Supports SESSION_STATS, FILTER_STATS, CPU_STATS, LOGS
+   * Subscribe to session stats, filter stats, CPU stats or logs; FILTER_STATS requires `filterIdx`.
+   * Returns an unsubscribe function, which is a no-op for LOGS.
    */
   async subscribe(
     state: GpacServiceState,

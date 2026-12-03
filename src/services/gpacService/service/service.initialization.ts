@@ -39,7 +39,6 @@ export const initializationMethods = {
       if (wasLoaded) {
         callbacks.onConnectionStatusChange?.(ConnectionStatus.DISCONNECTED);
       }
-      callbacks.onDisconnect?.();
       handleDisconnect();
     });
   },
@@ -79,16 +78,14 @@ export const initializationMethods = {
   },
 
   /**
-   * Cleanup service resources
-   * Clears filters and subscriptions
+   * Clear all tracked filter subscriptions.
    */
   cleanup(state: GpacServiceState): void {
     state.filterSubscriptionsStore.clear();
   },
 
   /**
-   * Full disconnect cleanup
-   * Cleanup handlers, disconnect websocket, clear store
+   * Clear tracked filter subscriptions and message-handler resources, then close the connection.
    */
   disconnect(state: GpacServiceState): void {
     console.log('[GpacService] Disconnecting service');

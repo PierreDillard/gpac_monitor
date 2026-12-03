@@ -296,7 +296,8 @@ export class BaseMessageHandler {
   }
 
   /**
-   * Cleanup all handlers and timers (called on disconnect)
+   * Clear pending log batches and reset the CPU, session stats, filter stats, log and preview handlers.
+   * Called on disconnect and at session end.
    */
   public cleanup(): void {
     // Clear message batcher

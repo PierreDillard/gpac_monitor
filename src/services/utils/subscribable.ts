@@ -90,10 +90,10 @@ export class Subscribable<D, N = undefined, E extends object = ExtraData> {
   }
 
   /**
-   * Notifies the subscribers with the specified type and extra data.
+   * Schedules a notification of the current data to subscribers, per debounce channel.
    *
-   * @param type - The type of the notification.
-   * @param extraData - Additional data to be included in the notification.
+   * @param type - The type of the notification; without it, subscribers get the data only.
+   * @param extraData - Additional data, recorded only when `type` is given.
    * @remarks Depending on `debounce` option, the notifications will be batched and extraData will follow the same order as the types.
    */
   protected notify(type?: N, extraData?: Partial<E>) {

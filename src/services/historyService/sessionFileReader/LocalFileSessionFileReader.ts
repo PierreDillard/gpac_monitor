@@ -19,8 +19,8 @@ import {
 const padded = (index: number) => String(index).padStart(4, '0');
 
 /**
- * LocalFileSessionFileReader — reads history sessions from a FileList or a dropped
- * folder. Paths are session-relative, the same string WsSessionFileReader sends as
+ * LocalFileSessionFileReader — reads history sessions from selected files (File[]) or a
+ * dropped folder. Paths are session-relative, the same string WsSessionFileReader sends as
  * `file`, so both readers address segmented sessions identically.
  */
 export class LocalFileSessionFileReader {

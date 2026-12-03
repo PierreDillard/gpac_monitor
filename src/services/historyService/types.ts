@@ -130,7 +130,8 @@ export interface HistorySnapshot {
   graph_v: number;
   filters: HistoryFilter[];
   session_metrics?: string | null;
-  /** Log config active at recording start (CLI -logs), absent on older sessions */
+  /** Log config active at recording start (CLI -logs); null if not captured, absent on older
+   *  sessions and on segment snapshots written at rollover. */
   log_config?: string | null;
 }
 

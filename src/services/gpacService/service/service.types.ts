@@ -1,6 +1,5 @@
 import { GpacTransport } from '../../ws/GpacTransport';
 import { ConnectionStatus } from '../../../types/communication/IgpacCommunication';
-import type { IncomingWsMessage } from '../../ws/types';
 import { GpacNotificationHandlers } from '../types';
 import { ConnectionManager } from '../infrastructure/connectionManager';
 import { BaseMessageHandler } from '../infrastructure/messageHandler/baseMessageHandler';
@@ -19,10 +18,7 @@ export interface GpacServiceState {
   readyPromise: Promise<void> | null;
 }
 
-/** Public callbacks for GpacService events */
+/** Optional callbacks that GpacService passes to its initialization helpers. */
 export interface GpacServiceCallbacks {
-  onMessage?: (message: IncomingWsMessage) => void;
-  onError?: (error: Error) => void;
-  onDisconnect?: () => void;
   onConnectionStatusChange?: (status: ConnectionStatus) => void;
 }

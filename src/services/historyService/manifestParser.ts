@@ -155,7 +155,8 @@ function findChunkIndexForTimestamp(
   return matchingChunkIndex;
 }
 
-/** Returns the chunk index for a given timestamp. */
+/** Returns the index of the last event chunk starting at or before timestampUs, clamped to
+ *  [0, chunkCount - 1]; past the last listed chunk, the unlisted open chunk. */
 export function findEventChunkIndex(
   manifest: HistoryManifest,
   timestampUs: number,

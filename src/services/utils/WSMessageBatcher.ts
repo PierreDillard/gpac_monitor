@@ -27,7 +27,7 @@ export class WSMessageBatcher {
   }
 
   /**
-   * Process all pending log messages in a single batch
+   * Send all pending logs to the handler in one batch; without a registered handler they stay queued.
    */
   private flush(): void {
     this.timeoutId = null;

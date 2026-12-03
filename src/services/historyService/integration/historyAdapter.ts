@@ -358,7 +358,8 @@ export class HistoryAdapter {
     dispatchLogEvents(this.dispatch, events);
   }
 
-  /** Dispatch the last N logs before targetUs (used by seek). */
+  /** Seek: clear the log buffer, then restore the latest log config and the last
+   *  MAX_LOGS_ON_SEEK entries at or before targetUs. logEvents must be sorted by ts_us. */
   hydrateLogsForSeek(logEvents: LogEvent[], targetUs: number): void {
     this.dispatch(clearLogs());
     const allEntries: GpacLogEntry[] = [];

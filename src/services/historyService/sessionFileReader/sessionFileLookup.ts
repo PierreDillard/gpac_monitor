@@ -1,11 +1,12 @@
 /**
- * Resolves a session-relative path to a File, either from a FileList
- *  lazily from a dropped directory entry.
+ * Resolves a session-relative path to a File, either from selected files (File[])
+ * or lazily from a dropped directory entry.
  */
 export interface SessionFileLookup {
   sessionIds(): Promise<string[]>;
   file(sessionId: string, path: string): Promise<File | undefined>;
-  /** True when `path` exists in the session, as a file or a directory. */
+  /** True when `path` exists in the session, as a file or a directory; with selected files,
+   *  a directory is found only if it contains at least one file. */
   has(sessionId: string, path: string): Promise<boolean>;
 }
 

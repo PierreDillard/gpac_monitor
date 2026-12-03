@@ -2,7 +2,8 @@ import { GpacServiceState } from './service.types';
 
 export const filterMethods = {
   /**
-   * Update filter argument value
+   * Send an `update_arg` request for a filter argument; resolves once sent, not when GPAC applies it.
+   * Rejects if the service is not loaded or the request cannot be sent.
    */
   async updateFilterArg(
     state: GpacServiceState,
