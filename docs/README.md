@@ -13,8 +13,17 @@ usage, see the [project README](../README.md).
 - [History recording and replay](architecture/history-replay.md) — how the server records a
   session on disk, the on-disk format, and how the History tab loads, plays and seeks it.
 
+## How-to
+
+- [Run and add tests](how-to/testing.md) — unit tests with Vitest and backend integration tests
+  against a real GPAC: how to run them and where to add a new one.
+- [Generate and update the API reference](how-to/api-reference.md) — build and browse the front-end
+  API reference, and keep its comments true when the code changes.
+
 ## Reference
 
 - [WebSocket protocol](reference/websocket-protocol.md) — every message between the GPAC-side
   server and the browser: requests, responses and binary preview frames, with the
   file that sends and the file that receives each one.
+- [CI and branches](reference/ci.md) — what each GitHub Actions workflow runs, the branch rules of
+  the public repository, and the path a commit takes to a release.
