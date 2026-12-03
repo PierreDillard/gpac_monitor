@@ -1,6 +1,6 @@
 import { MessageFormatter } from './formatters/messageFormatters';
 import WsParserWorker from './workers/wsParserWorker?worker&inline';
-import { GpacTransport, TransportMessageHandler } from './GpacTransport';
+import { GpacTransport, TransportMessageHandler } from '../gpacService/GpacTransport';
 
 interface WorkerResponse {
   id: number;

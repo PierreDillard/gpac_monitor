@@ -1,5 +1,4 @@
 import { GpacServiceState } from './service.types';
-import { ConnectionStatus } from '../../../types/communication/IgpacCommunication';
 
 export const connectionMethods = {
   /**
@@ -43,12 +42,5 @@ export const connectionMethods = {
       );
     }
     return state.readyPromise;
-  },
-
-  /**
-   * Returns the status stored by the core service
-   */
-  getStatus(state: GpacServiceState): ConnectionStatus {
-    return state.coreService.getStatus();
   },
 };

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ConnectionManager } from '../connectionManager';
-import { GpacTransport } from '../../../ws/GpacTransport';
+import { GpacTransport } from '../../GpacTransport';
 import { store } from '@/shared/store';
 import { setError } from '@/shared/store/slices/graphSlice';
 

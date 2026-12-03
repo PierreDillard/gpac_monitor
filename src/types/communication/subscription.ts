@@ -8,7 +8,5 @@ export enum SubscriptionType {
 export interface SubscriptionConfig {
   type: SubscriptionType;
   filterIdx?: number;
-  filterName?: string;
-  argumentName?: string;
   logLevel?: string;
 }

@@ -1,14 +1,8 @@
 
 
 import { WebSocketBase } from '../ws/WebSocketBase';
-import { GpacTransport } from '../ws/GpacTransport';
-import {
-  IGpacCommunication,
-  GpacMessage,
-  ConnectionStatus,
-} from '../../types/communication/IgpacCommunication';
-import { IGpacMessageHandler } from '../../types/communication/IGpacMessageHandler';
-import type { IncomingWsMessage } from '../ws/types';
+import { GpacTransport } from './GpacTransport';
+import { GpacMessage, ConnectionStatus } from '../../types/communication/shared';
 import { GpacNotificationHandlers } from './types';
 import { ConnectionManager } from './infrastructure/connectionManager';
 import { BaseMessageHandler } from './infrastructure/messageHandler/baseMessageHandler';
@@ -16,7 +10,6 @@ import type {
   PreviewEntry,
   PreviewSource,
 } from './infrastructure/messageHandler/preview/previewHandler';
-import { GpacCoreService } from './core/gpacCore';
 import { createStoreCallbacks } from './liveAdapter/storeIntegration';
 import { SubscriptionConfig } from '@/types/communication/subscription';
 import { FilterSubscriptionsStore } from './monitored-filter/FilterSubscriptionStore';
@@ -32,7 +25,7 @@ import { messagingMethods } from './service/service.messaging';
 import { filterMethods } from './service/service.filters';
 import { subscriptionMethods } from './service/service.subscriptions';
 
-export class GpacService implements IGpacCommunication {
+export class GpacService {
   // ============================================================================
   // SINGLETON
   // ============================================================================
@@ -54,7 +47,6 @@ export class GpacService implements IGpacCommunication {
   // ============================================================================
   private constructor(transport: GpacTransport = new WebSocketBase()) {
     const ws = transport;
-    const coreService = new GpacCoreService();
     const connectionManager = new ConnectionManager(ws);
     const filterSubscriptionsStore = new FilterSubscriptionsStore();
 
@@ -71,14 +63,10 @@ export class GpacService implements IGpacCommunication {
       {},
       storeCallbacks,
       dependencies,
-      (message: IncomingWsMessage) => {
-        coreService.notifyHandlers(message);
-      },
     );
 
     this.state = {
       ws,
-      coreService,
       connectionManager,
       messageHandler,
       notificationHandlers: {},
@@ -133,10 +121,6 @@ export class GpacService implements IGpacCommunication {
     );
   }
 
-  public getStatus(): ConnectionStatus {
-    return connectionMethods.getStatus(this.state);
-  }
-
   // ============================================================================
   // MESSAGE HANDLING
   // ============================================================================
@@ -146,14 +130,6 @@ export class GpacService implements IGpacCommunication {
 
   public sendMessage(message: GpacMessage): void {
     messagingMethods.sendMessage(this.state, message);
-  }
-
-  public registerHandler(handler: IGpacMessageHandler): () => void {
-    return messagingMethods.registerHandler(this.state, handler);
-  }
-
-  public unregisterHandler(handler: IGpacMessageHandler): void {
-    messagingMethods.unregisterHandler(this.state, handler);
   }
 
   public setNotificationHandlers(handlers: GpacNotificationHandlers): void {

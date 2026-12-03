@@ -1,4 +1,4 @@
-import { GpacTransport } from '../../../ws/GpacTransport';
+import { GpacTransport } from '../../GpacTransport';
 import { GpacNotificationHandlers } from '../../types';
 import { SessionStatsHandler } from './sessionStatsHandler';
 import { FilterStatsHandler } from './filterStatsHandler';
@@ -40,7 +40,6 @@ export class BaseMessageHandler {
     private notificationHandlers: GpacNotificationHandlers,
     private callbacks: MessageHandlerCallbacks,
     private dependencies: MessageHandlerDependencies,
-    private onMessage?: (message: IncomingWsMessage) => void,
   ) {
     // Initialize message batcher (RAF-based batching for logs only)
     this.messageBatcher = new WSMessageBatcher();
@@ -191,8 +190,6 @@ export class BaseMessageHandler {
         break;
       }
     }
-
-    this.onMessage?.(data);
   }
 
   private handleFiltersMessage(data: FiltersMessage): void {

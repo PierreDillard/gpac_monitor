@@ -1,4 +1,4 @@
-import { GpacTransport } from '../../ws/GpacTransport';
+import { GpacTransport } from '../GpacTransport';
 import { store } from '@/shared/store';
 import { setLoading, setError } from '@/shared/store/slices/graphSlice';
 import { GpacNotificationHandlers } from '../types';

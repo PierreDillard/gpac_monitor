@@ -1,5 +1,5 @@
 import { GpacServiceState, GpacServiceCallbacks } from './service.types';
-import { ConnectionStatus } from '../../../types/communication/IgpacCommunication';
+import { ConnectionStatus } from '../../../types/communication/shared';
 import type { GpacMessage } from '@/types/communication/shared';
 import { PVWC_MAGIC } from '@/services/ws/types';
 

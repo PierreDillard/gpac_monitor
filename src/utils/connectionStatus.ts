@@ -8,7 +8,6 @@ export const getConnectionStatusClass = (status?: ConnectionStatus): string => {
     case ConnectionStatus.CONNECTED:
       return 'bg-emerald-600';
     case ConnectionStatus.CONNECTING:
-    case ConnectionStatus.RECONNECTING:
       return 'bg-amber-600';
     case ConnectionStatus.ERROR:
     case ConnectionStatus.DISCONNECTED:

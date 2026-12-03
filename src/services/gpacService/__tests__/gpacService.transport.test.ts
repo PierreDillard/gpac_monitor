@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { GpacService } from '../gpacService';
-import { GpacTransport } from '../../ws/GpacTransport';
+import { GpacTransport } from '../GpacTransport';
 
 function createFakeTransport(): GpacTransport {
   return {

@@ -1,6 +1,5 @@
 import { GpacServiceState } from './service.types';
-import { GpacMessage } from '../../../types/communication/IgpacCommunication';
-import { IGpacMessageHandler } from '../../../types/communication/IGpacMessageHandler';
+import { GpacMessage } from '../../../types/communication/shared';
 import { GpacNotificationHandlers } from '../types';
 
 export const messagingMethods = {
@@ -26,27 +25,6 @@ export const messagingMethods = {
     };
     const jsonString = JSON.stringify(formattedMessage);
     state.ws.send(jsonString);
-  },
-
-  /**
-   * Register custom message handler
-   * Returns unregister function
-   */
-  registerHandler(
-    state: GpacServiceState,
-    handler: IGpacMessageHandler,
-  ): () => void {
-    return state.coreService.registerHandler(handler);
-  },
-
-  /**
-   * Unregister custom message handler
-   */
-  unregisterHandler(
-    state: GpacServiceState,
-    handler: IGpacMessageHandler,
-  ): void {
-    state.coreService.unregisterHandler(handler);
   },
 
   /**

@@ -41,31 +41,5 @@ export enum ConnectionStatus {
   DISCONNECTED = 'DISCONNECTED',
   CONNECTING = 'CONNECTING',
   CONNECTED = 'CONNECTED',
-  RECONNECTING = 'RECONNECTING',
   ERROR = 'ERROR',
-}
-
-/**
- * Event types for connection lifecycle management.
- */
-export enum ConnectionEventType {
-  CONNECT = 'connect',
-  DISCONNECT = 'disconnect',
-  MESSAGE = 'message',
-  ERROR = 'error',
-  STATUS_CHANGE = 'status_change',
-}
-
-/**
- * Custom error class for GPAC communication failures.
- */
-export class GpacCommunicationError extends Error {
-  constructor(
-    message: string,
-    public readonly code?: string,
-    public readonly originalError?: Error,
-  ) {
-    super(message);
-    this.name = 'GpacCommunicationError';
-  }
 }
