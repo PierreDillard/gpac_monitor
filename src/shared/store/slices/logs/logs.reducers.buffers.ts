@@ -27,7 +27,12 @@ export const buffersReducers = {
     }
   },
 
-  /** Distribute and append logs to appropriate tool buffers based on log.tool property */
+  /**
+   * Appends each log to its `log.tool` buffer and updates alert counters: errors and warnings
+   * per filter (caller), errors, warnings and info per thread (`t:<id>`). Then trims each
+   * modified buffer to `maxEntriesPerTool` and decrements the counters of removed logs.
+   */
+
   appendLogsForAllTools: (
     state: LogsState,
     action: PayloadAction<GpacLogEntry[]>,

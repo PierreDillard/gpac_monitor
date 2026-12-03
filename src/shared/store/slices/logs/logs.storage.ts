@@ -15,7 +15,7 @@ const createEmptyBuffers = (): Record<GpacLogTool, GpacLogEntry[]> => {
   return buffers;
 };
 
-/** Initialize state from localStorage */
+/** Builds the initial logs state: the four saved preferences from localStorage (defaults if missing or unreadable), everything else at its default. */
 export const getInitialLogsState = (): LogsState => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);

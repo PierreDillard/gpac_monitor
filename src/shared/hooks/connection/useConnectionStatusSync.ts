@@ -6,8 +6,7 @@ import { updateConnectionStatus } from '@/shared/store/slices/connectionsSlice';
 import { ConnectionStatus } from '@/types/communication/shared';
 
 /**
- * Syncs gpacService connection status with Redux store
- * Only triggers re-renders for the active connection
+ * Writes each gpacService connection status change to the active connection in the Redux store.
  */
 export const useConnectionStatusSync = () => {
   const dispatch = useAppDispatch();

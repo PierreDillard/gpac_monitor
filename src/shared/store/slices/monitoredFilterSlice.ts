@@ -64,42 +64,6 @@ const monitoredFilterSlice = createSlice({
   name: 'monitoredFilter',
   initialState,
   reducers: {
-    /**
-     * Add network data point (outband or inband)
-     */
-    addNetworkDataPoint: (
-      state,
-      action: PayloadAction<{
-        filterId: string;
-        type: 'outband' | 'inband';
-        point: ChartDataPoint;
-      }>,
-    ) => {
-      const { filterId, type, point } = action.payload;
-
-      if (!state.dataByFilter[filterId]) {
-        state.dataByFilter[filterId] = {};
-      }
-      const data = state.dataByFilter[filterId];
-
-      if (!data.network) {
-        data.network = {
-          outband: [],
-          inband: [],
-        };
-      }
-
-      const dataArray = data.network[type];
-
-      // Add new point
-      dataArray.push(point);
-
-      // Maintain sliding window - keep only last maxPoints
-      if (dataArray.length > state.maxPoints) {
-        dataArray.shift();
-      }
-    },
-
     addCombinedNetworkPoint: (
       state,
       action: PayloadAction<{
@@ -132,7 +96,7 @@ const monitoredFilterSlice = createSlice({
       state.dataByFilter = {};
     },
 
-    /** Bulk-add network data (used by seek flush). */
+    /** Appends outband, inband and lastTaskTime points per filter (seek flush), trimming each series to `maxPoints`. */
     bulkAddNetworkData: (
       state,
       action: PayloadAction<
@@ -312,13 +276,6 @@ const monitoredFilterSlice = createSlice({
       }
       delete state.selectedStatusMetricByFilter[action.payload];
     },
-
-    /**
-     * Set max points for sliding window
-     */
-    setMaxPoints: (state, action: PayloadAction<number>) => {
-      state.maxPoints = action.payload;
-    },
   },
   extraReducers: (builder) => {
     builder.addCase(filtersUpdated, (state, action) => {
@@ -334,11 +291,9 @@ const monitoredFilterSlice = createSlice({
 });
 
 export const {
-  addNetworkDataPoint,
   bulkAddNetworkData,
   addCombinedNetworkPoint,
   resetAllData,
-  setMaxPoints,
   toggleSelectedPid,
   clearSelectedPids,
   clearSelectedPidsByFilter,

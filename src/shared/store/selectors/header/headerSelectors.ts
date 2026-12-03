@@ -79,8 +79,8 @@ export const selectLogCounts = createSelector(
 );
 
 /**
- * Get all filter alerts (warnings/errors per filter)
- * Used by dashboard to tag filters with problems
+ * Returns the log alert counters (errors, warnings, info), keyed by filter index
+ * or by thread (`t:<thread_id>`).
  */
 export const selectAllFilterAlerts = createSelector(
   [selectLogsState],

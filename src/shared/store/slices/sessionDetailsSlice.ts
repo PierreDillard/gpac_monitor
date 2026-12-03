@@ -45,7 +45,7 @@ const sessionDetailsSlice = createSlice({
       if (commandLine !== undefined) state.commandLine = commandLine;
       if (systemStats !== undefined) state.systemStats = systemStats;
     },
-    /** Bulk-push CPU stats (used by seek flush). */
+    /** Appends CPU samples to the bounded history (seek flush) and sets the current CPU stats to the last one, if any. */
     bulkAddSystemStats(state, action: PayloadAction<CPUStats[]>) {
       state.systemStatsHistory.push(...action.payload);
       trimSystemStatsHistory(state.systemStatsHistory);

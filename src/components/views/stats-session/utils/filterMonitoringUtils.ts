@@ -26,7 +26,7 @@ export const isFilterMonitored = (
   return monitoredFilters.has(filterIdx);
 };
 
-/** Extract filterIdx from activeTab (e.g., "filter-0" → 0, "main" → null) */
+/** Parses the decimal prefix after `filter-` ("filter-0" → 0); returns null for other tab IDs, NaN if parsing fails. */
 export const getFilterIdxFromTab = (activeTab: string): number | null => {
   return activeTab.startsWith('filter-')
     ? parseInt(activeTab.replace('filter-', ''), 10)

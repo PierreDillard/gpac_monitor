@@ -2,7 +2,7 @@ import { EnrichedFilterOverview } from '@/types/domain/gpac/model';
 import { ViewMode } from '@/shared/store/slices/widgetsSlice';
 
 /**
- * Get all monitored filters (inline + detached)
+ * Returns the monitored filters (inline and detached), keyed by filter index.
  */
 export const getAllMonitoredFilters = (
   viewModes: Record<number, ViewMode>,

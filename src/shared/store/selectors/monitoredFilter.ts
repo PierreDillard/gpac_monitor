@@ -11,8 +11,8 @@ export const selectMonitoredFilterState = (state: RootState) =>
   state.monitoredFilter;
 
 /**
- * Select network chart data for a specific filter
- * Returns {outband: [], inband: []} or undefined if filter has no data
+ * Returns the filter's outband and inband network series (either may be empty),
+ * or undefined until a first network point is stored for that filter.
  */
 export const selectFilterNetworkChartData = createSelector(
   [

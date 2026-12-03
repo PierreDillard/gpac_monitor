@@ -3,7 +3,6 @@ import { initialState } from './logs.initialState';
 import { configReducers } from './logs.reducers.config';
 import { buffersReducers } from './logs.reducers.buffers';
 import { uiReducers } from './logs.reducers.ui';
-import { alertsReducers } from './logs.reducers.alerts';
 import { filtersUpdated } from '@/shared/store/actions/globalActions';
 
 // Re-export types for backward compatibility
@@ -21,7 +20,6 @@ const logsSlice = createSlice({
     ...configReducers,
     ...buffersReducers,
     ...uiReducers,
-    ...alertsReducers,
   },
   extraReducers: (builder) => {
     builder.addCase(filtersUpdated, (state, action) => {
@@ -53,8 +51,6 @@ export const {
   setUIFilter,
   clearUIFilter,
   toggleTimestampMode,
-  clearAllAlerts,
-  clearFilterAlerts,
 } = logsSlice.actions;
 
 export default logsSlice.reducer;

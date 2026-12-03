@@ -1,7 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../index';
 import { GpacConnectionConfig } from '@/types/connection';
-import { ConnectionStatus } from '@/types/communication/shared';
 
 /** Select connections slice */
 const selectConnectionsSlice = (state: RootState) => state.connections;
@@ -28,19 +27,3 @@ export const selectActiveConnection = (
   if (!activeId) return null;
   return selectConnectionsById(state)[activeId] || null;
 };
-
-/** Select connection by ID */
-export const selectConnectionById = (id: string) => (state: RootState) =>
-  selectConnectionsById(state)[id] || null;
-
-/** Check if has active connection */
-export const selectHasActiveConnection = (state: RootState): boolean =>
-  selectActiveConnectionId(state) !== null;
-
-/** True when active connection status is CONNECTED */
-export const selectIsGpacConnected = (state: RootState): boolean =>
-  selectActiveConnection(state)?.status === ConnectionStatus.CONNECTED;
-
-/** Count total connections */
-export const selectConnectionsCount = (state: RootState): number =>
-  Object.keys(selectConnectionsById(state)).length;

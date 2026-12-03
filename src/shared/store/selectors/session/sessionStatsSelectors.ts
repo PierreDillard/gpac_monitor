@@ -38,11 +38,9 @@ export const selectLastUpdateUs = (state: RootState): number | null =>
   state.sessionStats.lastUpdateUs;
 
 /**
- * A filter is stalled if it's not EOS and shows no activity.
- * Activity is detected through ANY of these metrics:
- * - Timestamp progression (last_ts_sent)
- * - Packet activity (pck_sent OR pck_done)
- * - Bytes activity (bytes_sent OR bytes_done)
+ * Flags a filter as stalled when none of `last_ts_sent`, `pck_sent`/`pck_done` or
+ * `bytes_sent`/`bytes_done` changed since the previous session stats snapshot.
+ * Never stalled without a previous snapshot, or at EOS (`is_eos` or `EOS` in its status).
  */
 export const selectStalledFilters = createSelector(
   [selectSessionStats, selectPreviousSessionStats],

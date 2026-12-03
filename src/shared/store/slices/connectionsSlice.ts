@@ -147,7 +147,7 @@ export const {
 
 export default connectionsSlice.reducer;
 
-/** Listener middleware for localStorage persistence */
+/** Listener middleware: persists connections and the active ID to localStorage; `connectionsReloadListener` also reloads the page when the active address changes. */
 export const connectionsListenerMiddleware = createListenerMiddleware();
 
 connectionsListenerMiddleware.startListening({

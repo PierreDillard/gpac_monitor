@@ -17,7 +17,7 @@ export const configReducers = {
     state.levelsByTool[tool] = level;
   },
 
-  /** Set the default level for 'all' tool (fallback) */
+  /** Sets the default log level for all tools and clears every per-tool level. */
   setDefaultAllLevel: (
     state: LogsState,
     action: PayloadAction<GpacLogLevel>,
@@ -49,7 +49,7 @@ export const configReducers = {
     state.visibleToolsFilter = [];
   },
 
-  /** Select all configured tools in visible filter */
+  /** Replaces the visible-tools selection with the supplied tools. */
   selectAllToolsInFilter: (
     state: LogsState,
     action: PayloadAction<GpacLogTool[]>,

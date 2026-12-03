@@ -1,21 +1,9 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../index';
-import {
-  ArgumentUpdate,
-  FilterArgumentState,
-} from '@/shared/store/slices/filterArgumentSlice';
+import { ArgumentUpdate } from '@/shared/store/slices/filterArgumentSlice';
 import type { GpacArgument } from '@/types/domain/gpac/gpac_args';
 
-export const selectArgumentUpdate = (
-  state: { filterArgument: FilterArgumentState },
-  filterId: string,
-  name: string,
-) => {
-  const key = `${filterId}_${name}`;
-  return state.filterArgument.updates[key];
-};
-
-/** Memoized selector for filter argument updates by filter */
+/** Creates a memoized selector returning the updates of the given GPAC arguments of a filter, keyed by argument name. */
 export const makeSelectArgumentUpdatesForFilter = () =>
   createSelector(
     [

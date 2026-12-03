@@ -16,19 +16,19 @@ export const uiReducers = {
     state.highlightedLogId = action.payload;
   },
 
-  /** Set UI-only filter for log levels and filter keys (doesn't affect backend config) */
+  /** Sets the display-only filter (levels, filter keys; no backend change) and switches the view to global-filter mode. */
   setUIFilter: (state: LogsState, action: PayloadAction<LogsUIFilter>) => {
     state.uiFilter = action.payload;
     state.viewMode = 'globalFilter'; // Switch to global filter mode
   },
 
-  /** Clear UI-only filter (show all logs according to config) */
+  /** Clears the display-only filter and returns the view to per-tool mode. */
   clearUIFilter: (state: LogsState) => {
     state.uiFilter = null;
     state.viewMode = 'perTool'; // Return to per-tool mode
   },
 
-  /** Toggle timestamp mode between relative (sys.clock_us) and absolute (Date.now) */
+  /** Toggles between relative and absolute timestamps; entries without an absolute timestamp stay relative. */
   toggleTimestampMode: (state: LogsState) => {
     state.timestampMode =
       state.timestampMode === 'relative' ? 'absolute' : 'relative';

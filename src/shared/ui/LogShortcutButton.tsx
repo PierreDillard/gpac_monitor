@@ -11,8 +11,8 @@ type LogShortcutButtonProps = {
 };
 
 /**
- * Reusable button for log shortcuts (errors, warnings, info, or filter-specific logs).
- * Handles disabled state based on count and displays icon + count.
+ * Log shortcut button showing an icon and an optional count. Disabled when `disabled`
+ * is true or, if `disabled` is not given, when `count` is zero or less.
  */
 export const LogShortcutButton = memo<LogShortcutButtonProps>(
   ({ icon: Icon, title, count, colorClass, disabled, onClick }) => {

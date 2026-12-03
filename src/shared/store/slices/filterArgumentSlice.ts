@@ -53,7 +53,7 @@ export const filterArgumentSlice = createSlice({
     clearFilterArgs: (state) => {
       state.argsByFilter = {};
     },
-    /** Apply a single arg value change from replay (filter_args_update event) */
+    /** Applies a replayed `filter_args_update` value to an already cached argument; no-op if the filter's args are not cached, warns if the argument is missing. */
     applyArgUpdate: (
       state,
       action: PayloadAction<{
@@ -155,7 +155,6 @@ export const updateFilterArgument = createAsyncThunk<
 );
 
 export {
-  selectArgumentUpdate,
   makeSelectArgumentUpdatesForFilter,
 } from '@/shared/store/selectors/gpacArgs/filterArgumentSelectors';
 

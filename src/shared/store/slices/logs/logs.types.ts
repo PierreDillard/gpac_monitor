@@ -17,7 +17,7 @@ export type LogsUIFilter = {
   filterKeys?: string[]; // caller (e.g., "12") or thread_id (e.g., "t:42")
 };
 
-/** Alert counters for a filter */
+/** Alert counters for a filter or a thread (`t:<thread_id>`). */
 export interface FilterAlerts {
   warnings: number;
   errors: number;

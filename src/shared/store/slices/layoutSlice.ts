@@ -23,7 +23,7 @@ const layoutSlice = createSlice({
   name: 'layout',
   initialState,
   reducers: {
-    /** Open sidebar with specific content */
+    /** Sets the sidebar content and opens the sidebar when the content is not null. */
     setSidebarContent: (state, action: PayloadAction<SidebarContentType>) => {
       state.sidebarContent = action.payload;
       if (action.payload !== null) {
@@ -36,7 +36,7 @@ const layoutSlice = createSlice({
       state.isSidebarOpen = !state.isSidebarOpen;
     },
 
-    /** Close the sidebar */
+    /** Hides the sidebar and clears its content. */
     closeSidebar: (state) => {
       state.sidebarContent = null;
       state.isSidebarOpen = false;

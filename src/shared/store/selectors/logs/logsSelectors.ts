@@ -54,7 +54,7 @@ export const selectTimestampMode = createSelector(
   (logsState) => logsState.timestampMode,
 );
 
-/** Check if the logs WebSocket subscription is active */
+/** True once `subscribe_logs` has been sent (no server acknowledgement); reset when the log handler is cleaned up. */
 export const selectIsSubscribed = createSelector(
   [selectLogsState],
   (logsState) => logsState.isSubscribed,
