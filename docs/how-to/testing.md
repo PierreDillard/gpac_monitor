@@ -10,11 +10,11 @@ for when CI runs these tests, see [CI and branches](../reference/ci.md).
 A unit test file is named `*.test.*` (`.ts`, `.tsx` or `.js`): Vitest runs every file with this
 name, under `src/` and `server/` alike.
 
-| Kind | Where | Runs with | Needs GPAC | CI workflow |
-|---|---|---|---|---|
-| Front-end unit tests | `src/`, mostly in `__tests__/` folders | Vitest | No | `unit tests` |
-| Server unit tests | `server/`, next to the file they test | Vitest | No, GPAC modules are stubbed | `unit tests` |
-| Backend integration tests | `server/tests/integration/*.mjs` | Node | Yes, in Docker | `backend integration` |
+| Kind                      | Where                                  | Runs with | Needs GPAC                   | CI workflow           |
+| ------------------------- | -------------------------------------- | --------- | ---------------------------- | --------------------- |
+| Front-end unit tests      | `src/`, mostly in `__tests__/` folders | Vitest    | No                           | `unit tests`          |
+| Server unit tests         | `server/`, next to the file they test  | Vitest    | No, GPAC modules are stubbed | `unit tests`          |
+| Backend integration tests | `server/tests/integration/*.mjs`       | Node      | Yes, in Docker               | `backend integration` |
 
 ### Server unit test or integration test?
 
@@ -35,6 +35,8 @@ an integration test: a stub only returns what the test author believed GPAC retu
 ## Prerequisites
 
 - Project dependencies installed with `pnpm install`, as in the [Quick Start](../../README.md#quick-start).
+- Node 20 or 22, the versions the CI runs. On Node 26, `window.localStorage` is `undefined` in the
+  test environment and the tests that use it fail.
 - For the integration tests only: [Docker](https://docs.docker.com/get-docker/) and
   [act](https://github.com/nektos/act), which runs a GitHub Actions job on your machine.
 
@@ -94,11 +96,11 @@ debug logs and waits for a `log_batch` that contains one.
 
 CI starts three GPAC sessions, each on its own port, from the bundled server:
 
-| Port | GPAC session | Scenarios |
-|---|---|---|
-| `6390` | test source (`avgen`), real-time | `monitorConfig`, `getAllFilters`, `sessionCpuStats`, `filterStats`, `logs`, `clientIsolation` |
-| `6391` | same, with history recording (`-rmt-log`) | `historyRecording` |
-| `6392` | test source encoded in H.264 | `preview` |
+| Port   | GPAC session                              | Scenarios                                                                                     |
+| ------ | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `6390` | test source (`avgen`), real-time          | `monitorConfig`, `getAllFilters`, `sessionCpuStats`, `filterStats`, `logs`, `clientIsolation` |
+| `6391` | same, with history recording (`-rmt-log`) | `historyRecording`                                                                            |
+| `6392` | test source encoded in H.264              | `preview`                                                                                     |
 
 The GPAC image is `gpac/ubuntu:latest`, built from the GPAC development branch. A change in GPAC
 can therefore make a scenario fail without any change in this repository: read the
