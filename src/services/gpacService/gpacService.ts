@@ -1,8 +1,9 @@
-
-
 import { WebSocketBase } from '../ws/WebSocketBase';
 import { GpacTransport } from './GpacTransport';
-import { GpacMessage, ConnectionStatus } from '../../types/communication/shared';
+import {
+  GpacMessage,
+  ConnectionStatus,
+} from '../../types/communication/shared';
 import { GpacNotificationHandlers } from './types';
 import { ConnectionManager } from './infrastructure/connectionManager';
 import { BaseMessageHandler } from './infrastructure/messageHandler/baseMessageHandler';
@@ -47,10 +48,9 @@ export class GpacService {
   // ============================================================================
   private constructor(transport: GpacTransport = new WebSocketBase()) {
     const ws = transport;
-    const connectionManager = new ConnectionManager(ws);
-    const filterSubscriptionsStore = new FilterSubscriptionsStore();
-
     const storeCallbacks = createStoreCallbacks();
+    const connectionManager = new ConnectionManager(ws, storeCallbacks);
+    const filterSubscriptionsStore = new FilterSubscriptionsStore();
 
     const dependencies = {
       isConnected: () => this.isConnected(),

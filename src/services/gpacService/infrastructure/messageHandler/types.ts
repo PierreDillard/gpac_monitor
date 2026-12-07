@@ -33,6 +33,7 @@ export interface SessionStatsUpdate {
 export interface MessageHandlerCallbacks {
   onUpdateGraphData: (data: GraphFilterData[]) => void;
   onSetLoading: (loading: boolean) => void;
+  onSetError: (error: string | null) => void;
   onUpdateSessionStats: (stats: SessionStatsUpdate) => void;
   onCpuStats: (stats: CPUStats) => void;
   onUpdateCommandLine: (commandLine: string | null) => void;

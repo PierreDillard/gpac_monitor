@@ -1,6 +1,7 @@
 import { store } from '@/shared/store';
 import {
   setLoading,
+  setError,
   markPidReconfigured,
   markArgUpdated,
 } from '@/shared/store/slices/graphSlice';
@@ -58,6 +59,7 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
       store.dispatch(filtersUpdated(data));
     },
     onSetLoading: (loading) => store.dispatch(setLoading(loading)),
+    onSetError: (error) => store.dispatch(setError(error)),
     onUpdateSessionStats: (payload) => {
       const prevTsUs = selectLastUpdateUs(store.getState());
       store.dispatch(updateSessionStats(payload));

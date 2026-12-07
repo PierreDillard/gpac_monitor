@@ -1,7 +1,6 @@
 import { GpacTransport } from '../GpacTransport';
-import { store } from '@/shared/store';
-import { setLoading, setError } from '@/shared/store/slices/graphSlice';
 import { GpacNotificationHandlers } from '../types';
+import { MessageHandlerCallbacks } from './messageHandler/types';
 
 export class ConnectionManager {
   private reconnectTimeout: NodeJS.Timeout | null = null;
@@ -11,7 +10,13 @@ export class ConnectionManager {
   private endOfSession: boolean = false;
   private wasConnected: boolean = false;
 
-  constructor(private ws: GpacTransport) {}
+  constructor(
+    private ws: GpacTransport,
+    private storeCallbacks: Pick<
+      MessageHandlerCallbacks,
+      'onSetLoading' | 'onSetError'
+    >,
+  ) {}
 
   public setNotificationHandlers(handlers: GpacNotificationHandlers): void {
     this.notificationHandlers = handlers;
@@ -38,7 +43,7 @@ export class ConnectionManager {
 
     this.address = targetAddress;
     this.endOfSession = false; // Reset flag for new connection
-    store.dispatch(setLoading(true));
+    this.storeCallbacks.onSetLoading(true);
     this.connectAttempt = this.ws.connect(targetAddress);
 
     try {
@@ -47,7 +52,7 @@ export class ConnectionManager {
       this.onConnectionSuccess();
     } catch (error) {
       this.connectAttempt = null;
-      store.dispatch(setLoading(false));
+      this.storeCallbacks.onSetLoading(false);
       throw error;
     }
   }
@@ -69,9 +74,9 @@ export class ConnectionManager {
 
     // Only show error if it's NOT a normal end of session
     if (this.wasConnected && !this.endOfSession) {
-      store.dispatch(setError('Connection to GPAC server lost'));
+      this.storeCallbacks.onSetError('Connection to GPAC server lost');
     } else {
-      store.dispatch(setError(null));
+      this.storeCallbacks.onSetError(null);
     }
 
     // Reset flag for next connection
@@ -82,7 +87,7 @@ export class ConnectionManager {
   private onConnectionSuccess(): void {
     this.connectAttempt = null;
     this.wasConnected = true;
-    store.dispatch(setError(null));
+    this.storeCallbacks.onSetError(null);
   }
 
   /** Clears the pending connection attempt; no automatic reconnection exists */
