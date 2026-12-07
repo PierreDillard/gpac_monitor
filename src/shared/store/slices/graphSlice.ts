@@ -94,7 +94,6 @@ const graphSlice = createSlice({
       state.filters = [];
       state.nodes = [];
       state.edges = [];
-      state.selectedNodeId = null;
       state.error = null;
       state.isLoading = false;
       state.pendingFilterOpen = null;
