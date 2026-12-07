@@ -8,7 +8,7 @@ import {
   EdgeMouseHandler,
 } from '@xyflow/react';
 import { useAppDispatch, useAppSelector, useToast } from '@/shared/hooks/index';
-import { selectFilterViewModes } from '@/shared/store/selectors/widgets/widgetsSelectors';
+import { selectSelectedNodeId } from '@/shared/store/selectors/graph/graphSelectors';
 import {
   setSelectedNode,
   requestFilterOpen,
@@ -44,11 +44,11 @@ const useGraphMonitor = () => {
   const [localEdges, setLocalEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
   const { nodes, edges, isLoading, error } = useGraphState(nodesRef, edgesRef);
-  const filterViewModes = useAppSelector(selectFilterViewModes);
+  const selectedNodeId = useAppSelector(selectSelectedNodeId);
 
   const subscribedSet = useMemo(
-    () => new Set(Object.keys(filterViewModes).map(Number)),
-    [filterViewModes],
+    () => new Set(selectedNodeId === null ? [] : [Number(selectedNodeId)]),
+    [selectedNodeId],
   );
 
   const { autoLayout } = useGraphLayout({
