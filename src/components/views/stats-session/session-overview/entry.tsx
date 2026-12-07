@@ -96,6 +96,14 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
     );
 
     useEffect(() => {
+      if (isDetached) return;
+      dispatch(clearSelectedNode());
+      return () => {
+        dispatch(clearSelectedNode());
+      };
+    }, [isDetached, dispatch]);
+
+    useEffect(() => {
       if (pendingFilterOpen) {
         handleCardClick(pendingFilterOpen.filterIdx);
         dispatch(clearPendingFilterOpen());
@@ -109,13 +117,6 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
         handleTabChange('main');
       }
     }, [activeTab, inlineFilterMap, handleTabChange]);
-
-    useEffect(() => {
-      if (isDetached) return;
-      return () => {
-        dispatch(clearSelectedNode());
-      };
-    }, [isDetached, dispatch]);
 
     // Auto-scroll to bottom when widget is detached
     useEffect(() => {
