@@ -38,6 +38,44 @@ connection is ready, then subscribes. Pipeline Graph subscribes to nothing: the 
 `get_all_filters` and the later `filters` broadcasts. Filter arguments are a one-off request, not a
 subscription. The sections below follow each flow.
 
+## How the Live service is organized
+
+[`gpacService`](../../src/services/gpacService/gpacService.ts) is a single object for the whole
+tab, created when the module is imported. Live hooks call it; it never imports a widget. Its
+constructor builds every part once and hands each one what it needs.
+
+```mermaid
+flowchart LR
+  H["Live hooks"] -->|"ready, subscribe,<br/>updateFilterArg, preview"| S["gpacService"]
+  S --> CM["ConnectionManager"]
+  CM -->|"connect"| T["GpacTransport<br/>(WebSocketBase)"]
+  S -->|"send"| T
+  T -->|"each message"| MH["BaseMessageHandler"]
+  MH --> FH["feature handlers"]
+  FH -->|"subscribe_*, unsubscribe_*,<br/>one-off requests"| S
+  MH -->|"callbacks"| SI["storeIntegration.ts"]
+  FH -->|"callbacks (logs)"| SI
+  CM -->|"callbacks (loading, error)"| SI
+  SI -->|"dispatch"| ST["Redux store"]
+  S -->|"onConnectionStatusChange"| CS["useConnectionStatusSync"]
+  CS -->|"connection status"| ST
+```
+
+| Location                                                                                                                                    | Role                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`gpacService.ts`](../../src/services/gpacService/gpacService.ts)                                                                           | The object hooks call. Builds the parts below; exposes `ready`, `subscribe`, filter argument and preview methods.                                                 |
+| [`service/`](../../src/services/gpacService/service/)                                                                                       | The methods of `gpacService`, one file per concern: connection, initialization, messaging, subscriptions, filters.                                                |
+| [`GpacTransport.ts`](../../src/services/gpacService/GpacTransport.ts)                                                                       | The transport contract the service depends on. [`WebSocketBase`](../../src/services/ws/WebSocketBase.ts) implements it; a test passes a fake to `getInstance`.    |
+| [`infrastructure/connectionManager.ts`](../../src/services/gpacService/infrastructure/connectionManager.ts)                                 | One connection attempt at a time; reports loading and a lost connection. No automatic reconnection.                                                               |
+| [`infrastructure/messageHandler/baseMessageHandler.ts`](../../src/services/gpacService/infrastructure/messageHandler/baseMessageHandler.ts) | Receives every JSON message and routes it by name (search `processGpacMessage`).                                                                                  |
+| [`infrastructure/messageHandler/`](../../src/services/gpacService/infrastructure/messageHandler/) `*Handler.ts`                             | One per feature: sends `subscribe_*` / `unsubscribe_*` or a one-off request (filter arguments, command line).                                                     |
+| [`infrastructure/messageHandler/preview/`](../../src/services/gpacService/infrastructure/messageHandler/preview/)                           | PID preview: requests the stream, receives binary frames straight from the transport, decodes them in a worker. Reads one setting from the store, writes nothing. |
+| [`liveAdapter/storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts)                                         | The only file of the service that writes into the store. Each callback becomes one or more store actions.                                                         |
+
+The connection status is the one store value the service does not write itself: it reports each
+change through `onConnectionStatusChange`, and a hook writes it (see
+[What "ready" means](#what-ready-means)).
+
 ## How the Live tab connects
 
 The store holds one connection at a time, the active connection: an address and a status
