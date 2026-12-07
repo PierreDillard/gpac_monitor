@@ -42,31 +42,33 @@ stops when the session ends, whether or not anyone watches the Live tab.
 
 ## Who writes what
 
-| Module | Role |
-| --- | --- |
-| [`HistoryCollector`](../../server/history/HistoryCollector.js) | Receives data from the server callbacks, builds the JSON lines, keeps the state needed for checkpoints. The only entry point used by the rest of the server. |
-| [`HistorySessionWriter`](../../server/history/HistorySessionWriter.js) | Owns the session directory: `session.json`, the two root indexes, segment rollover and retention. |
-| [`HistoryWriter`](../../server/history/HistoryWriter.js) | Writes one segment: snapshot, event and log chunks, checkpoints, `manifest.json`, `done`. |
-| [`ChunkStream`](../../server/history/helpers/ChunkStream.js) | Appends lines to a chunk file and rotates to the next file by duration or line count. |
-| [`AppendIndex`](../../server/history/helpers/AppendIndex.js) | Appends one line per marker to a root index file. |
-| [`SnapshotBuilder`](../../server/history/SnapshotBuilder.js) | Builds the full graph snapshot: every filter, its arguments and its PID properties. |
-| [`HistoryFileReader`](../../server/history/HistoryFileReader.js) | Read side: lists sessions and serves allowed files to the History tab. |
+| Module                                                                 | Role                                                                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`HistoryCollector`](../../server/history/HistoryCollector.js)         | Receives data from the server callbacks, builds the JSON lines, keeps the state needed for checkpoints. The only entry point used by the rest of the server. |
+| [`HistorySessionWriter`](../../server/history/HistorySessionWriter.js) | Owns the session directory: `session.json`, the two root indexes, segment rollover and retention.                                                            |
+| [`HistoryWriter`](../../server/history/HistoryWriter.js)               | Writes one segment: snapshot, event and log chunks, checkpoints, `manifest.json`, `done`.                                                                    |
+| [`ChunkStream`](../../server/history/helpers/ChunkStream.js)           | Appends lines to a chunk file and rotates to the next file by duration or line count.                                                                        |
+| [`AppendIndex`](../../server/history/helpers/AppendIndex.js)           | Appends one line per marker to a root index file.                                                                                                            |
+| [`SnapshotBuilder`](../../server/history/SnapshotBuilder.js)           | Builds the full graph snapshot: every filter, its arguments and its PID properties.                                                                          |
+| [`HistoryFileReader`](../../server/history/HistoryFileReader.js)       | Read side: lists sessions and serves allowed files to the History tab.                                                                                       |
 
 Durations and limits live in [`server/config/history.config.js`](../../server/config/history.config.js).
 
 ## What is recorded, and when
 
-Every write happens on the GPAC thread, inside a session callback or a `session.post_task` task.
+Every write happens inside a session callback or a `session.post_task` task, except
+`filter_args_update`, which is written while the server handles the `update_arg` request (see
+[When the server does work](server.md#when-the-server-does-work)).
 
-| Source in the server | Collector method | Written to | Cadence |
-| --- | --- | --- | --- |
-| Graph stabilized (`GraphManager`, `_stabilize`) | `writeSnapshot` (first time only), then `recordGraph` | snapshot, event chunk `filters`, marker `graph-change` | On each graph change |
-| Monitoring loop in `server.js` (`ensureMonitoringLoop`) | `recordSessionStats`, `recordCpuStats` | event chunk `session_stats`, `cpu_stats` | At most once per second each (`RATE_LIMIT_US`) |
-| `session.set_filter_pid_modified_fun` | `recordPidReconfigured` | event chunk `filter_pid_reconfigured`, marker `pid-reconfig` | On each reconfiguration, hidden filters excluded |
-| `session.set_filter_arg_updated_fun` | `recordArgUpdated` | event chunk `filter_arg_updated`, marker `args-change` | On each argument change |
-| `update_arg` from a browser ([`ArgumentHandler`](../../server/JSClient/Filters/ArgumentHandler.js)) | `recordFilterArgsUpdate` | event chunk `filter_args_update` | On each update sent from the UI |
-| GPAC logs ([`LogHub`](../../server/JSClient/Sys/Utils/LogHub.js), `sys.on_log`) | `handleLog`, then `flushLogs` | log chunk `log_batch`, error and warning facts in the journal index | Batched in the next GPAC task |
-| Log level changed from a browser | `recordLogConfigChanged` | log chunk `log_config_changed` | On each change |
+| Source in the server                                                                                | Collector method                                      | Written to                                                          | Cadence                                          |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------ |
+| Graph stabilized (`GraphManager`, `_stabilize`)                                                     | `writeSnapshot` (first time only), then `recordGraph` | snapshot, event chunk `filters`, marker `graph-change`              | On each graph change                             |
+| Monitoring loop in `server.js` (`ensureMonitoringLoop`)                                             | `recordSessionStats`, `recordCpuStats`                | event chunk `session_stats`, `cpu_stats`                            | At most once per second each (`RATE_LIMIT_US`)   |
+| `session.set_filter_pid_modified_fun`                                                               | `recordPidReconfigured`                               | event chunk `filter_pid_reconfigured`, marker `pid-reconfig`        | On each reconfiguration, hidden filters excluded |
+| `session.set_filter_arg_updated_fun`                                                                | `recordArgUpdated`                                    | event chunk `filter_arg_updated`, marker `args-change`              | On each argument change                          |
+| `update_arg` from a browser ([`ArgumentHandler`](../../server/JSClient/Filters/ArgumentHandler.js)) | `recordFilterArgsUpdate`                              | event chunk `filter_args_update`                                    | On each update sent from the UI                  |
+| GPAC logs ([`LogHub`](../../server/JSClient/Sys/Utils/LogHub.js), `sys.on_log`)                     | `handleLog`, then `flushLogs`                         | log chunk `log_batch`, error and warning facts in the journal index | Batched in the next GPAC task                    |
+| Log level changed from a browser                                                                    | `recordLogConfigChanged`                              | log chunk `log_config_changed`                                      | On each change                                   |
 
 Event lines use the same message names as the Live WebSocket messages, with a `ts_us` timestamp
 taken from `sys.clock_us()`. Some carry more data than their Live counterpart: `filters` lines
@@ -100,25 +102,25 @@ When GPAC runs its last task, the monitoring loop forces a final `session_stats`
 
 ### Session level
 
-| File | Content | Written |
-| --- | --- | --- |
-| `session.json` | `version`, `startUs`, `segmentDurationUs`, `retentionMaxSegments`, `segments` (`index`, `fromUs`). After `close()`: `endUs`, and `toUs` on the last segment. | At the first event or log written, at each rollover, at `close()`. Replaced atomically. |
-| `events_index.jsonl` | One line per marker: `{ ts_us, type }`, with `type` `graph-change`, `pid-reconfig` or `args-change`. | Appended; flushed at most once per event or log write. |
-| `journal_index.jsonl` | One line per error or warning log: `{ ts_us, type }`, `type` 1 = error, 2 = warning. | Same as above. |
+| File                  | Content                                                                                                                                                      | Written                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `session.json`        | `version`, `startUs`, `segmentDurationUs`, `retentionMaxSegments`, `segments` (`index`, `fromUs`). After `close()`: `endUs`, and `toUs` on the last segment. | At the first event or log written, at each rollover, at `close()`. Replaced atomically. |
+| `events_index.jsonl`  | One line per marker: `{ ts_us, type }`, with `type` `graph-change`, `pid-reconfig` or `args-change`.                                                         | Appended; flushed at most once per event or log write.                                  |
+| `journal_index.jsonl` | One line per error or warning log: `{ ts_us, type }`, `type` 1 = error, 2 = warning.                                                                         | Same as above.                                                                          |
 
 `startUs` is the time of the first event written, not the time log capture started. Logs written
 before it belong to the GPAC start-up.
 
 ### Segment level
 
-| File | Content | Written |
-| --- | --- | --- |
-| `snapshot.json` | `graph_v`, `filters` (full filter objects with arguments and PID properties), `command_line`, `session_metrics`, `ts_us`. The first segment also has `log_config`. | Segment 0: on the first graph stabilization. Next segments: at rollover. |
-| `chunks/chunk_NNNN.jsonl` | One JSON event per line. | Appended; a new file every 10 seconds (`CHUNK_DURATION_US`). |
-| `logs/logs_NNNN.jsonl` | One `log_batch` or `log_config_changed` per line. | Appended; a new file every 10 seconds or 5000 lines (`MAX_LOG_PER_CHUNK`). |
-| `checkpoints/cp_NNNN.json` | State at the start of chunk `NNNN`: `graph_v`, `filters`, `pid_state`, `metric_defs`, and `arg_state` (the full arguments of every filter at that point). | When a chunk rotates after a graph, PID or argument change. Never for chunk 0, which starts from the snapshot. |
-| `manifest.json` | `startUs`, `endUs`, `chunkDurationUs`, `chunkCount`, `snapshot`, `checkpoints` (`chunkIndex`, `file`), `eventChunks` and `logChunks` (`file`, `fromUs`, `toUs`, `count`). | At each chunk rotation, each checkpoint and `close()`; during the first chunk, every 2 seconds at most (`MANIFEST_REFRESH_US`). Replaced atomically. |
-| `done` | Empty file. | At `close()`. |
+| File                       | Content                                                                                                                                                                   | Written                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshot.json`            | `graph_v`, `filters` (full filter objects with arguments and PID properties), `command_line`, `session_metrics`, `ts_us`. The first segment also has `log_config`.        | Segment 0: on the first graph stabilization. Next segments: at rollover.                                                                             |
+| `chunks/chunk_NNNN.jsonl`  | One JSON event per line.                                                                                                                                                  | Appended; a new file every 10 seconds (`CHUNK_DURATION_US`).                                                                                         |
+| `logs/logs_NNNN.jsonl`     | One `log_batch` or `log_config_changed` per line.                                                                                                                         | Appended; a new file every 10 seconds or 5000 lines (`MAX_LOG_PER_CHUNK`).                                                                           |
+| `checkpoints/cp_NNNN.json` | State at the start of chunk `NNNN`: `graph_v`, `filters`, `pid_state`, `metric_defs`, and `arg_state` (the full arguments of every filter at that point).                 | When a chunk rotates after a graph, PID or argument change. Never for chunk 0, which starts from the snapshot.                                       |
+| `manifest.json`            | `startUs`, `endUs`, `chunkDurationUs`, `chunkCount`, `snapshot`, `checkpoints` (`chunkIndex`, `file`), `eventChunks` and `logChunks` (`file`, `fromUs`, `toUs`, `count`). | At each chunk rotation, each checkpoint and `close()`; during the first chunk, every 2 seconds at most (`MANIFEST_REFRESH_US`). Replaced atomically. |
+| `done`                     | Empty file.                                                                                                                                                               | At `close()`.                                                                                                                                        |
 
 The manifest is the table of contents of a segment: the reader looks up chunks and checkpoints
 there instead of listing the directories.
@@ -145,10 +147,10 @@ differences:
 
 A session reaches the History tab by one of two paths:
 
-| Path | Picker | Reader | Source |
-| --- | --- | --- | --- |
-| From the GPAC host | [`SessionPicker`](../../src/components/history/SessionPicker.tsx) | [`WsSessionFileReader`](../../src/services/historyService/sessionFileReader/WsSessionFileReader.ts): `list_sessions` and `read_file` over the WebSocket | [`RemoteHistorySource`](../../src/services/historyService/source/RemoteHistorySource.ts) |
-| From a folder on the user's machine | [`useLocalSessionFolder`](../../src/components/history/hooks/useLocalSessionFolder.ts) | [`LocalFileSessionFileReader`](../../src/services/historyService/sessionFileReader/LocalFileSessionFileReader.ts), with [`sessionFileLookup`](../../src/services/historyService/sessionFileReader/sessionFileLookup.ts) to find session roots in the picked folder | [`FileHistorySource`](../../src/services/historyService/source/FileHistorySource.ts) |
+| Path                                | Picker                                                                                 | Reader                                                                                                                                                                                                                                                             | Source                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| From the GPAC host                  | [`SessionPicker`](../../src/components/history/SessionPicker.tsx)                      | [`WsSessionFileReader`](../../src/services/historyService/sessionFileReader/WsSessionFileReader.ts): `list_sessions` and `read_file` over the WebSocket                                                                                                            | [`RemoteHistorySource`](../../src/services/historyService/source/RemoteHistorySource.ts) |
+| From a folder on the user's machine | [`useLocalSessionFolder`](../../src/components/history/hooks/useLocalSessionFolder.ts) | [`LocalFileSessionFileReader`](../../src/services/historyService/sessionFileReader/LocalFileSessionFileReader.ts), with [`sessionFileLookup`](../../src/services/historyService/sessionFileReader/sessionFileLookup.ts) to find session roots in the picked folder | [`FileHistorySource`](../../src/services/historyService/source/FileHistorySource.ts)     |
 
 On the server, `read_file` only serves known file names and paths of the session layout
 (`HistoryFileReader`). The two sources implement the same `HistorySource` interface, so the rest
