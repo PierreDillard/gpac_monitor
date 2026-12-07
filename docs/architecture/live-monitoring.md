@@ -33,8 +33,10 @@ sequenceDiagram
   Note over S,SRV: logs stay subscribed for the whole connection
 ```
 
-With the default layout, four widgets mount together. Each Live hook waits until the store says the
-connection is ready, then subscribes. Pipeline Graph subscribes to nothing: the graph comes from
+With the [default layout](../../src/shared/store/widgets/layoutPresets.ts) (search `DEFAULT_LAYOUT`),
+four widgets mount together: System Metrics, Session Filters, Pipeline Graph and System Logs.
+Previews is not in it. Each Live hook waits until the store says the connection is ready, then
+subscribes. Pipeline Graph subscribes to nothing: the graph comes from
 `get_all_filters` and the later `filters` broadcasts. Filter arguments are a one-off request, not a
 subscription. The sections below follow each flow.
 
