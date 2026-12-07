@@ -10,7 +10,6 @@ export { useOptimizedResize } from './ui/useOptimizedResize';
 export { useServiceReady } from './connection/useServiceReady';
 export { useSidebar } from './ui/useSidebar';
 export type { SidebarContentType } from './ui/useSidebar';
-export { useSubscribedFilters } from './filters/useSubscribedFilters';
 export { useFilterAlerts } from './filters/useFilterAlerts';
 export type { FilterAlertStatus } from './filters/useFilterAlerts';
 export { useToast, toast, toastService } from './ui/useToast';

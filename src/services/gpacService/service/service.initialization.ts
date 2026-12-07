@@ -78,18 +78,10 @@ export const initializationMethods = {
   },
 
   /**
-   * Clear all tracked filter subscriptions.
-   */
-  cleanup(state: GpacServiceState): void {
-    state.filterSubscriptionsStore.clear();
-  },
-
-  /**
-   * Clear tracked filter subscriptions and message-handler resources, then close the connection.
+   * Clear message-handler resources, then close the connection.
    */
   disconnect(state: GpacServiceState): void {
     console.log('[GpacService] Disconnecting service');
-    initializationMethods.cleanup(state);
     state.messageHandler.cleanup();
     state.connectionManager.disconnect();
   },

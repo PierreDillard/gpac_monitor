@@ -41,11 +41,4 @@ export const filterMethods = {
   getFilterArgsHandler(state: GpacServiceState) {
     return state.messageHandler.getFilterArgsHandler();
   },
-
-  /**
-   * Get filter subscriptions store
-   */
-  getFilterSubscriptions(state: GpacServiceState) {
-    return state.filterSubscriptionsStore;
-  },
 };

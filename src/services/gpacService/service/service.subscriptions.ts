@@ -39,14 +39,9 @@ export const subscriptionMethods = {
           );
         }
         const filterIdx = config.filterIdx;
-        state.filterSubscriptionsStore.addFilter(filterIdx);
-        const unsubscribeFromFilterStats = state.messageHandler
+        return state.messageHandler
           .getFilterStatsHandler()
           .subscribeToFilterStatsUpdates(filterIdx, () => {});
-        return () => {
-          state.filterSubscriptionsStore.removeFilter(filterIdx);
-          unsubscribeFromFilterStats();
-        };
       }
 
       case SubscriptionType.CPU_STATS:

@@ -13,7 +13,6 @@ import type {
 } from './infrastructure/messageHandler/preview/previewHandler';
 import { createStoreCallbacks } from './liveAdapter/storeIntegration';
 import { SubscriptionConfig } from '@/types/communication/subscription';
-import { FilterSubscriptionsStore } from './monitored-filter/FilterSubscriptionStore';
 
 // Import modular methods
 import {
@@ -50,7 +49,6 @@ export class GpacService {
     const ws = transport;
     const storeCallbacks = createStoreCallbacks();
     const connectionManager = new ConnectionManager(ws, storeCallbacks);
-    const filterSubscriptionsStore = new FilterSubscriptionsStore();
 
     const dependencies = {
       isConnected: () => this.isConnected(),
@@ -70,7 +68,6 @@ export class GpacService {
       connectionManager,
       messageHandler,
       notificationHandlers: {},
-      filterSubscriptionsStore,
       isLoaded: false,
       readyPromise: null,
     };
@@ -157,10 +154,6 @@ export class GpacService {
 
   public getFilterArgsHandler() {
     return filterMethods.getFilterArgsHandler(this.state);
-  }
-
-  public get filterSubscriptions() {
-    return filterMethods.getFilterSubscriptions(this.state);
   }
 
   public async getCommandLine(): Promise<string | null> {
