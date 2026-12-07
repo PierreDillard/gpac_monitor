@@ -110,6 +110,13 @@ const MultiFilterMonitor: React.FC<WidgetProps> = React.memo(
       }
     }, [activeTab, inlineFilterMap, handleTabChange]);
 
+    useEffect(() => {
+      if (isDetached) return;
+      return () => {
+        dispatch(clearSelectedNode());
+      };
+    }, [isDetached, dispatch]);
+
     // Auto-scroll to bottom when widget is detached
     useEffect(() => {
       if (!isDetached) return;
