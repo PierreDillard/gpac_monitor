@@ -52,7 +52,8 @@ flowchart LR
   S --> CM["ConnectionManager"]
   CM -->|"connect"| T["GpacTransport<br/>(WebSocketBase)"]
   S -->|"send"| T
-  T -->|"each message"| MH["BaseMessageHandler"]
+  T -->|"each JSON message"| MH["BaseMessageHandler"]
+  T -->|"PVWC frames (preview)"| FH
   MH --> FH["feature handlers"]
   FH -->|"subscribe_*, unsubscribe_*,<br/>one-off requests"| S
   MH -->|"callbacks"| SI["storeIntegration.ts"]

@@ -24,12 +24,12 @@ flowchart TD
 
 All workflows live in [`.github/workflows/`](../../.github/workflows/).
 
-| Workflow | File | Trigger | Job | What it runs | Node |
-|---|---|---|---|---|---|
-| `unit tests` | [`unit-tests.yml`](../../.github/workflows/unit-tests.yml) | push on any branch, pull request, manual | `unit-tests` | `pnpm typecheck`, then `pnpm test:run` | 20 |
-| `backend integration` | [`backend-integration.yml`](../../.github/workflows/backend-integration.yml) | push on any branch, pull request, manual | `backend-gpac` | bundles the server, starts GPAC in Docker, runs each scenario of `server/tests/integration/` | 22 |
-| `promote staging` | [`promote-staging.yml`](../../.github/workflows/promote-staging.yml) | both test workflows completed on `staging` | `promote` | fast-forwards `master` to the `staging` SHA when both are green | — |
-| `build and copy to gpac` | [`build_and_gpac_pr.yml`](../../.github/workflows/build_and_gpac_pr.yml) | push on `release`, manual | `build-and-deploy` | `pnpm build`, then opens a pull request on `gpac/gpac` | 20 |
+| Workflow                 | File                                                                         | Trigger                                    | Job                | What it runs                                                                                 | Node |
+| ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------- | ---- |
+| `unit tests`             | [`unit-tests.yml`](../../.github/workflows/unit-tests.yml)                   | push on any branch, pull request, manual   | `unit-tests`       | `pnpm typecheck`, then `pnpm test:run`                                                       | 20   |
+| `backend integration`    | [`backend-integration.yml`](../../.github/workflows/backend-integration.yml) | push on any branch, pull request, manual   | `backend-gpac`     | bundles the server, starts GPAC in Docker, runs each scenario of `server/tests/integration/` | 22   |
+| `promote staging`        | [`promote-staging.yml`](../../.github/workflows/promote-staging.yml)         | both test workflows completed on `staging` | `promote`          | fast-forwards `master` to the `staging` SHA when both are green                              | —    |
+| `build and copy to gpac` | [`build_and_gpac_pr.yml`](../../.github/workflows/build_and_gpac_pr.yml)     | push on `release`, manual                  | `build-and-deploy` | `pnpm build`, then opens a pull request on `gpac/gpac`                                       | 20   |
 
 ### unit tests
 
@@ -42,11 +42,11 @@ Bundles `server/server.js` with esbuild into `ci/server.js`, leaving the GPAC mo
 `std`, `os`) external. It then starts GPAC from the `gpac/ubuntu:latest` image, which follows GPAC
 nightly builds, so a GPAC change can turn this job red without any change in this repository.
 
-| Port | GPAC instance | Used by |
-|---|---|---|
-| 6390 | `avgen` test source | monitor config, filter graph, session and CPU stats, filter stats, logs, client isolation |
-| 6391 | same, with `-rmt-log` | history recording |
-| 6392 | `avgen` encoded to H.264 | preview |
+| Port | GPAC instance            | Used by                                                                                   |
+| ---- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| 6390 | `avgen` test source      | monitor config, filter graph, session and CPU stats, filter stats, logs, client isolation |
+| 6391 | same, with `-rmt-log`    | history recording                                                                         |
+| 6392 | `avgen` encoded to H.264 | preview                                                                                   |
 
 Each scenario is one workflow step with its own `timeout`. The last step, `GPAC diagnostics`,
 always runs: it prints `gpac -version` and the logs of each container, then removes them.
@@ -59,8 +59,9 @@ its push to `master` would be refused. Promotion is done by hand instead (see be
 
 ### build and copy to gpac
 
-Runs no tests: the tests already passed on `staging` before the commit could reach `release`. It
-copies the build output (`release/index.html`, `release/server.js`) to `share/scripts/rmt/` of
+Runs no tests: `release` accepts only a SHA whose `unit-tests` and `backend-gpac` checks are already
+green. For a promoted commit they ran on `staging`; for a merged pull request, on `master` after the
+merge. It copies the build output (`release/index.html`, `release/server.js`) to `share/scripts/rmt/` of
 `gpac/gpac` on a new branch `gpac-monitor-<short sha>`, then opens a pull request against `master`
 of `gpac/gpac`. If the build output did not change, it opens nothing.
 
@@ -69,12 +70,12 @@ of `gpac/gpac`. If the build output did not change, it opens nothing.
 The public repository `gpac/gpac_monitor` holds three branches only: `staging`, `master` and
 `release`. Work branches stay in your own clone or fork.
 
-| Rule | `staging` | `master` | `release` |
-|---|---|---|---|
-| Update | repository and organization admins only | admins only | admins only |
-| Force push, deletion | admins only | nobody, admins included | nobody, admins included |
-| `unit-tests` and `backend-gpac` green on the SHA | — | required, admins included | required, admins included |
-| Pull request required | no | no | no |
+| Rule                                             | `staging`                               | `master`                  | `release`                 |
+| ------------------------------------------------ | --------------------------------------- | ------------------------- | ------------------------- |
+| Update                                           | repository and organization admins only | admins only               | admins only               |
+| Force push, deletion                             | admins only                             | nobody, admins included   | nobody, admins included   |
+| `unit-tests` and `backend-gpac` green on the SHA | —                                       | required, admins included | required, admins included |
+| Pull request required                            | no                                      | no                        | no                        |
 
 A check result belongs to a SHA, not to a branch. A push to `master` or `release` is accepted only
 if that exact SHA already has green checks. A SHA that is red, or was never tested, is refused with
@@ -112,7 +113,9 @@ else.
 
 ## What can I break?
 
-- **Lockfile.** Changing `package.json` without `pnpm-lock.yaml` fails every workflow at install.
+- **Lockfile.** Changing a dependency in `package.json` without updating `pnpm-lock.yaml` fails
+  `unit tests` and `backend integration` at install (`--frozen-lockfile`), so the SHA can reach
+  neither `master` nor `release`.
 - **Server imports.** A new GPAC module imported by `server/` must be added to the esbuild
   `--external` list of `backend-integration.yml`, or the bundle step fails.
 - **Scenario names.** A file named `*.test.*` under `server/tests/integration/` is picked up by

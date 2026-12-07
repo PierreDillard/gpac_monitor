@@ -89,8 +89,10 @@ behavior it protects; a test that cannot fail protects nothing.
 ### What a scenario does
 
 Each scenario is a standalone Node script. It opens a WebSocket to the server running in a GPAC
-session, waits for `monitor_config` (the first message every client receives), sends one or more
-requests, checks the replies, then exits with code `0` on success or `1` with a message on failure.
+session, sends one or more requests, checks the replies, then exits with code `0` on success or `1`
+with a message on failure. Live scenarios wait for `monitor_config` (the first message every client
+receives) before their first request; `historyRecording` sends `list_sessions` as soon as the
+socket is open.
 [`logs.mjs`](../../server/tests/integration/logs.mjs) is a short example: it subscribes to filter
 debug logs and waits for a `log_batch` that contains one.
 
@@ -126,9 +128,12 @@ Expected result: every step ends with a success mark and the job succeeds.
 2. Keep the rules every scenario follows:
    - Node 22 or later, no npm dependency: Node's built-in `WebSocket` only.
    - Do not name it `*.test.*`, or Vitest would try to run it without GPAC.
-   - Send nothing before `monitor_config` has arrived.
-   - Bound every wait with a timeout (`5000` ms per reply in the existing scenarios). No fixed
-     pause and no retry that would hide a failure.
+   - In a Live scenario, send nothing before `monitor_config` has arrived.
+   - Bound every wait with a timeout (`5000` ms per reply in most scenarios).
+   - Retry only to absorb a startup delay, always under a deadline: GPAC accepts connections before
+     the server is loaded, so the first scenarios on a fresh session retry the connection, and
+     `historyRecording` asks `list_sessions` again until a recorded session appears. Never retry
+     a request whose reply is wrong.
    - Use only messages the protocol already has: see the
      [WebSocket protocol](../reference/websocket-protocol.md). Never add a message just for a test.
 3. Add one step to `backend-integration.yml` that runs the script with `timeout` and `node`, after
