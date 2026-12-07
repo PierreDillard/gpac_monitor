@@ -20,7 +20,6 @@ vi.mock('@/shared/hooks/index', async (importOriginal) => {
   return {
     ...actual,
     useToast: () => ({ toast: vi.fn() }),
-    useSubscribedFilters: () => [],
   };
 });
 
