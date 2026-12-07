@@ -133,3 +133,47 @@ application-level routing convention, not a WebSocket requirement.
 
 What the browser does with the files is described in
 [How the History tab opens a session](history-replay.md#how-the-history-tab-opens-a-session).
+
+## When the server does work
+
+The server never runs on its own: GPAC calls it. Requests and session events hand their work to
+the GPAC task queue, which runs it between the filters' own tasks.
+
+```mermaid
+flowchart LR
+  ONDATA["client.on_data<br/>RMT thread"] -->|"session.post_task"| QUEUE["GPAC task queue"]
+  EVENTS["Session callbacks<br/>filter, PID, argument"] -->|"session.post_task"| QUEUE
+  QUEUE --> ONCE["One-shot tasks<br/>graph, details, previews"]
+  QUEUE --> LOOP["Monitoring loop<br/>every client, History"]
+  LOOP -->|"returns a delay"| QUEUE
+```
+
+- **Two contexts.** GPAC calls `client.on_data` on its RMT thread, outside the filter session.
+  Code that reads or changes filters runs in a task posted with `session.post_task(fn)`. The session
+  callbacks set in [`server.js`](../../server/server.js) (`set_new_filter_fun`,
+  `set_filter_pid_modified_fun`, `set_filter_arg_updated_fun`) post their work the same way.
+- **The return value schedules the task.** `false` ends it; a number runs it again after that many
+  milliseconds. There is no `setTimeout`: a delay or a repeat is a task that returns a number. A
+  task that never returns `false` keeps `session.last_task` false, so the session never ends.
+- **Filter walks are locked.** Every loop over `session.get_filter(i)` sits between
+  `session.lock_filters(true)` and `session.lock_filters(false)`, so GPAC cannot destroy a filter
+  during the walk. Use `on_all_connected` in
+  [`filterUtils.js`](../../server/JSClient/filterUtils.js) to get the visible filters in a task.
+- **Bursts become one task.** GPAC can report many changes in a row. `server.js` collects the filter
+  indexes in a `Set` and posts one task, which sends one `filter_pid_reconfigured` or
+  `filter_arg_updated` for all of them. `GraphManager` groups graph changes
+  ([How the graph reaches the store](live-monitoring.md#how-the-graph-reaches-the-store)). Logs are
+  batched per client (`LogManager.handleLog`, 50 ms) and for the recording
+  (`HistoryCollector.handleLog`).
+- **One loop for every client.** `ensureMonitoringLoop` in [`server.js`](../../server/server.js)
+  posts one task when the graph first changes or a client first subscribes. Each run ticks every
+  client and records History, then returns the shortest subscribed interval, at most 1 s. When
+  `session.last_task` is true, it sends `session_end` to every client, records the final statistics
+  and closes the recording. What each tick sends is described in
+  [How statistics reach the store](live-monitoring.md#on-the-server).
+
+One request does not follow this pattern: `update_arg`.
+[`ArgumentHandler.updateArgument`](../../server/JSClient/Filters/ArgumentHandler.js) calls
+`session.get_filter` and `filter.update` directly in `client.on_data`, without a posted task. GPAC
+neither documents this access from the RMT thread as safe nor forbids it. New code posts a task,
+like `ArgumentHandler.sendDetails`.
