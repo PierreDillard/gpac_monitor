@@ -178,3 +178,24 @@ flowchart LR
 makes this safe: it runs `on_data` under its JavaScript lock and does not free a filter while that
 lock is held, `get_filter` with a name locks the filter list itself, and `filter.update` applies or
 queues the change under the filter's own locks.
+
+## Which GPAC versions work
+
+There is no table of compatible GPAC versions: no GPAC version field tells which JavaScript
+functions a build provides. Two checks take its place, one per boundary.
+
+- **Browser and server: the protocol version.** The server announces `ws_protocol_version` in
+  `monitor_config`; the browser compares it with the version it expects and shows a warning when
+  they differ. Values, check and bump rule:
+  [Protocol version](../reference/websocket-protocol.md#protocol-version).
+- **Server and GPAC: feature detection.** Code that calls a recent GPAC function tests that the
+  function exists, and sends a fallback value when it does not:
+
+| GPAC function                 | Test                                                                                                                                                 | Without it                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `filter.ipid_source_opid_idx` | `typeof f.ipid_source_opid_idx === 'function'` in [`filterUtils.js`](../../server/JSClient/filterUtils.js)                                           | `source_opid_idx` is `-1`: the graph cannot tell which output PID an edge starts from. |
+| `session.session_metrics`     | value checked before use in [`SessionStatsManager.js`](../../server/JSClient/Session/SessionStatsManager.js) and [`history/`](../../server/history/) | No `session_metrics` message; the recording stores `null`.                             |
+
+When you call a GPAC function, check when it was added to GPAC; if a supported build may lack it,
+test it the same way. A new GPAC call does not change the protocol version: bump it only when the
+messages change.
