@@ -172,8 +172,9 @@ flowchart LR
   and closes the recording. What each tick sends is described in
   [How statistics reach the store](live-monitoring.md#on-the-server).
 
-One request does not follow this pattern: `update_arg`.
+`update_arg` is the one request handled without a posted task:
 [`ArgumentHandler.updateArgument`](../../server/JSClient/Filters/ArgumentHandler.js) calls
-`session.get_filter` and `filter.update` directly in `client.on_data`, without a posted task. GPAC
-neither documents this access from the RMT thread as safe nor forbids it. New code posts a task,
-like `ArgumentHandler.sendDetails`.
+`session.get_filter` with the filter name and `filter.update` directly in `client.on_data`. GPAC
+makes this safe: it runs `on_data` under its JavaScript lock and does not free a filter while that
+lock is held, `get_filter` with a name locks the filter list itself, and `filter.update` applies or
+queues the change under the filter's own locks.
