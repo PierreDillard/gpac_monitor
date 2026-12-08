@@ -191,11 +191,6 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         return this._segmentWriter.getCurrentChunkIndex();
     };
 
-    this.getCurrentLogChunkIndex = function() {
-        this._init();
-        return this._segmentWriter.getCurrentLogChunkIndex();
-    };
-
     /** Appends to the session-wide events_index.jsonl (ignored if tsUs is not finite); reaches disk on the next write or close. */
     this.addEventIndex = function(tsUs, type, metadata) {
         if (!Number.isFinite(tsUs)) return;

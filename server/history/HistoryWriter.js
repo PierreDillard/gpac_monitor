@@ -140,10 +140,6 @@ function HistoryWriter(historyDir, sessionId) {
         return this._events ? this._events._index : 0;
     };
 
-    this.getCurrentLogChunkIndex = function() {
-        return this._logs ? this._logs._index : 0;
-    };
-
     this.close = function() {
         if (this._events) this._events.close();
         if (this._logs) this._logs.close();

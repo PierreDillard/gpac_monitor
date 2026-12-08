@@ -29,12 +29,11 @@ describe('HistorySessionWriter proxy delegation', () => {
     openSpy.mockRestore();
   });
 
-  it('exposes the current segment writer chunk/log indexes via delegation', () => {
+  it('exposes the current segment writer chunk index via delegation', () => {
     const writer = new HistorySessionWriter('test-history', 'sessB');
     writer.writeEvent('{"a":1}', 1000);
 
     expect(writer.getCurrentChunkIndex()).toBe(writer._segmentWriter.getCurrentChunkIndex());
-    expect(writer.getCurrentLogChunkIndex()).toBe(writer._segmentWriter.getCurrentLogChunkIndex());
   });
 });
 
