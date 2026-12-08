@@ -8,6 +8,7 @@ const logHub = {
     activeLogLevel: null,
     sending: false,
 
+    /** Registers a client's LogManager; the first one saves GPAC's current log config and starts capturing. */
     add(id, manager) {
         const wasEmpty = this.subscribers.size === 0;
         this.subscribers.set(id, manager);
@@ -30,6 +31,7 @@ const logHub = {
         }
     },
 
+    /** The last removal stops capturing and restores the saved log config. */
     remove(id) {
         this.subscribers.delete(id);
         if (this.subscribers.size === 0) this._teardown();
@@ -41,6 +43,7 @@ const logHub = {
         this._teardown();
     },
 
+    /** Applies the level to GPAC for every client and sends each one `log_config_changed`. */
     setLogLevel(logLevel) {
         this.activeLogLevel = logLevel;
         sys.set_logs(logLevel);

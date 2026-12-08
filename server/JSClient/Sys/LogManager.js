@@ -1,8 +1,8 @@
 import { logHub } from './Utils/LogHub.js';
 
 /**
- * LogManager - Manages log subscription and batching for GPAC system logs
- * Captures GPAC logs, batches them for performance, and sends to WebSocket client
+ * Per-client side of LogHub: receives every captured GPAC log and sends them to its client
+ * as `log_batch` messages, at most 50 ms after the first pending entry.
  */
 function LogManager(client) {
     this.client = client;
@@ -11,6 +11,11 @@ function LogManager(client) {
     this.pendingLogs = [];
     this.batchTimer = null;
 
+    /**
+     * Starts receiving logs, or only changes the level if already subscribed. The GPAC log level is
+     * shared: if another client already set one, it is kept and the requested level is ignored.
+     * Either way the client receives `log_config_changed` with the level in effect.
+     */
     this.subscribe = function(logLevel) {
         if (this.isSubscribed) {
             this.updateLogLevel(logLevel);
@@ -66,6 +71,10 @@ function LogManager(client) {
     /** No-op: tick kept for SessionManager compatibility */
     this.tick = function(now) {};
 
+    /**
+     * Changes the GPAC log level for every subscribed client (each receives `log_config_changed`),
+     * and drops this client's logs not yet sent.
+     */
     this.updateLogLevel = function(logLevel) {
         if (!this.isSubscribed) return;
         try {
@@ -110,6 +119,10 @@ function LogManager(client) {
         }
     };
 
+    /**
+     * Stops log capture for all clients and restores GPAC's original log config.
+     * Logs not yet sent are dropped, not flushed.
+     */
     this.handleSessionEnd = function() {
         logHub.shutdown();
         this.isSubscribed = false;

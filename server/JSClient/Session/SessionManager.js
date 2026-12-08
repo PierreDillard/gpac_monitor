@@ -12,6 +12,10 @@ function SessionManager(client) {
                Object.keys(this.client.filterManager.filterSubscriptions).length > 0;
     };
 
+    /**
+     * Returns the pace in ms the loop should keep for this client: the shortest session or CPU stats interval,
+     * at most 1000. Filter stats and logs never shorten it.
+     */
     this.getMinInterval = function() {
         let interval = 1000;
         if (this.client.sessionStatsManager.isSubscribed) {
@@ -30,6 +34,10 @@ function SessionManager(client) {
         this.client.sessionStatsManager.tick(now);
     };
 
+    /**
+     * Called once when the GPAC session ends: runs a last tick so final values go out, clears every
+     * manager's subscriptions, then sends `session_end`.
+     */
     this.handleSessionEnd = function(now) {
         this.tick(now);
 

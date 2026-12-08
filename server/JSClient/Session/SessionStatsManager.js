@@ -31,6 +31,7 @@ function SessionStatsManager(client) {
     /**
      * Collect session statistics and send to client
      * Called by SessionManager on each tick
+     * Also sends `session_metrics` (metric definitions), only when they changed since the last send to this client.
      */
     this.tick = function(now) {
         if (!this.isSubscribed) return;

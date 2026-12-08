@@ -2,13 +2,9 @@ import { Sys as sys } from 'gpaccore';
 function CommandLineManager(client) {
     this.client = client;
 
-    /**
-     * Get the command line used to start the GPAC session
-     * Tries sys.args first, then reconstructs from filters if not available
-     */
+    /** Returns the GPAC command line (`sys.args` joined by spaces), or nothing if unavailable. */
     this.getCommandLine = function() {
         try {
-            // Method 1: Try to access sys.args directly
             if (typeof sys !== 'undefined' && sys.args) {
                 if (Array.isArray(sys.args) && sys.args.length > 0) {
                     const commandLine = sys.args.join(' ');
