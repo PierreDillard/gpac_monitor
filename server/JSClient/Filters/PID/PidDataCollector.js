@@ -52,6 +52,11 @@ function _collectStats(stats, filter) {
 
 function PidDataCollector() {
 
+    /**
+     * Returns the input PIDs of `filter` keyed by name, suffixed `_<i>` when the filter has several.
+     * `withPidProperties` adds every PID property (binary values in base64); `statsOnly` keeps only
+     * buffer, bitrate and stats, and wins over `withPidProperties`.
+     */
     this.collectInputPids = function(filter, withPidProperties, statsOnly) {
         const ipids = {};
 
@@ -90,6 +95,7 @@ function PidDataCollector() {
         return ipids;
     };
 
+    /** Same as collectInputPids for output PIDs, without `properties`; `statsOnly` also keeps `max_buffer`. */
     this.collectOutputPids = function(filter, statsOnly) {
         const opids = {};
 

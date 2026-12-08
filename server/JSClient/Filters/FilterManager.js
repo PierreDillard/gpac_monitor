@@ -14,6 +14,10 @@ function FilterManager(client) {
     this.pidDataCollector = new PidDataCollector();
     this.argumentHandler = new ArgumentHandler(client);
 
+    /**
+     * Sends the graph as a `filters` message from a posted task, so not before this call returns.
+     * The message is cached 100 ms and shared by every client.
+     */
     this.sendAllFilters = function() {
         on_all_connected((all_js_filters) => {
             const serialized = cacheManager.getOrSet('all_filters', 100, () => {
@@ -52,6 +56,11 @@ function FilterManager(client) {
         delete this.lastSentByFilter[idx];
     };
 
+    /**
+     * Called by SessionManager on each monitoring loop run (`now` in µs): sends `filter_stats` for each
+     * subscribed filter whose interval has elapsed. If a filter is gone, nothing is sent and its
+     * subscription stays until the client unsubscribes.
+     */
     this.tick = function(now) {
         for (const idxStr in this.filterSubscriptions) {
             const idx = parseInt(idxStr);

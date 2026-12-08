@@ -3,6 +3,10 @@ import { gpac_filter_to_object } from '../filterUtils.js';
 function ArgumentHandler(client) {
     this.client = client;
 
+    /**
+     * Sends the full argument list of filter `idx` as a `details` message, from a posted task.
+     * An unknown `idx` gets an empty `gpac_args`, not an error.
+     */
     this.sendDetails = function(idx) {
         session.post_task(() => {
             let Args = [];
@@ -31,6 +35,10 @@ function ArgumentHandler(client) {
         });
     };
 
+    /**
+     * Sets one filter argument directly in `on_data` (no posted task; see server.md) and records it in History.
+     * No reply is sent: errors are only printed on the GPAC side.
+     */
     this.updateArgument = function(idx, name, argName, newValue) {
         let filter = session.get_filter('' + idx);
 
