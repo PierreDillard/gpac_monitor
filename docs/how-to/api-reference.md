@@ -70,3 +70,29 @@ async load(source: HistorySource, dispatch: AppDispatch) {
 
 `{@link …}` becomes a link to the other symbol's page; `@param` and `@throws` become the
 Parameters and Throws sections.
+
+## Keep comments true
+
+A comment is part of the contract it describes. When you change what a documented symbol takes,
+returns or does, update its comment in the same commit.
+
+TypeDoc catches names that no longer exist. Run `pnpm docs:api` after a change and read the
+warnings that name a file under `src/`:
+
+| Warning | Cause | Fix |
+| --- | --- | --- |
+| `Failed to resolve link to "…" in comment for …` | A `{@link …}` names a symbol that was renamed, moved or removed. | Point the link at the new name, or remove it. |
+| `The signature … has an @param with name "…", which was not used` | A parameter was renamed or removed, and its `@param` line was not. | Rename or remove the `@param` line. |
+
+TypeDoc cannot see a description that has become false. If `load` started playback, its comment
+would still say "without starting playback" and no warning would appear. When you change a
+behavior, read the comment above the symbol as well as the code.
+
+## Expected result
+
+After `pnpm docs:api`, `dist/api/index.html` opens in a browser with the folders of `src/` in the
+menu. Searching for `load` leads to `HistoryController.load`: its description, a Parameters section
+for `source` and `dispatch`, a Throws section, and links to `play` and `seek`.
+
+The only warnings left are the ones about comments copied from libraries, described in
+[Generate the reference](#generate-the-reference). Every other warning points to a comment to fix.
