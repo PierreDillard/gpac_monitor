@@ -1,9 +1,9 @@
 # Server architecture
 
 This page explains the GPAC-side server in [`server/`](../../server/): what runs it, which object
-owns which state, how a browser request reaches its handler, and when the server does work. It is
-for contributors who change a server handler or a recorded message. Read the
-[architecture overview](overview.md) first.
+owns which state, how a browser request reaches its handler, when the server does work, and which
+GPAC versions it works with. It is for contributors who change a server handler or a recorded
+message. Read the [architecture overview](overview.md) first.
 
 ## The server in one picture
 
@@ -181,8 +181,10 @@ queues the change under the filter's own locks.
 
 ## Which GPAC versions work
 
-There is no table of compatible GPAC versions: no GPAC version field tells which JavaScript
-functions a build provides. Two checks take its place, one per boundary.
+There is no table of compatible GPAC versions. The server sends the GPAC version (`gpac_version`,
+from `sys.version_full`) in `monitor_config`, but only to show it in the mismatch warning: a
+version string does not tell which JavaScript functions a build provides. Two checks take its
+place, one per boundary.
 
 - **Browser and server: the protocol version.** The server announces `ws_protocol_version` in
   `monitor_config`; the browser compares it with the version it expects and shows a warning when
