@@ -13,8 +13,8 @@ function SessionManager(client) {
     };
 
     /**
-     * Returns the pace in ms the loop should keep for this client: the shortest session or CPU stats interval,
-     * at most 1000. Filter stats and logs never shorten it.
+     * Returns the pace in ms the loop should keep for this client: the shortest session, CPU or filter stats
+     * interval, at most 1000. Logs never shorten it.
      */
     this.getMinInterval = function() {
         let interval = 1000;
@@ -23,6 +23,9 @@ function SessionManager(client) {
         }
         if (this.client.cpuStatsManager.isSubscribed) {
             interval = Math.min(interval, this.client.cpuStatsManager.interval);
+        }
+        for (const sub of Object.values(this.client.filterManager.filterSubscriptions)) {
+            interval = Math.min(interval, sub.interval);
         }
         return interval;
     };
