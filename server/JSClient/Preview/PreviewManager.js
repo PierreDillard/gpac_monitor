@@ -47,6 +47,10 @@ function PreviewManager(client) {
         return null;
     };
 
+    /**
+     * Starts streaming a visual PID as binary PVWC frames tagged `previewId`, from a posted task; an input
+     * PID is tapped at its source's output. Failures send `preview_error`; an already active preview is ignored.
+     */
     this.startPreview = function (filterIdx, filterName, direction, pidIdx, previewId, maxKeyframesPerSec) {
         this.postTask(() => this.doStartPreview(filterIdx, filterName, direction, pidIdx, previewId, maxKeyframesPerSec));
     };
@@ -105,6 +109,7 @@ function PreviewManager(client) {
         }
     };
 
+    /** Stops the preview from a posted task and sends `preview_stopped`; an unknown preview is ignored without reply. */
     this.stopPreview = function (filterIdx, direction, pidIdx) {
         this.postTask(() => this.doStopPreview(filterIdx, direction, pidIdx));
     };

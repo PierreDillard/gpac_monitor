@@ -14,7 +14,11 @@ function createRateGate(maxKeyframesPerSec = PREVIEW.MAX_KEYFRAMES_PER_SEC) {
     return { maxKeyframesPerSec, lastDecodeTimeUs: null, mediaElapsedUs: 0, windowStartWallUs: 0, keyframesOnly: false, lastKeyframeSentWallUs: null };
 }
 
-// Decode time (monotonic, unlike cts with B-frames) only counts forward steps, so a looping source keeps the window running.
+/**
+ * Returns whether to send this packet and updates `gate`. Once media runs faster than `MAX_REALTIME_SPEED` × real
+ * time, only keyframes pass, at most `maxKeyframesPerSec`. Decode time (monotonic, unlike cts with B-frames)
+ * only counts forward steps, so a looping source keeps the window running.
+ */
 function shouldSendPacket(gate, decodeTimeUs, nowUs, isKey) {
     if (gate.lastDecodeTimeUs === null) {
         gate.windowStartWallUs = nowUs;
@@ -56,6 +60,11 @@ function buildCompressedFrame(previewId, pidIdx, packet, ctsUs, keyframesOnly) {
     return buffer;
 }
 
+/**
+ * Creates a hidden sink filter that sends `entry`'s PID to the client as PVWC frames, from the first keyframe
+ * (SAP 1-3) on, through shouldSendPacket. Sends `preview_error` if the source is removed or no keyframe
+ * arrives in time; the caller connects it (`set_source`, `reconnect`).
+ */
 function createCompressedPreviewSink(previewManager, filterIdx, sinkName, entry) {
     const hideTag = PREVIEW.DEBUG_SHOW_FILTERS ? '' : ':ITAG=NODISPLAY:LT=all@quiet';
     const sink = session.new_filter(`${sinkName}${hideTag}`);
