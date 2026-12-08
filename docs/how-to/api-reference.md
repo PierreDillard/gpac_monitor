@@ -14,6 +14,11 @@ The site is built on your machine and is never committed: the comments in the co
 source, and the HTML is a copy you can rebuild at any time. Its settings live in
 [`typedoc.json`](../../typedoc.json).
 
+The reference covers the front end only. The server under `server/` is plain JavaScript run by
+GPAC: its entry points carry the same `/** … */` comments, written with the rules of
+[Document a symbol](#document-a-symbol), and you read them in your editor next to the code. For
+how the server is organized, see [Server architecture](../architecture/server.md).
+
 ## Prerequisites
 
 - Project dependencies installed with `pnpm install`, as in the [Quick Start](../../README.md#quick-start).
@@ -30,7 +35,6 @@ The command reads every `.ts` and `.tsx` file under `src/`, except tests, and wr
 selectors built with `createSelector`); they do not stop the generation.
 
 `pnpm build` empties `dist/`, so run `pnpm docs:api` again after a build.
-
 ## Browse the reference
 
 Open `dist/api/index.html` in a browser; no server is needed. The menu follows the folders of
