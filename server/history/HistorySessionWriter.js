@@ -33,6 +33,8 @@ function removeSegmentDir(sessionDir, segmentDir) {
 /**
  * HistorySessionWriter - root orchestrator: owns session.json and the append-only events_index.jsonl/journal_index.jsonl,
  * delegates chunk/log/checkpoint writes to the current segment's HistoryWriter, handles rollover/retention.
+ * Nothing touches the disk until the first write, so it is safe to build with a falsy historyDir.
+ * Segments, chunks and the on-disk layout: docs/architecture/history-replay.md.
  * @param {string} historyDir
  * @param {string} [sessionId]
  * @param {{ retentionMaxSegments?: number, buildSegmentSnapshot?: (rolloverTsUs: number) => object|undefined }} [options]
@@ -154,6 +156,7 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         this._segmentWriter.writeSnapshot(obj);
     };
 
+    /** Same as writeEvent, for the log stream; returns nothing. */
     this.writeLog = function(jsonString, tsUs) {
         this._init();
         this._updateTimestamps(tsUs);
@@ -163,6 +166,10 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         this._flushIndexes();
     };
 
+    /**
+     * Appends an event to the current segment's chunk; returns true when that chunk is full and the next
+     * event opens a new one. A segment rollover is not reported. Also flushes both indexes.
+     */
     this.writeEvent = function(jsonString, tsUs) {
         this._init();
         this._updateTimestamps(tsUs);
@@ -178,6 +185,7 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         this._segmentWriter.writeCheckpoint(chunkIndex, obj);
     };
 
+    /** Chunk index within the current segment; restarts at 0 after a segment rollover. */
     this.getCurrentChunkIndex = function() {
         this._init();
         return this._segmentWriter.getCurrentChunkIndex();
@@ -188,18 +196,21 @@ function HistorySessionWriter(historyDir, sessionId, options) {
         return this._segmentWriter.getCurrentLogChunkIndex();
     };
 
+    /** Appends to the session-wide events_index.jsonl (ignored if tsUs is not finite); reaches disk on the next write or close. */
     this.addEventIndex = function(tsUs, type, metadata) {
         if (!Number.isFinite(tsUs)) return;
         this._init();
         this._eventsIndex.append(metadata ? { ts_us: tsUs, type, ...metadata } : { ts_us: tsUs, type });
     };
 
+    /** Same as addEventIndex, for journal_index.jsonl. */
     this.recordJournalFact = function(tsUs, type) {
         if (!Number.isFinite(tsUs)) return;
         this._init();
         this._journalIndex.append({ ts_us: tsUs, type });
     };
 
+    /** Ends the recording and rewrites session.json with endUs; a killed GPAC never calls it, so session.json then has no endUs. */
     this.close = function() {
         this._init();
         this._segmentWriter.close();
