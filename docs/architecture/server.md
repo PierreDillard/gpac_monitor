@@ -201,3 +201,20 @@ place, one per boundary.
 When you call a GPAC function, check when it was added to GPAC; if a supported build may lack it,
 test it the same way. A new GPAC call does not change the protocol version: bump it only when the
 messages change.
+
+## What can I break?
+
+- **The end of the session.** A posted task that never returns `false` keeps `session.last_task`
+  false: GPAC never ends the session, and the server never sends `session_end` nor closes the
+  recording.
+- **The shared monitoring loop.** One task ticks every client and records History. Do not stop it
+  when the last client leaves, and keep each tick short: it runs on the GPAC thread and delays the
+  media session. See [Live monitoring](live-monitoring.md#what-can-i-break) and
+  [History recording and replay](history-replay.md#what-can-i-break).
+- **Filter access outside a task.** Code in `client.on_data` runs outside the filter session. Read or
+  change filters in a task posted with `session.post_task`, and walk them under
+  `session.lock_filters`: `session.get_filter(i)` with an index does not lock the filter list, so a
+  filter can be destroyed during an unlocked walk. `update_arg` is the only exception, for the
+  reasons given in [When the server does work](#when-the-server-does-work).
+- **Older GPAC builds.** A call to a recent GPAC function without a detection test throws on a build
+  that lacks it. Test it as in [Which GPAC versions work](#which-gpac-versions-work).
