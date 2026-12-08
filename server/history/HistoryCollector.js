@@ -60,12 +60,13 @@ this._onChunkRotated = function() {
   const newChunkIndex = this.writer.getCurrentChunkIndex();
   this._writeCheckpointIfNeeded(newChunkIndex, this._lastEventTsUs);
 };
+    /** Call once at server start, before any client: saves the CLI log config for the snapshot and starts receiving logs from LogHub. */
     this.startLogCapture = function() {
-        // Called at server start, before any client: captures the CLI log config
         this.initialLogConfig = sys.get_logs(true);
         logHub.add(LOG_ID, this);
     };
 
+    /** Writes snapshot.json once, with the CLI log config attached; later calls are ignored. */
     this.writeSnapshot = function(data) {        if (this.snapshotWritten) return;
         data.log_config = this.initialLogConfig || null;
         this.writer.writeSnapshot(data);
@@ -80,6 +81,10 @@ this._onChunkRotated = function() {
         return snapshot;
     };
 
+/**
+ * Called by GraphManager on each stabilized graph: writes a `filters` event and resets the PID/arg
+ * state of the next checkpoint. `filters` and `filterInstances` must be in the same order.
+ */
 this.recordGraph = function(filters, filterInstances, graphVersion) {
     this._graphVersion = graphVersion;
     // Builds the full graph payload used by snapshot and "filters" events.
@@ -153,6 +158,10 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
     if (rotated) this._onChunkRotated(filtersTsUs);
 };
 
+    /**
+     * Called on each monitoring loop tick: writes `session_stats` with PID data, at most once per
+     * RATE_LIMIT_US unless `force` (used for the final state at session end).
+     */
     this.recordSessionStats = function(payload, force) {        const ts_us = sys.clock_us();
         if (!force && ts_us - this.lastRecordUs < RATE_LIMIT_US) return;
         this.lastRecordUs = ts_us;
@@ -182,6 +191,7 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
         if (rotated) this._onChunkRotated(ts_us);
     };
 
+    /** Writes `cpu_stats`, at most once per RATE_LIMIT_US. */
     this.recordCpuStats = function(payload) {        const cpuTsUs = sys.clock_us();
         if (cpuTsUs - this.lastCpuRecordUs < RATE_LIMIT_US) return;
         this.lastCpuRecordUs = cpuTsUs;
@@ -194,6 +204,10 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
         if (rotated) this._onChunkRotated(cpuTsUs);
     };
 
+    /**
+     * Writes `filter_pid_reconfigured` with the PID properties of each filter (the live message only
+     * carries indexes) and updates the next checkpoint's PID state.
+     */
     this.recordPidReconfigured = function(indexes, pidsByFilter) {        const tsUs = sys.clock_us();
         this.writer.addEventIndex(tsUs, 'pid-reconfig');
 
@@ -225,6 +239,7 @@ this.recordGraph = function(filters, filterInstances, graphVersion) {
 
     };
 
+/** Writes `filter_arg_updated` and updates the next checkpoint's arg state. */
 this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.clock_us();
     this.writer.addEventIndex(tsUs, 'args-change');
 
@@ -248,6 +263,10 @@ this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.cl
     if (rotated) this._onChunkRotated(tsUs);
 };
 
+    /**
+     * Called by ArgumentHandler when a client sends an arg update: records the requested value, not a
+     * value confirmed by GPAC.
+     */
     this.recordFilterArgsUpdate = function(filterIdx, argName, newValue) {        const argsTsUs = sys.clock_us();
         const rotated = this.writer.writeEvent(JSON.stringify({
             message: 'filter_args_update',
@@ -267,6 +286,7 @@ this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.cl
         
     };
 
+    /** LogHub callback: queues the log; the batch is written on the next scheduler task. */
     this.handleLog = function(entry) {        this.pendingLogs.push(entry);
         if (!this.logBatchTimer) {
             this.logBatchTimer = true;
@@ -274,6 +294,7 @@ this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.cl
         }
     };
 
+    /** Writes queued logs as one `log_batch` to the log stream, and adds errors/warnings to the journal index. */
     this.flushLogs = function() {
         if (this.pendingLogs.length) {
             const tsUs = sys.clock_us();
@@ -291,6 +312,7 @@ this.recordArgUpdated = function(indexes, argsByFilter) {    const tsUs = sys.cl
         this.logBatchTimer = null;
     };
 
+    /** LogHub client interface: only `log_config_changed` is recorded, everything else is ignored. */
     this.sendToClient = function(data) {
         if (data.message === 'log_config_changed') {
             this.recordLogConfigChanged(data.logLevel);
