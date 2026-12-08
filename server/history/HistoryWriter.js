@@ -3,6 +3,7 @@ import * as os from 'os';
 import { ChunkStream } from './helpers/ChunkStream.js';
 import { CHUNK_DURATION_US, MAX_LOG_PER_CHUNK, MANIFEST_REFRESH_US } from '../config/history.config.js';
 
+/** Writes `content` to `path` through a .tmp file and a rename, so a reader never sees a half-written file. Logs and returns on failure. */
 function writeFileAtomic(path, content) {
     const tmpPath = `${path}.tmp`;
     const tmpFile = std.open(tmpPath, 'w');
@@ -24,6 +25,7 @@ function formatSessionId(date) {
 
 /**
  * HistoryWriter - writes one segment's chunks/logs/checkpoints/manifest to disk.
+ * HistorySessionWriter passes (segmentsDir, 'NNNN'): `sessionId` is the segment number.
  * @param {string} historyDir
  * @param {string} [sessionId]
  */
@@ -100,6 +102,7 @@ function HistoryWriter(historyDir, sessionId) {
         snapshotFile.close();
     };
 
+    /** Same as writeEvent, for log chunks; returns nothing. */
     this.writeLog = function(jsonString, tsUs) {
         this._init();
         this._updateTimestamps(tsUs);
@@ -107,6 +110,10 @@ function HistoryWriter(historyDir, sessionId) {
         else this._maybeWriteManifest();
     };
 
+    /**
+     * Appends an event to the current chunk; returns true when that chunk is full and the next event opens a
+     * new one. Rewrites manifest.json on rotation, and during chunk 0 at most every MANIFEST_REFRESH_US.
+     */
     this.writeEvent = function(jsonString, tsUs) {
         this._init();
         this._updateTimestamps(tsUs);
@@ -116,6 +123,7 @@ function HistoryWriter(historyDir, sessionId) {
         return rotated;
     };
 
+    /** Writes checkpoints/cp_NNNN.json, the state at the start of chunk `chunkIndex`, and rewrites the manifest. */
     this.writeCheckpoint = function(chunkIndex, obj) {
         const padded = String(chunkIndex).padStart(4, '0');
         const file = `checkpoints/cp_${padded}.json`;
@@ -127,6 +135,7 @@ function HistoryWriter(historyDir, sessionId) {
         this._writeManifest();
     };
 
+    /** Index of the chunk the next event goes to (0 before any write). */
     this.getCurrentChunkIndex = function() {
         return this._events ? this._events._index : 0;
     };
