@@ -35,6 +35,7 @@ The command reads every `.ts` and `.tsx` file under `src/`, except tests, and wr
 selectors built with `createSelector`); they do not stop the generation.
 
 `pnpm build` empties `dist/`, so run `pnpm docs:api` again after a build.
+
 ## Browse the reference
 
 Open `dist/api/index.html` in a browser; no server is needed. The menu follows the folders of
@@ -61,13 +62,14 @@ is the model:
 /**
  * Opens a recorded session and shows its initial state, without starting playback.
  *
- * The store is reset and filled with the state recorded at session start; the player
- * stays `idle` until {@link HistoryController.play} or
+ * The store is reset and filled with the snapshot of the first retained segment (the session
+ * start, unless retention purged older segments); the player stays `idle` until
+ * {@link HistoryController.play} or
  * {@link HistoryController.seek} is called.
  *
  * @param source - Where the recording is read from: a local folder or the server.
  * @param dispatch - Store dispatch, used only by the internal `HistoryAdapter`.
- * @throws Error when the session has no manifest.
+ * @throws Error when the first segment (or an unsegmented session) has no manifest.
  */
 async load(source: HistorySource, dispatch: AppDispatch) {
 ```
@@ -80,8 +82,9 @@ Parameters and Throws sections.
 A comment is part of the contract it describes. When you change what a documented symbol takes,
 returns or does, update its comment in the same commit.
 
-TypeDoc catches names that no longer exist. Run `pnpm docs:api` after a change and read the
-warnings that name a file under `src/`:
+TypeDoc catches names that no longer exist. Run `pnpm docs:api` after a change and read every
+warning except the ones about comments copied from libraries, described in
+[Generate the reference](#generate-the-reference):
 
 | Warning | Cause | Fix |
 | --- | --- | --- |
