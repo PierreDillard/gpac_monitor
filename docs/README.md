@@ -12,6 +12,9 @@ usage, see the [project README](../README.md).
   them can break.
 - [History recording and replay](architecture/history-replay.md) — how the server records a
   session on disk, the on-disk format, and how the History tab loads, plays and seeks it.
+- [Server architecture](architecture/server.md) — the GPAC-side server: what runs it, who owns
+  which state, how a request reaches its handler, when the server does work, which GPAC versions
+  it works with, and what a change can break.
 
 ## How-to
 
