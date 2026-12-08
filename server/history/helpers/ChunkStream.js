@@ -1,5 +1,9 @@
 import * as std from 'std';
 
+/**
+ * Appends JSONL lines to `<dir>/<prefix>_NNNN.jsonl`, rotating to a new file once a chunk spans
+ * `maxDuration` µs or holds `maxCount` lines. Sealed chunks are kept as manifest entries.
+ */
 function ChunkStream(dir, prefix, maxDuration, maxCount) {
     this._dir = dir;
     this._prefix = prefix;
@@ -41,6 +45,7 @@ function ChunkStream(dir, prefix, maxDuration, maxCount) {
         };
     };
 
+    /** Returns true when this line sealed the chunk (the line stays in the sealed one). */
     this.write = function(line, tsUs) {
         if (!this._file) this._open();
         if (!this._file) return false;
@@ -64,6 +69,7 @@ function ChunkStream(dir, prefix, maxDuration, maxCount) {
         return false;
     };
 
+    /** Counts the open chunk too, even if empty. */
     this.getChunkCount = function() {
         return this._index + 1;
     };
@@ -79,6 +85,7 @@ function ChunkStream(dir, prefix, maxDuration, maxCount) {
         return all;
     };
 
+    /** Seals the open chunk if it holds lines; call once at session end. */
     this.close = function() {
         if (this._file) {
             if (this._count > 0) this._completed.push(this._finalizeCurrentChunk());

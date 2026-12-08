@@ -9,15 +9,16 @@ const VALID_CHECKPOINT_FILE = /^checkpoints\/cp_\d{4}\.json$/;
 const VALID_SEGMENT_FILE = /^segments\/\d{4}\/(chunks\/chunk_\d{4}\.jsonl|logs\/logs_\d{4}\.jsonl|checkpoints\/cp_\d{4}\.json|manifest\.json|snapshot\.json)$/;
 
 /**
- * HistoryFileReader - Read-only access to history sessions
- *
- * Security: whitelist of allowed filenames, sessionId must be numeric,
- * all reads scoped to historyDir.
+ * Read-only access to recorded sessions under `historyDir`, backing `list_sessions` and `read_file`.
+ * Only whitelisted paths are served; sessionId must match `YYYY-MM-DD_HH-MM-SS`.
  */
 function HistoryFileReader(historyDir) {
     const baseDir = historyDir;
 
-    /** List available sessions with metadata */
+    /**
+     * Returns one entry per session directory holding data, newest first. For segmented sessions the
+     * has* flags describe the first segment; `sizeBytes` is only set for legacy `events.jsonl`.
+     */
     this.listSessions = function () {
         const sessions = [];
         if (!baseDir) return sessions;
@@ -44,7 +45,11 @@ function HistoryFileReader(historyDir) {
         return sessions;
     };
 
-    /** Read an allowed file from a session */
+    /**
+     * Reads one file, `fileName` being relative to the session directory. Never throws: returns
+     * `{ ok: true, content }` or `{ ok: false, error, detail }` (session_not_found, file_not_allowed,
+     * file_not_found, read_error).
+     */
     this.readFile = function (sessionId, fileName) {
         if (!baseDir || !VALID_SESSION_ID.test(sessionId)) {
             return { ok: false, error: 'session_not_found', detail: `Invalid sessionId: ${sessionId}` };
