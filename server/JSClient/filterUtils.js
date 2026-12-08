@@ -1,5 +1,9 @@
 import { FILTER_PROPS_LITE, FILTER_ARGS_LITE, PID_PROPS_LITE, PREVIEW } from './config.js';
 
+/**
+ * Converts a GPAC filter to a plain object for the client: `ipid`/`opid` keyed by PID name, with buffer levels.
+ * Without `full`, only the lite props are kept and `gpac_args` is empty. Call from a session task.
+ */
 function gpac_filter_to_object(f, full = false) {
     let jsf = {};
 
@@ -52,6 +56,10 @@ function gpac_filter_to_object(f, full = false) {
     return jsf;
 }
 
+/**
+ * Converts a filter to the plain object sent in the graph (`filters` message): identity, status and PID connections.
+ * `source_opid_idx` is -1 when the running GPAC does not expose `ipid_source_opid_idx`.
+ */
 function gpac_filter_to_minimal_object(f) {
     const minimalFilters = {
         idx: f.idx,
@@ -101,6 +109,10 @@ function is_hidden_filter(f) {
     return typeof f.name === 'string' && f.name.startsWith('PreviewSink');
 }
 
+/**
+ * Posts a task that collects the live, visible filters under `lock_filters`, then calls `cb(filters)`
+ * in that same task, after the lock is released.
+ */
 function on_all_connected(cb) {
     session.post_task(() => {
         let all_filters_instances = [];

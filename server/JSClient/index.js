@@ -8,6 +8,10 @@ import { CommandLineManager } from './CommandLineManager.js';
 import { PreviewManager } from './Preview/PreviewManager.js';
 import { buildMonitorConfigPayload } from './buildMonitorConfigPayload.js';
 
+/**
+ * Per-connection state: one JSClient per WebSocket client, owning its managers and subscriptions.
+ * `client` is the GPAC RMT client; `ensureMonitoringLoop` and `historyCollector` are shared by all clients.
+ */
 function JSClient(id, client, all_clients, ensureMonitoringLoop, historyCollector) {
     this.id = id;
     this.client = client;
@@ -31,6 +35,10 @@ function JSClient(id, client, all_clients, ensureMonitoringLoop, historyCollecto
         this.client.send(JSON.stringify(buildMonitorConfigPayload()));
     };
 
+    /**
+     * Stops every subscription and preview of this client; errors are logged, never thrown.
+     * Does not close the socket nor remove the client from the shared list.
+     */
     this.cleanup = function() {
         try {
             this.logManager.forceUnsubscribe();

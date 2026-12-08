@@ -26,9 +26,12 @@ const graphManager = new GraphManager({
     ensureMonitoringLoop,
 });
 
-// SHARED MONITORING LOOP (single post_task for all clients)
 let monitoringRunning = false;
 
+/**
+ * Starts the one monitoring task shared by every client; does nothing if it is already running.
+ * Each run ticks every client and records History; at session end it notifies clients and closes the recording.
+ */
 function ensureMonitoringLoop() {
     if (monitoringRunning) return;
     monitoringRunning = true;
@@ -138,7 +141,10 @@ session.set_filter_arg_updated_fun((f) => {
 });
 
 
-// WEBSOCKET CLIENT HANDLER
+/**
+ * Called by GPAC for each new WebSocket client: registers a JSClient, sends `monitor_config`,
+ * forwards text frames to it (binary frames are ignored) and removes it on close.
+ */
 sys.rmt_on_new_client = function(client) {
     let js_client = new JSClient(++cid, client, all_clients, ensureMonitoringLoop, historyCollector);
     all_clients.push(js_client);

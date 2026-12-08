@@ -7,6 +7,11 @@ const historyReader = new HistoryFileReader(sys.get_opt('core', 'rmt-log'));
 function MessageHandler(client) {
     this.client = client;
 
+    /**
+     * Parses one `json:`-prefixed frame and runs the handler named by its `message` field.
+     * Other frames and unknown messages are ignored; errors are logged, never thrown.
+     * `list_sessions` and `read_file` reply with a `command` field (not `message`) and a `status`.
+     */
     this.handleMessage = function(msg, all_clients) {
         let text = msg;
         if (text.startsWith("json:")) {

@@ -9,7 +9,7 @@ const GRAPH_MAX_WAIT_US = 3000 * 1000; // 3s max cap
  * GraphManager - Graph change detection and stabilization.
  *
  * Detects filter add/remove events, debounces them,
- * then calls stabilizeGraph() once the graph is stable.
+ * then broadcasts the graph and records it once the graph is stable.
  *
  * @param {object} deps
  * @param {Function} deps.getClients    - () => JSClient[]
@@ -29,6 +29,10 @@ function GraphManager(deps) {
 
     this.getGraphVersion = function() { return graphVersion; };
 
+    /**
+     * Marks the graph as changed and starts the monitoring loop. Repeated calls are grouped:
+     * clients get one `filters` message and one `graph_changed` notification once the graph is stable.
+     */
     this.onGraphEvent = function() {
         const now = sys.clock_us();
         graphDirty = true;
