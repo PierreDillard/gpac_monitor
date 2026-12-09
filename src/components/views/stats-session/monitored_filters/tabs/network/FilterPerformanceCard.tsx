@@ -14,7 +14,7 @@ import {
   formatAxisTime,
 } from '@/utils/formatting';
 import { useAdaptiveChartHeight } from '@/shared/hooks';
-import { sliceToTimeWindow } from '@/utils/charts/duration';
+import { alignSeriesByTime, sliceToTimeWindow } from '@/utils/charts';
 import type { ChartDataPoint } from '@/shared/store/slices/monitoredFilterSlice';
 import type { PerfSeriesName } from '@/utils/metrics/perfMetricGraph';
 import LineHistoryChart from '../../charts/LineHistoryChart';
@@ -48,38 +48,19 @@ export const FilterPerformanceCard = memo(
 
     const data = useMemo((): uPlot.AlignedData => {
       const getTimeUs = (point: ChartDataPoint) => point.timestamp;
-      const slicedOutband = sliceToTimeWindow(
-        outbandPoints,
-        windowDuration,
-        getTimeUs,
-      );
-      const slicedInband = sliceToTimeWindow(
-        inbandPoints,
-        windowDuration,
-        getTimeUs,
-      );
-      const slicedLastTask = sliceToTimeWindow(
-        lastTaskTimePoints,
-        windowDuration,
-        getTimeUs,
-      );
-      const maxLength = Math.max(slicedOutband.length, slicedInband.length);
-      const xValues = Array.from({ length: maxLength }, (_, index) => {
-        return (
-          slicedOutband[index]?.timestamp ?? slicedInband[index]?.timestamp ?? 0
-        );
-      });
-
-      const pointsMap: Record<SeriesKey, (number | null)[]> = {
-        outband: xValues.map((_, index) => slicedOutband[index]?.value ?? 0),
-        inband: xValues.map((_, index) => slicedInband[index]?.value ?? 0),
-        lastTaskTime: xValues.map(
-          (_, index) => slicedLastTask[index]?.value ?? 0,
-        ),
+      const pointsBySeries: Record<SeriesKey, ChartDataPoint[]> = {
+        outband: outbandPoints,
+        inband: inbandPoints,
+        lastTaskTime: lastTaskTimePoints,
       };
-
       const visibleKeys = SERIES_ORDER.filter((key) => visible[key]);
-      return [xValues, ...visibleKeys.map((key) => pointsMap[key])];
+      return alignSeriesByTime(
+        visibleKeys.map((key) =>
+          sliceToTimeWindow(pointsBySeries[key], windowDuration, getTimeUs),
+        ),
+        getTimeUs,
+        (point) => point.value,
+      );
     }, [
       outbandPoints,
       inbandPoints,
