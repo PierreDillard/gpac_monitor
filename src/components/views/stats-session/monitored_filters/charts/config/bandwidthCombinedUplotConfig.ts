@@ -15,3 +15,7 @@ export const BANDWIDTH_SERIES: Record<PerfSeriesName, SeriesDef> = {
     yAxis: 'right',
   },
 };
+
+export const PERF_SERIES_ORDER = Object.keys(
+  BANDWIDTH_SERIES,
+) as PerfSeriesName[];

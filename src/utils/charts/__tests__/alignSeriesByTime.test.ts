@@ -57,4 +57,23 @@ describe('alignSeriesByTime', () => {
     expect(align([])).toEqual([[0]]);
     expect(align([[], []])).toEqual([[0], [null], [null]]);
   });
+
+  it('keeps only the points inside the window', () => {
+    const data = alignSeriesByTime(
+      [
+        [
+          { sessionTimeUs: 1_000_000, value: 10 },
+          { sessionTimeUs: 2_000_000, value: 20 },
+          { sessionTimeUs: 3_000_000, value: 30 },
+        ],
+      ],
+      (sample: Sample) => sample.sessionTimeUs,
+      (sample: Sample) => sample.value,
+      1000,
+    );
+    expect(data).toEqual([
+      [2_000_000, 3_000_000],
+      [20, 30],
+    ]);
+  });
 });

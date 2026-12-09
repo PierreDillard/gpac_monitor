@@ -5,13 +5,22 @@ import { type SeriesDef } from '@/components/common/charts';
 import { selectStatusMetricSamples } from '@/shared/store/selectors';
 import { makeStatusValueFormatter } from '../config/statusMetricChartConfig';
 import { PID_SELECTION_COLORS } from '../../tabs/pid/utils/pidColors';
-import { alignSeriesByTime, sliceToTimeWindow } from '@/utils/charts';
+import { alignSeriesByTime } from '@/utils/charts';
 
 interface StatusMetricChartData {
   series: SeriesDef[];
   data: uPlot.AlignedData;
 }
 
+/**
+ * Chart data for the status metrics selected on one filter, cut to the time window.
+ *
+ * @param filterIdx - Index of the monitored filter.
+ * @param selectedKeys - Status metric keys to draw: one curve per key, in this order.
+ * @param windowDuration - Time window in milliseconds; `Infinity` keeps the whole session.
+ * @returns `series` (label, color, value format of each curve) and `data` (shared time axis,
+ *   then one value column per key), ready for `LineHistoryChart`.
+ */
 export function useStatusMetricChartData(
   filterIdx: number,
   selectedKeys: string[],
@@ -39,15 +48,10 @@ export function useStatusMetricChartData(
   const data = useMemo(
     (): uPlot.AlignedData =>
       alignSeriesByTime(
-        samplesPerMetric.map((samples) =>
-          sliceToTimeWindow(
-            samples,
-            windowDuration,
-            (sample) => sample.sessionTimeUs,
-          ),
-        ),
+        samplesPerMetric,
         (sample) => sample.sessionTimeUs,
         (sample) => sample.value,
+        windowDuration,
       ),
     [samplesPerMetric, windowDuration],
   );
