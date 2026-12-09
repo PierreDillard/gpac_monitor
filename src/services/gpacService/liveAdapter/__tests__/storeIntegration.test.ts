@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { store } from '@/shared/store';
 import { createStoreCallbacks } from '../storeIntegration';
 import { resetSessionStats } from '@/shared/store/slices/sessionStatsSlice';
+import { selectSessionStartUs } from '@/shared/store/selectors/session/sessionStatsSelectors';
 import {
   resetAllData,
   clearAllPIDSamples,
@@ -186,6 +187,26 @@ describe('createStoreCallbacks (liveAdapter storeIntegration)', () => {
           expectedSessionTimeUs,
         );
       }
+    });
+
+    it('starts a new session when ts_us goes back: origin moves to the new ts_us, no network point against the old session', () => {
+      const callbacks = createStoreCallbacks();
+      callbacks.onUpdateSessionStats(sessionStatsPayload1);
+      callbacks.onUpdateSessionStats(sessionStatsPayload2);
+      dispatchSpy.mockClear();
+
+      callbacks.onUpdateSessionStats({
+        ...sessionStatsPayload1,
+        ts_us: 500_000,
+      });
+
+      expect(selectSessionStartUs(store.getState())).toBe(500_000);
+      expect(
+        actionsOfType(
+          dispatchSpy.mock.calls,
+          'monitoredFilter/addCombinedNetworkPoint',
+        ),
+      ).toHaveLength(0);
     });
   });
 

@@ -8,6 +8,7 @@ import {
 import { filtersUpdated } from '@/shared/store/actions/globalActions';
 import {
   updateSessionStats,
+  resetSessionStats,
   setMetricDefinitions,
 } from '@/shared/store/slices/sessionStatsSlice';
 import {
@@ -27,6 +28,7 @@ import {
   addStatusMetricSamples,
   addPIDSamples,
   addCombinedNetworkPoint,
+  resetAllData,
   setLiveFilterStats,
 } from '@/shared/store/slices/monitoredFilterSlice';
 import { hydrateFilterArgs } from '@/shared/store/slices/filterArgumentSlice';
@@ -61,6 +63,16 @@ export const createStoreCallbacks = (): MessageHandlerCallbacks => {
     onSetLoading: (loading) => store.dispatch(setLoading(loading)),
     onSetError: (error) => store.dispatch(setError(error)),
     onUpdateSessionStats: (payload) => {
+      const lastTsUs = selectLastUpdateUs(store.getState());
+      if (
+        lastTsUs != null &&
+        payload.ts_us != null &&
+        payload.ts_us < lastTsUs
+      ) {
+        filterPrevPerf.clear();
+        store.dispatch(resetSessionStats());
+        store.dispatch(resetAllData());
+      }
       const prevTsUs = selectLastUpdateUs(store.getState());
       store.dispatch(updateSessionStats(payload));
       const state = store.getState();
