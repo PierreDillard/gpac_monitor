@@ -14,6 +14,8 @@ export type PerfSample = {
   lastTaskTime: ChartDataPoint;
 };
 
+export type PerfSeriesName = Exclude<keyof PerfSample, 'filterId'>;
+
 export function buildPerfSamplesFromStats(
   stats: PerfStatEntry[],
   prevStats: Record<string, PerfStatEntry>,

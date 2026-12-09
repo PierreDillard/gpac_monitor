@@ -16,17 +16,12 @@ import {
 import { useAdaptiveChartHeight } from '@/shared/hooks';
 import { sliceToTimeWindow } from '@/utils/charts/duration';
 import type { ChartDataPoint } from '@/shared/store/slices/monitoredFilterSlice';
+import type { PerfSeriesName } from '@/utils/metrics/perfMetricGraph';
 import LineHistoryChart from '../../charts/LineHistoryChart';
 
-type SeriesKey = 'outband' | 'inband' | 'lastTaskTime';
+type SeriesKey = PerfSeriesName;
 
 const SERIES_ORDER: SeriesKey[] = ['outband', 'inband', 'lastTaskTime'];
-
-const SERIES_META: Record<SeriesKey, { label: string; color: string }> = {
-  outband: { label: 'Outband', color: '#10b981' },
-  inband: { label: 'Inband', color: '#3b82f6' },
-  lastTaskTime: { label: 'Filter Proc. Time', color: '#f59e0b' },
-};
 
 interface FilterPerformanceCardProps {
   filterId: string;
@@ -95,8 +90,8 @@ export const FilterPerformanceCard = memo(
 
     const filteredSeries = useMemo(
       () =>
-        SERIES_ORDER.flatMap((key, idx) =>
-          visible[key] ? [BANDWIDTH_SERIES[idx]] : [],
+        SERIES_ORDER.filter((key) => visible[key]).map(
+          (key) => BANDWIDTH_SERIES[key],
         ),
       [visible],
     );
@@ -112,8 +107,8 @@ export const FilterPerformanceCard = memo(
             <SeriesLegend
               items={SERIES_ORDER.map((key) => ({
                 key,
-                label: SERIES_META[key].label,
-                color: SERIES_META[key].color,
+                label: BANDWIDTH_SERIES[key].label,
+                color: BANDWIDTH_SERIES[key].color,
                 active: visible[key],
                 onToggle: () =>
                   setVisible((prev) => ({ ...prev, [key]: !prev[key] })),
