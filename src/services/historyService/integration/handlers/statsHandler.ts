@@ -154,14 +154,7 @@ export function dispatchSessionStats(
     }
   } else {
     for (const point of points) {
-      dispatch(
-        addCombinedNetworkPoint({
-          filterId: point.filterId,
-          outband: point.outband,
-          inband: point.inband,
-          lastTaskTime: point.lastTaskTime,
-        }),
-      );
+      dispatch(addCombinedNetworkPoint(point));
     }
   }
 
