@@ -14,6 +14,19 @@ const align = (seriesPoints: Sample[][]) =>
   );
 
 describe('alignSeriesByTime', () => {
+  it('returns a single series as its own times and values', () => {
+    const data = align([
+      [
+        { sessionTimeUs: 1_000_000, value: 10 },
+        { sessionTimeUs: 2_000_000, value: 20 },
+      ],
+    ]);
+    expect(data).toEqual([
+      [1_000_000, 2_000_000],
+      [10, 20],
+    ]);
+  });
+
   it('places each value at its own time, null where a series has no point', () => {
     const data = align([
       [

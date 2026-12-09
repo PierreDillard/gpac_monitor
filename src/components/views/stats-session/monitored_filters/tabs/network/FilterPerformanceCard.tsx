@@ -53,14 +53,17 @@ export const FilterPerformanceCard = memo(
         inband: inbandPoints,
         lastTaskTime: lastTaskTimePoints,
       };
-      const visibleKeys = SERIES_ORDER.filter((key) => visible[key]);
-      return alignSeriesByTime(
-        visibleKeys.map((key) =>
+      const [timesUs, ...columns] = alignSeriesByTime(
+        SERIES_ORDER.map((key) =>
           sliceToTimeWindow(pointsBySeries[key], windowDuration, getTimeUs),
         ),
         getTimeUs,
         (point) => point.value,
       );
+      return [
+        timesUs,
+        ...columns.filter((_column, index) => visible[SERIES_ORDER[index]]),
+      ] as uPlot.AlignedData;
     }, [
       outbandPoints,
       inbandPoints,
