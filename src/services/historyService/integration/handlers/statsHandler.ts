@@ -29,16 +29,14 @@ import { buildStatusSamplesFromStats } from '@/utils/metrics/statusMetricGraph';
 import { buildPIDSamplesFromFilterStats } from '@/utils/metrics/pidMetricGraph';
 import {
   buildPerfSamplesFromStats,
+  type PerfSample,
   type PerfStatEntry,
 } from '@/utils/metrics/perfMetricGraph';
 
+type PerfSeriesName = Exclude<keyof PerfSample, 'filterId'>;
 export type CombinedBandwidthBuffer = Record<
   string,
-  {
-    outband: ChartDataPoint[];
-    inband: ChartDataPoint[];
-    lastTaskTime: ChartDataPoint[];
-  }
+  Record<PerfSeriesName, ChartDataPoint[]>
 >;
 
 export type PrevBandwidthState = Record<
