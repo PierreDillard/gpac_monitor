@@ -1,6 +1,9 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../index';
-import { buildStatusMetricKey } from '@/components/views/stats-session/types/statusMetric';
+import {
+  buildStatusMetricKey,
+  type StatusMetricSample,
+} from '@/components/views/stats-session/types/statusMetric';
 import type { ParsedFilterStatus } from '@/utils/metrics/filterStatusParser';
 import type { MonitoredFilterStats } from '@/types/domain/gpac';
 
@@ -126,12 +129,18 @@ export const selectLiveFilterStats = (
 ): MonitoredFilterStats | null =>
   state.monitoredFilter.liveFilterStatsByIdx[filterIdx] ?? null;
 
+const selectStatusMetricSamplesByKey = (state: RootState) =>
+  state.monitoredFilter.statusMetricSamples;
+
 export const selectStatusMetricSamples = createSelector(
   [
-    selectMonitoredFilterState,
+    selectStatusMetricSamplesByKey,
     (_state: RootState, filterIdx: number) => filterIdx,
-    (_state: RootState, _filterIdx: number, metricKey: string) => metricKey,
+    (_state: RootState, _filterIdx: number, metricKeys: string[]) => metricKeys,
   ],
-  (state, filterIdx, metricKey) =>
-    state.statusMetricSamples[buildStatusMetricKey(filterIdx, metricKey)] ?? [],
+  (samplesByKey, filterIdx, metricKeys): StatusMetricSample[][] =>
+    metricKeys.map(
+      (metricKey) =>
+        samplesByKey[buildStatusMetricKey(filterIdx, metricKey)] ?? [],
+    ),
 );

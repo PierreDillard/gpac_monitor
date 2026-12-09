@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type uPlot from 'uplot';
 import { useAppSelector } from '@/shared/hooks/redux';
 import { type SeriesDef } from '@/components/common/charts';
-import { buildStatusMetricKey } from '../../../types/statusMetric';
+import { selectStatusMetricSamples } from '@/shared/store/selectors';
 import { makeStatusValueFormatter } from '../config/statusMetricChartConfig';
 import { PID_SELECTION_COLORS } from '../../tabs/pid/utils/pidColors';
 import { alignSeriesByTime, sliceToTimeWindow } from '@/utils/charts';
@@ -17,8 +17,8 @@ export function useStatusMetricChartData(
   selectedKeys: string[],
   windowDuration: number,
 ): StatusMetricChartData {
-  const statusMetricSamples = useAppSelector(
-    (state) => state.monitoredFilter.statusMetricSamples,
+  const samplesPerMetric = useAppSelector((state) =>
+    selectStatusMetricSamples(state, filterIdx, selectedKeys),
   );
 
   const series = useMemo<SeriesDef[]>(
@@ -39,9 +39,9 @@ export function useStatusMetricChartData(
   const data = useMemo(
     (): uPlot.AlignedData =>
       alignSeriesByTime(
-        selectedKeys.map((key) =>
+        samplesPerMetric.map((samples) =>
           sliceToTimeWindow(
-            statusMetricSamples[buildStatusMetricKey(filterIdx, key)] ?? [],
+            samples,
             windowDuration,
             (sample) => sample.sessionTimeUs,
           ),
@@ -49,7 +49,7 @@ export function useStatusMetricChartData(
         (sample) => sample.sessionTimeUs,
         (sample) => sample.value,
       ),
-    [selectedKeys, statusMetricSamples, filterIdx, windowDuration],
+    [samplesPerMetric, windowDuration],
   );
 
   return { series, data };
