@@ -5,45 +5,45 @@ exports[`computeBandwidthPoints > computes correct bandwidth deltas between two 
   {
     "filterId": "0",
     "inband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 466543.17065031244,
     },
     "lastTaskTime": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 0,
     },
     "outband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 466543.17065031244,
     },
   },
   {
     "filterId": "1",
     "inband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 42818346.95186653,
     },
     "lastTaskTime": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 0,
     },
     "outband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 0,
     },
   },
   {
     "filterId": "4",
     "inband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 0,
     },
     "lastTaskTime": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 0,
     },
     "outband": {
-      "timestamp": 2238647,
+      "sessionTimeUs": 2238647,
       "value": 471648.87165007065,
     },
   },
@@ -55,45 +55,45 @@ exports[`computeBandwidthPoints > returns zero values on first event (no previou
   {
     "filterId": "0",
     "inband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "lastTaskTime": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "outband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
   },
   {
     "filterId": "1",
     "inband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "lastTaskTime": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "outband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
   },
   {
     "filterId": "4",
     "inband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "lastTaskTime": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
     "outband": {
-      "timestamp": 1237805,
+      "sessionTimeUs": 1237805,
       "value": 0,
     },
   },

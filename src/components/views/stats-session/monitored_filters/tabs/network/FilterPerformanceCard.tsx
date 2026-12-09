@@ -47,7 +47,7 @@ export const FilterPerformanceCard = memo(
       useFilterPerformanceChartData({ filterId });
 
     const data = useMemo((): uPlot.AlignedData => {
-      const getTimeUs = (point: ChartDataPoint) => point.timestamp;
+      const getTimeUs = (point: ChartDataPoint) => point.sessionTimeUs;
       const pointsBySeries: Record<SeriesKey, ChartDataPoint[]> = {
         outband: outbandPoints,
         inband: inbandPoints,
@@ -78,7 +78,7 @@ export const FilterPerformanceCard = memo(
     );
 
     const lastTs =
-      outbandPoints.at(-1)?.timestamp ?? inbandPoints.at(-1)?.timestamp;
+      outbandPoints.at(-1)?.sessionTimeUs ?? inbandPoints.at(-1)?.sessionTimeUs;
 
     return (
       <Card className="bg-monitor-panel border-transparent">

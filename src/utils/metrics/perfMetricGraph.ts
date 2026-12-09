@@ -38,15 +38,15 @@ export function buildPerfSamplesFromStats(
     samples.push({
       filterId,
       outband: {
-        timestamp: sessionTimeUs,
+        sessionTimeUs,
         value: Math.max(0, (stat.bytes_sent - prev.bytes_sent) / deltaSec),
       },
       inband: {
-        timestamp: sessionTimeUs,
+        sessionTimeUs,
         value: Math.max(0, (stat.bytes_done - prev.bytes_done) / deltaSec),
       },
       lastTaskTime: {
-        timestamp: sessionTimeUs,
+        sessionTimeUs,
         value: stat.last_task_time ?? 0,
       },
     });

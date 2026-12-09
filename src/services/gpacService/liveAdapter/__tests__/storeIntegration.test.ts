@@ -183,7 +183,7 @@ describe('createStoreCallbacks (liveAdapter storeIntegration)', () => {
       const expectedSessionTimeUs =
         sessionStatsPayload2.ts_us - sessionStatsPayload1.ts_us;
       for (const [action] of networkCalls) {
-        expect((action as any).payload.outband.timestamp).toBe(
+        expect((action as any).payload.outband.sessionTimeUs).toBe(
           expectedSessionTimeUs,
         );
       }

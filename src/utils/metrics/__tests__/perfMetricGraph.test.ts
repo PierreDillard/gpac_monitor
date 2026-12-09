@@ -64,9 +64,9 @@ describe('buildPerfSamplesFromStats', () => {
     expect(result).toEqual([
       {
         filterId: '0',
-        outband: { timestamp: 3_000_000, value: 500 },
-        inband: { timestamp: 3_000_000, value: 250 },
-        lastTaskTime: { timestamp: 3_000_000, value: 42 },
+        outband: { sessionTimeUs: 3_000_000, value: 500 },
+        inband: { sessionTimeUs: 3_000_000, value: 250 },
+        lastTaskTime: { sessionTimeUs: 3_000_000, value: 42 },
       },
     ]);
   });

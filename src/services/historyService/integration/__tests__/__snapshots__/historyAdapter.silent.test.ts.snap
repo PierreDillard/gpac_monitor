@@ -5,19 +5,19 @@ exports[`HistoryAdapter silent mode > buffers bandwidth when silent, dispatches 
   "0": {
     "inband": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 727528,
       },
     ],
     "lastTaskTime": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 0,
       },
     ],
     "outband": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 727528,
       },
     ],
@@ -25,19 +25,19 @@ exports[`HistoryAdapter silent mode > buffers bandwidth when silent, dispatches 
   "4": {
     "inband": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 5000,
       },
     ],
     "lastTaskTime": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 0,
       },
     ],
     "outband": [
       {
-        "timestamp": 2237805,
+        "sessionTimeUs": 2237805,
         "value": 757176,
       },
     ],

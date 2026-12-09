@@ -12,7 +12,7 @@ import type { MonitoredFilterStats } from '@/types/domain/gpac';
  * Generic data point for charts (time-series data)
  */
 export interface ChartDataPoint {
-  timestamp: number;
+  sessionTimeUs: number;
   value: number;
 }
 
