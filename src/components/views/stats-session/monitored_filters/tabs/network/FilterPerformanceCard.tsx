@@ -21,7 +21,7 @@ import LineHistoryChart from '../../charts/LineHistoryChart';
 
 type SeriesKey = PerfSeriesName;
 
-const SERIES_ORDER: SeriesKey[] = ['outband', 'inband', 'lastTaskTime'];
+const SERIES_ORDER = Object.keys(BANDWIDTH_SERIES) as SeriesKey[];
 
 interface FilterPerformanceCardProps {
   filterId: string;
