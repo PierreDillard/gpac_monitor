@@ -43,6 +43,7 @@ export interface MonitoredFilterState {
   pidSamples: Record<string, PIDMetricSample[]>;
   maxPidSamples: number;
   statusMetricSamples: Record<string, StatusMetricSample[]>;
+  maxStatusSamples: number;
   selectedStatusMetricByFilter: Record<number, string[]>;
   parsedStatusByFilterIdx: Record<number, ParsedFilterStatus>;
   liveFilterStatsByIdx: Record<number, MonitoredFilterStats>;
@@ -55,6 +56,7 @@ const initialState: MonitoredFilterState = {
   pidSamples: {},
   maxPidSamples: 300,
   statusMetricSamples: {},
+  maxStatusSamples: 300,
   selectedStatusMetricByFilter: {},
   parsedStatusByFilterIdx: {},
   liveFilterStatsByIdx: {},
@@ -229,7 +231,7 @@ const monitoredFilterSlice = createSlice({
         )
           continue;
         samples.push(sample);
-        if (samples.length > state.maxPidSamples) samples.shift();
+        if (samples.length > state.maxStatusSamples) samples.shift();
       }
     },
 
