@@ -22,6 +22,8 @@ usage, see the [project README](../README.md).
   against a real GPAC: how to run them and where to add a new one.
 - [Add a chart](how-to/add-chart.md) — add a chart to the view of a filter from data already in
   the store, and add a new metric that Live and History both fill.
+- [Add a widget](how-to/add-widget.md) — add a tile to the dashboard: declare its type, write the
+  component, register it, and choose whether it works in History.
 - [Generate and update the API reference](how-to/api-reference.md) — build and browse the front-end
   API reference, and keep its comments true when the code changes.
 
