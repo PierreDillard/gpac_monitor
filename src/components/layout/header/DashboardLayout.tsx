@@ -26,6 +26,7 @@ import SessionPicker from '@/components/history/SessionPicker';
 import HistoryControls from '@/components/history/timeline/HistoryControls';
 import { Widget } from '@/types/ui/widget';
 import { getWidgetDefinition } from '../../widget/registry';
+import WidgetErrorBoundary from '../../widget/WidgetErrorBoundary';
 import { isWidgetAvailable } from '@/shared/store/widgets/widgetAvailability';
 import SidebarCloseButton from '../sidebar/SidebarCloseButton';
 import { toGridLayoutItem } from './gridLayoutItem';
@@ -86,12 +87,14 @@ const DashboardLayout = () => {
 
       return (
         <div key={widget.id} tabIndex={-1}>
-          <Component
-            id={widget.id}
-            config={configs[widget.id] || EMPTY_WIDGET_CONFIG}
-            isDetached={widget.isDetached}
-            detachedFilterIdx={widget.detachedFilterIdx}
-          />
+          <WidgetErrorBoundary widgetTitle={widget.title}>
+            <Component
+              id={widget.id}
+              config={configs[widget.id] || EMPTY_WIDGET_CONFIG}
+              isDetached={widget.isDetached}
+              detachedFilterIdx={widget.detachedFilterIdx}
+            />
+          </WidgetErrorBoundary>
         </div>
       );
     },
