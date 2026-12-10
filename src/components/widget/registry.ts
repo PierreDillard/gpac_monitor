@@ -107,5 +107,6 @@ export const createWidgetInstance = (type: WidgetType): Widget | null => {
 
 export const getAllWidgets = (): WidgetDefinition[] =>
   Object.values(widgetRegistry);
-export const getWidgetDefinition = (type: WidgetType): WidgetDefinition =>
-  widgetRegistry[type];
+export const getWidgetDefinition = (
+  type: WidgetType,
+): WidgetDefinition | undefined => widgetRegistry[type];

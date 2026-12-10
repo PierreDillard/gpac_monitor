@@ -35,4 +35,11 @@ describe('toGridLayoutItem', () => {
     expect(item.minW).toBe(8);
     expect(item.w).toBe(8);
   });
+
+  it('does not throw for a widget type unknown to this build', () => {
+    vi.mocked(getWidgetDefinition).mockReturnValueOnce(undefined);
+    const unknownWidget = makeWidget({ type: 'unknown-widget' as WidgetType });
+
+    expect(() => toGridLayoutItem(unknownWidget)).not.toThrow();
+  });
 });
