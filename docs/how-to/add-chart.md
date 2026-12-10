@@ -156,3 +156,29 @@ Check what the chart receives: the times and columns of `data` after the window 
 reference of `series`, which must stay the same when a new point arrives and change when the
 curves change. Put the test in `charts/hooks/__tests__/`; for how to run it and what makes a test
 useful, see [Run and add tests](testing.md#add-a-unit-test).
+
+## Add a new metric
+
+If the value is not in the store yet, add it once and both modes get it.
+
+1. **Build the points in `src/utils/metrics/`.** A builder takes the raw message, the server time
+   `ts_us` and the session start, and returns points with `sessionTimeUs = ts_us - sessionStartUs`
+   ([`statusMetricGraph.ts`](../../src/utils/metrics/statusMetricGraph.ts), search
+   `buildStatusSamplesFromStats`).
+2. **Dispatch one action from both modes.** Live calls it in
+   [`storeIntegration.ts`](../../src/services/gpacService/liveAdapter/storeIntegration.ts); History
+   calls the same action in
+   [`statsHandler.ts`](../../src/services/historyService/integration/handlers/statsHandler.ts).
+   In History, also add the points to the buffer that `flushStats` writes after a seek, as
+   `pendingStatusMetricSamples` does.
+3. **Give the array its own bound.** Each series has a maximum number of points in
+   [`monitoredFilterSlice.ts`](../../src/shared/store/slices/monitoredFilterSlice.ts):
+   `maxPoints` for Performance, `maxPidSamples` for PID, `maxStatusSamples` for Status. Add one
+   for your series and drop the oldest point once it is reached: a session can run for days.
+
+## Expected result
+
+The chart shows the same curves in Live and in History for the same session time. Changing the
+window redraws it at once, without new data. After a seek in History, the chart starts with about
+20 seconds of points and fills up as playback goes on; see
+[Seek](../architecture/history-replay.md#seek).

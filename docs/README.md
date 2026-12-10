@@ -20,6 +20,8 @@ usage, see the [project README](../README.md).
 
 - [Run and add tests](how-to/testing.md) — unit tests with Vitest and backend integration tests
   against a real GPAC: how to run them and where to add a new one.
+- [Add a chart](how-to/add-chart.md) — add a chart to the view of a filter from data already in
+  the store, and add a new metric that Live and History both fill.
 - [Generate and update the API reference](how-to/api-reference.md) — build and browse the front-end
   API reference, and keep its comments true when the code changes.
 
