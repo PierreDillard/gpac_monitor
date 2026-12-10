@@ -15,11 +15,8 @@ export interface Widget {
   y: number;
   w: number;
   h: number;
-  isResizable?: boolean;
-  isDraggable?: boolean;
   isDetached?: boolean;
   detachedFilterIdx?: number;
-  fixedPosition?: boolean;
 }
 export interface WidgetComponent {
   id: string;

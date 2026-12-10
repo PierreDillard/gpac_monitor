@@ -20,18 +20,7 @@ export const addWidgetReducer = (
   );
   if (exists) return;
 
-  // Restore position from current layout if fixedPosition
-  if (instance.fixedPosition && state.currentLayout) {
-    const layout = state.savedLayouts[state.currentLayout];
-    const saved = layout?.widgets.find((w) => w.type === instance.type);
-    if (saved) {
-      instance.x = saved.x;
-      instance.y = saved.y;
-    }
-  }
-
-  if (!instance.fixedPosition) placeAddedWidget(state, instance);
-
+  placeAddedWidget(state, instance);
   state.activeWidgets.push(instance as Widget);
 };
 
@@ -108,7 +97,7 @@ export const updateWidgetPositionReducer = (
   }>,
 ) => {
   const widget = state.activeWidgets.find((w) => w.id === action.payload.id);
-  if (widget && !widget.fixedPosition) {
+  if (widget) {
     widget.x = action.payload.x;
     widget.y = action.payload.y;
     widget.w = action.payload.w;
