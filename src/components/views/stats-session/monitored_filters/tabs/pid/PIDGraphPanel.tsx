@@ -11,7 +11,6 @@ interface PIDGraphPanelProps {
   mode: PIDMetricMode;
   showEndLabels: boolean;
   windowDuration: number;
-  showSessionTimeLabel?: boolean;
 }
 
 const PIDGraphPanel = memo(
