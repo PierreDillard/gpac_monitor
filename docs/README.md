@@ -32,5 +32,7 @@ usage, see the [project README](../README.md).
 - [WebSocket protocol](reference/websocket-protocol.md) — every message between the GPAC-side
   server and the browser: requests, responses and binary preview frames, with the
   file that sends and the file that receives each one.
+- [Shared hooks](reference/hooks.md) — the React hooks any part of the front end can use, grouped by
+  need.
 - [CI and branches](reference/ci.md) — what each GitHub Actions workflow runs, the branch rules of
   the public repository, and the path a commit takes to a release.
