@@ -26,10 +26,10 @@ All workflows live in [`.github/workflows/`](../../.github/workflows/).
 
 | Workflow                 | File                                                                         | Trigger                                    | Job                | What it runs                                                                                 | Node |
 | ------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------- | ---- |
-| `unit tests`             | [`unit-tests.yml`](../../.github/workflows/unit-tests.yml)                   | push on any branch, pull request, manual   | `unit-tests`       | `pnpm typecheck`, then `pnpm test:run`                                                       | 20   |
+| `unit tests`             | [`unit-tests.yml`](../../.github/workflows/unit-tests.yml)                   | push on any branch, pull request, manual   | `unit-tests`       | `pnpm typecheck`, then `pnpm test:run`                                                       | 24   |
 | `backend integration`    | [`backend-integration.yml`](../../.github/workflows/backend-integration.yml) | push on any branch, pull request, manual   | `backend-gpac`     | bundles the server, starts GPAC in Docker, runs each scenario of `server/tests/integration/` | 22   |
 | `promote staging`        | [`promote-staging.yml`](../../.github/workflows/promote-staging.yml)         | both test workflows completed on `staging` | `promote`          | fast-forwards `master` to the `staging` SHA when both are green                              | —    |
-| `build and copy to gpac` | [`build_and_gpac_pr.yml`](../../.github/workflows/build_and_gpac_pr.yml)     | push on `release`, manual                  | `build-and-deploy` | `pnpm build`, then opens a pull request on `gpac/gpac`                                       | 20   |
+| `build and copy to gpac` | [`build_and_gpac_pr.yml`](../../.github/workflows/build_and_gpac_pr.yml)     | push on `release`, manual                  | `build-and-deploy` | `pnpm build`, then opens a pull request on `gpac/gpac`                                       | 24   |
 
 ### unit tests
 
@@ -120,7 +120,8 @@ else.
   `--external` list of `backend-integration.yml`, or the bundle step fails.
 - **Scenario names.** A file named `*.test.*` under `server/tests/integration/` is picked up by
   Vitest in `unit tests`, where GPAC does not exist.
-- **Node version.** `unit tests` runs Node 20, `backend integration` Node 22: code that only works
-  on the newer one passes one job and fails the other.
+- **Node version.** `unit tests` and `build and copy to gpac` run Node 24, `backend integration`
+  Node 22. Keep the first two on the same version: the build only runs at release time, so the unit
+  tests are what reveals a dependency that no longer supports it.
 - **Build output.** `build and copy to gpac` ships whatever `pnpm build` writes to `release/`; a
   change in the output file names leaves the pull request on `gpac/gpac` incomplete.

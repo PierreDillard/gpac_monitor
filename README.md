@@ -7,6 +7,9 @@ logs and live video preview of PIDs. Record sessions and replay them later, with
 
 ## Quick Start
 
+Requires Node 22 or 24; Node 24 is recommended, the version the CI uses for the unit tests and the
+build.
+
 ### Development Mode
 
 ```bash

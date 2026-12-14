@@ -35,8 +35,8 @@ an integration test: a stub only returns what the test author believed GPAC retu
 ## Prerequisites
 
 - Project dependencies installed with `pnpm install`, as in the [Quick Start](../../README.md#quick-start).
-- Node 20 or 22, the versions the CI runs. On Node 26, `window.localStorage` is `undefined` in the
-  test environment and the tests that use it fail.
+- Node 22 or 24, as in the [Quick Start](../../README.md#quick-start). On Node 26,
+  `window.localStorage` is `undefined` in the test environment and the tests that use it fail.
 - For the integration tests only: [Docker](https://docs.docker.com/get-docker/) and
   [act](https://github.com/nektos/act), which runs a GitHub Actions job on your machine.
 
