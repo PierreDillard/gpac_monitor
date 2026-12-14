@@ -71,7 +71,7 @@ const LineHistoryChart = memo(
       >
         {showCurrentTime && lastX != null && (
           <div className="w-full text-right font-mono text-xs opacity-60 mb-1">
-            {formatX(lastX)}
+            last sample {formatX(lastX)}
           </div>
         )}
         <div

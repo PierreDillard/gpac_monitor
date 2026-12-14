@@ -61,8 +61,8 @@ export const FilterPerformanceCard = memo(
               }))}
             />
             {showCurrentTime && lastTimeUs != null && (
-              <span className="ml-auto font-mono normal-case opacity-60 text-xs">
-                {formatCompactTime(lastTimeUs)}
+              <span className="ml-auto whitespace-nowrap font-mono normal-case opacity-60 text-xs">
+                last sample {formatCompactTime(lastTimeUs)}
               </span>
             )}
           </CardTitle>
