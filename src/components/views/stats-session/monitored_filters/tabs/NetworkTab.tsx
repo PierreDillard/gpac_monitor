@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { NetworkTabData } from '@/types/ui';
 import { WindowDurationBadge } from '@/components/common/WindowDurationBadge';
 import { useChartDuration } from '@/shared/hooks';
+import { useSessionSourceIndicator } from '@/shared/hooks/ui/useSessionSourceIndicator';
 import type { ChartDuration } from '@/utils/charts';
 import { FilterPerformanceCard } from './network/FilterPerformanceCard';
 import { useNetworkMetrics } from '../../hooks/data/useNetworkMetrics';
@@ -27,6 +28,7 @@ const NETWORK_HISTORY_STORAGE_KEY = 'gpac-network-history';
 const NetworkTab = memo(
   ({ filterId, data, filterName, lastTaskTimeUs }: NetworkTabProps) => {
     const isDetached = useIsDetached();
+    const sourceIndicator = useSessionSourceIndicator();
     const { formattedStats } = useNetworkMetrics(data, filterName);
 
     const { duration, setDuration, windowDuration } = useChartDuration(
@@ -60,7 +62,16 @@ const NetworkTab = memo(
               />
             )}
             <span className="text-muted-foreground/70 text-xs">
-              Live <span className="text-error">⏺</span>
+              {sourceIndicator.label}{' '}
+              <span
+                className={
+                  sourceIndicator.tone === 'replay'
+                    ? 'text-history'
+                    : 'text-error'
+                }
+              >
+                ⏺
+              </span>
             </span>
           </div>
         </div>

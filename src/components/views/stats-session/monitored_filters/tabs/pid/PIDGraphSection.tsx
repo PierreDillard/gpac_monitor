@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import { useAppDispatch, useAppSelector } from '@/shared/hooks/redux';
 import { useChartDuration } from '@/shared/hooks';
+import { useSessionSourceIndicator } from '@/shared/hooks/ui/useSessionSourceIndicator';
 import { selectSelectedPidTargetsByFilter } from '@/shared/store/selectors';
 import { toggleSelectedPid } from '@/shared/store/slices/monitoredFilterSlice';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -30,6 +31,7 @@ const PIDGraphSection = memo(
     );
 
     const isDetached = useIsDetached();
+    const sourceIndicator = useSessionSourceIndicator();
     const { duration, setDuration, windowDuration } = useChartDuration(
       'pid_graph_duration',
       '5min',
@@ -95,7 +97,16 @@ const PIDGraphSection = memo(
             <span className="text-xs text-muted-foreground">
               PID Metrics
               <span className="mx-1 opacity-40">·</span>
-              Live <span className="text-error">⏺</span>
+              {sourceIndicator.label}{' '}
+              <span
+                className={
+                  sourceIndicator.tone === 'replay'
+                    ? 'text-history'
+                    : 'text-error'
+                }
+              >
+                ⏺
+              </span>
               {targets.length > 0 && (
                 <>
                   <span className="mx-1 opacity-40">·</span>
