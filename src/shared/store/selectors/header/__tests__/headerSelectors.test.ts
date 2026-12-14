@@ -89,6 +89,23 @@ describe('selectLogCounts', () => {
 
     expect(selectLogCounts(state1)).not.toEqual(selectLogCounts(state2));
   });
+
+  it('does not count logs of a tool set to quiet', () => {
+    const state = makeState(
+      makeLogsState({
+        levelsByTool: {
+          core: GpacLogLevel.QUIET,
+        } as LogsState['levelsByTool'],
+        buffers: {
+          core: [
+            { timestamp: 0, tool: 'core', level: ERROR_LEVEL, message: 'a' },
+          ],
+        } as LogsState['buffers'],
+      }),
+    );
+
+    expect(selectLogCounts(state)).toEqual({ error: 0, warning: 0, info: 0 });
+  });
 });
 
 describe('selectThreadAlerts', () => {

@@ -24,7 +24,7 @@ export interface ThreadAlert {
 /**
  * Counts buffered error, warning and info logs for the header. Each tool uses
  * its configured level as threshold, or the global level when that level is
- * quiet or unset.
+ * unset.
  */
 export const selectLogCounts = createSelector(
   [selectLogsState, selectLevelsByTool, selectDefaultAllLevel],
@@ -39,7 +39,7 @@ export const selectLogCounts = createSelector(
 
     // Tool-specific levels
     Object.entries(levelsByTool).forEach(([tool, level]) => {
-      levelThresholds.set(tool, LOG_LEVEL_VALUES[level] || allLevelNum);
+      levelThresholds.set(tool, LOG_LEVEL_VALUES[level] ?? allLevelNum);
     });
 
     const debugLevelNum = LOG_LEVEL_VALUES[GpacLogLevel.DEBUG];
