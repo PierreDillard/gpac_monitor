@@ -121,7 +121,7 @@ else.
 - **Scenario names.** A file named `*.test.*` under `server/tests/integration/` is picked up by
   Vitest in `unit tests`, where GPAC does not exist.
 - **Node version.** `unit tests` and `build and copy to gpac` run Node 24, `backend integration`
-  Node 22. Keep the first two on the same version: the build only runs at release time, so the unit
-  tests are what reveals a dependency that no longer supports it.
+  Node 22. Keep the first two on the same version: the build does not run on ordinary pushes, so the
+  unit tests can reveal earlier a dependency that no longer supports that version.
 - **Build output.** `build and copy to gpac` ships whatever `pnpm build` writes to `release/`; a
   change in the output file names leaves the pull request on `gpac/gpac` incomplete.
