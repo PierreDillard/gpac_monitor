@@ -7,7 +7,7 @@ This page covers only the shared hooks, in [`src/shared/hooks/`](../../src/share
 serve the whole app, or a component shared by several views. The app has many other hooks, not listed
 here. Most of them serve a single view and live in a `hooks/` folder inside that view, under
 [`src/components/views/`](../../src/components/views/). `pnpm docs:api` generates the signature of
-every hook (see [Generate and update the API reference](../how-to/api-reference.md)).
+every exported hook (see [Generate and update the API reference](../how-to/api-reference.md)).
 
 ## Store
 
@@ -18,17 +18,17 @@ every hook (see [Generate and update the API reference](../how-to/api-reference.
 
 ## Mode and connection
 
-| Hook                                                                      | What it does                                                                                                                                 |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`useDataMode`](../../src/shared/hooks/data/useDataMode.ts)               | Tells whether the tab is Live or History.                                                                                                    |
-| [`useServiceReady`](../../src/shared/hooks/connection/useServiceReady.ts) | Opens the Live connection if needed and tells when it is ready. `retry` clears the session data and connects again. Does nothing in History. |
-| [`useGpacService`](../../src/shared/hooks/connection/useGpacService.ts)   | Returns the Live service. Call it from a hook, not from a component.                                                                         |
+| Hook                                                                      | What it does                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`useDataMode`](../../src/shared/hooks/data/useDataMode.ts)               | Tells whether the tab is Live or History.                                                                                                                                                                                                                          |
+| [`useServiceReady`](../../src/shared/hooks/connection/useServiceReady.ts) | Opens the Live connection if needed and tells when it is ready. `retry` clears the session data and tries to connect again after a failure; if a connection is already open or in progress, it is reused. In History, it never connects and `isReady` stays false. |
+| [`useGpacService`](../../src/shared/hooks/connection/useGpacService.ts)   | Returns the Live service. Call it from a hook, not from a component.                                                                                                                                                                                               |
 
 ## Session and filter data
 
 | Hook                                                                                                  | What it does                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [`useCommandLine`](../../src/shared/hooks/data/useCommandLine.ts)                                     | Returns the GPAC command line, and requests it in Live if the store does not have it.                                            |
+| [`useCommandLine`](../../src/shared/hooks/data/useCommandLine.ts)                                     | Returns the GPAC command line, and requests it in Live, once connected, if the store does not have it.                           |
 | [`useFilterAlerts`](../../src/shared/hooks/filters/useFilterAlerts.ts)                                | Tells whether a filter has logged errors or warnings.                                                                            |
 | [`useFilterChangeStatus`](../../src/shared/hooks/filters/filterChangeStatus/useFilterChangeStatus.ts) | Tells whether to show the "PID reconfigured" and "argument updated" badges of a filter. In Live, they disappear after 3 seconds. |
 

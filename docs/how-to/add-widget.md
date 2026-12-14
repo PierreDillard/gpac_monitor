@@ -7,9 +7,8 @@ For where widgets sit among the other layers, see the
 
 ## Before you start
 
-- **A widget is one type, one tile.** The dashboard shows at most one tile per widget type; adding
-  a type that is already open does nothing. Only Session Filters opens extra tiles, for detached
-  filters.
+- **A widget is one type, one tile.** The **Widgets** menu opens at most one tile per widget type;
+  adding a type that is already open does nothing. Only detached filters open extra tiles.
 - **A widget reads the store.** Its data comes from selectors, the same in Live and in History; see
   [Live and History share one store](../architecture/overview.md#live-and-history-share-one-store).
   If the data is not in the store yet, add it first, as in
@@ -25,12 +24,14 @@ flowchart LR
   registry --> layout
 ```
 
-1. The **Widgets menu** lists every type of the registry. A click dispatches `addWidget` with the
-   type ([`WidgetSelector.tsx`](../../src/components/widget/WidgetSelector.tsx)).
+1. The **Widgets menu** lists the widgets of the registry available in the current mode, Live or
+   History. A click dispatches `addWidget` with the type
+   ([`WidgetSelector.tsx`](../../src/components/widget/WidgetSelector.tsx)).
 2. The **store** creates the widget with its default size, puts it in the first free slot of the
    grid and adds it to `activeWidgets`
    ([`widgetUtils.ts`](../../src/shared/store/widgets/widgetUtils.ts), search `addWidgetReducer`).
-3. **`DashboardLayout`** mounts the registry component of each widget in `activeWidgets`
+3. **`DashboardLayout`** mounts the registry component of each available widget in
+   `activeWidgets`
    ([`DashboardLayout.tsx`](../../src/components/layout/header/DashboardLayout.tsx), search
    `renderWidget`).
 
@@ -89,8 +90,8 @@ waits for data, use `LoadingState` or `ConnectionErrorState`
 },
 ```
 
-`title` appears in the menu and the header. `defaultSize` and `minWidth` count grid columns, out
-of 24. The typecheck fails until the entry exists.
+`title` appears in the menu and the header. `w` and `minWidth` count grid columns: 24 on a wide
+window, fewer on a narrow one. `h` counts grid rows. The typecheck fails until the entry exists.
 
 ## Step 4 (optional): Live only, or in a supplied layout
 

@@ -14,7 +14,7 @@ chart from end to end; for where charts sit among the other layers, see the
   `StatusMetricSample`). If the value is not stored yet, read
   [Add a new metric](#add-a-new-metric) first.
 - **Live and History fill the same store.** Your chart does not need to know which mode is
-  running: it reads the same points in both. How each mode fills the store is described in
+  running: it reads points of the same format in both. How each mode fills the store is described in
   [How statistics reach the store](../architecture/live-monitoring.md#how-statistics-reach-the-store)
   and [History replay](../architecture/history-replay.md).
 
@@ -31,7 +31,8 @@ flowchart LR
   hook -- "series + data" --> chart["LineHistoryChart"]
 ```
 
-1. The **store** keeps the points of each metric, sorted by `sessionTimeUs`.
+1. The **store** keeps the points of each metric in the order they arrive. The window cut relies
+   on that order being chronological.
 2. A **selector** returns one array of points per curve.
 3. The **chart hook** describes each curve (`series`) and builds the table to draw (`data`). It
    cuts each curve to the time window, then puts all curves on one shared time axis
@@ -39,10 +40,12 @@ flowchart LR
 4. **`LineHistoryChart`** draws `series` and `data` as they are.
 
 The time window is a user setting. `useChartDuration` turns it into `windowDuration`, in
-milliseconds: 20 s, 1 min, 5 min, 10 min, or `Infinity` to keep the whole session
+milliseconds: 20 s, 1 min, 5 min, 10 min, or `Infinity` to show every point still in the store
 ([`useChartDuration.ts`](../../src/shared/hooks/data/useChartDuration.ts)). The choice is saved in
 `localStorage` under the key the chart gives. Each curve is cut back from its own last point, not
-from the current time, so the same window shows the same points in Live and in History.
+from the current time, so the window is computed the same way in Live and in History. The points
+themselves can differ: Live also adds points from `filter_stats`, History only has the recorded
+`session_stats`.
 
 ## Step 1: read the points with a selector
 
@@ -61,8 +64,7 @@ const samplesPerMetric = useAppSelector((state) =>
 For new data, add the selector to the file of its domain in `src/shared/store/selectors/` and
 export it from `index.ts`. Build it with `createSelector`, so that it returns the same arrays as
 long as the store has not changed. Pass it a stable list of keys, read from the store or memoized:
-a new array on each render makes the selector recompute, and the chart redraws on every store
-update.
+a new array on each render makes the selector and the chart data recompute on each render.
 
 ## Step 2: build the series and the data in a hook
 
@@ -92,8 +94,8 @@ return { series, data };
 
 `data` starts with the times in microseconds, then holds one column of values per curve, in the
 order of `series`. A curve with no point at a given time gets `null` there, and the chart draws a
-gap. Wrap `series` and `data` in `useMemo`, so the chart redraws only when the points or the
-window change.
+gap. Wrap `series` and `data` in `useMemo`, so they are recomputed only when the curves, the points
+or the window change.
 
 If the user can hide curves, as in the Performance chart, align every curve first, then keep only
 the visible columns and their `series`
@@ -108,21 +110,32 @@ Call the hook in the card of your widget and pass its result to `LineHistoryChar
 ```tsx
 const chartHeight = useAdaptiveChartHeight();
 const { duration, setDuration, windowDuration } = useChartDuration(
-  'status_graph_duration',
-  '5min',
+  "status_graph_duration",
+  "5min",
 );
-const { series, data } = useStatusMetricChartData(filterIdx, selectedKeys, windowDuration);
+const { series, data } = useStatusMetricChartData(
+  filterIdx,
+  selectedKeys,
+  windowDuration,
+);
 
-<WindowDurationBadge value={duration} onChange={setDuration} options={['1min', '5min']} />
-
-<LineHistoryChart
-  series={series}
-  data={data}
-  formatX={formatCompactTime}
-  formatAxisX={formatAxisTime}
-  showCurrentTime
-  height={chartHeight}
-/>
+return (
+  <Card>
+    <WindowDurationBadge
+      value={duration}
+      onChange={setDuration}
+      options={["1min", "5min"]}
+    />
+    <LineHistoryChart
+      series={series}
+      data={data}
+      formatX={formatCompactTime}
+      formatAxisX={formatAxisTime}
+      showCurrentTime
+      height={chartHeight}
+    />
+  </Card>
+);
 ```
 
 - `useChartDuration` takes a `localStorage` key of its own and a default duration.
@@ -142,14 +155,21 @@ Test the hook against a real store, filled with the same action that Live and Hi
 ([`useStatusMetricChartData.test.tsx`](../../src/components/views/stats-session/monitored_filters/charts/hooks/__tests__/useStatusMetricChartData.test.tsx)):
 
 ```tsx
-const store = configureStore({ reducer: { monitoredFilter: monitoredFilterReducer } });
+const store = configureStore({
+  reducer: { monitoredFilter: monitoredFilterReducer },
+});
 store.dispatch(
-  addStatusMetricSamples([{ key: '0:fps', sample: { sessionTimeUs: 1000, value: 30 } }]),
+  addStatusMetricSamples([
+    { key: "0:fps", sample: { sessionTimeUs: 1000, value: 30 } },
+  ]),
 );
 
-const { result } = renderHook(() => useStatusMetricChartData(0, selectedKeys, 100), {
-  wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
-});
+const { result } = renderHook(
+  () => useStatusMetricChartData(0, selectedKeys, 100),
+  {
+    wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
+  },
+);
 ```
 
 Check what the chart receives: the times and columns of `data` after the window cut, and the
@@ -178,7 +198,7 @@ If the value is not in the store yet, add it once and both modes get it.
 
 ## Expected result
 
-The chart shows the same curves in Live and in History for the same session time. Changing the
-window redraws it at once, without new data. After a seek in History, the chart starts with about
-20 seconds of points and fills up as playback goes on; see
+The chart works in Live and in History, with the same time axis. Changing the window redraws it at
+once, without new data. After a seek in History, the chart starts with at most about 20 seconds of
+points and fills up as playback goes on; see
 [Seek](../architecture/history-replay.md#seek).
