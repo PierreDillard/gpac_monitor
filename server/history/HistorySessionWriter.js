@@ -65,7 +65,11 @@ function HistorySessionWriter(historyDir, sessionId, options) {
     this._init = function() {
         if (this._initialized) return;
         this._initialized = true;
-        try { os.mkdir(baseDir); } catch (_e) {}
+        const pathParts = baseDir.split('/');
+        for (let depth = 1; depth <= pathParts.length; depth++) {
+            const parentDir = pathParts.slice(0, depth).join('/');
+            if (parentDir) try { os.mkdir(parentDir); } catch (_e) {}
+        }
         try { os.mkdir(dir); } catch (_e) {}
         try { os.mkdir(segmentsDir); } catch (_e) {}
         this._segmentWriter = new HistoryWriter(segmentsDir, '0000');
