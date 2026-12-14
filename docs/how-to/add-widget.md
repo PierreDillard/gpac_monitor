@@ -8,7 +8,8 @@ For where widgets sit among the other layers, see the
 ## Before you start
 
 - **A widget is one type, one tile.** The **Widgets** menu opens at most one tile per widget type;
-  adding a type that is already open does nothing. Only detached filters open extra tiles.
+  adding a type it has already opened does nothing. Detached filters open extra tiles, which do not
+  count.
 - **A widget reads the store.** Its data comes from selectors, the same in Live and in History; see
   [Live and History share one store](../architecture/overview.md#live-and-history-share-one-store).
   If the data is not in the store yet, add it first, as in

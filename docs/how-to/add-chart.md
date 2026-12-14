@@ -71,8 +71,8 @@ a new array on each render makes the selector and the chart data recompute on ea
 The chart hook returns the two props of `LineHistoryChart`
 ([`useStatusMetricChartData.ts`](../../src/components/views/stats-session/monitored_filters/charts/hooks/useStatusMetricChartData.ts)):
 
-- `series`: one `SeriesDef` per curve, with its `label`, `color` and `formatValue`, and
-  optionally `fill`, `strokeWidth` and `yAxis`
+- `series`: one `SeriesDef` per curve, with its `label` and `color`, and optionally
+  `formatValue`, `fill`, `strokeWidth` and `yAxis`
   ([`chartTypes.ts`](../../src/components/common/charts/chartTypes.ts), search `SeriesDef`).
 - `data`: the table to draw. `alignSeriesByTime` builds it from the points of every curve, a
   function that reads the time of a point, a function that reads its value, and `windowDuration`.
@@ -94,8 +94,8 @@ return { series, data };
 
 `data` starts with the times in microseconds, then holds one column of values per curve, in the
 order of `series`. A curve with no point at a given time gets `null` there, and the chart draws a
-gap. Wrap `series` and `data` in `useMemo`, so they are recomputed only when the curves, the points
-or the window change.
+gap. Wrap `series` and `data` in `useMemo`, so they are not recomputed when their inputs keep the
+same reference.
 
 If the user can hide curves, as in the Performance chart, align every curve first, then keep only
 the visible columns and their `series`
@@ -155,6 +155,7 @@ Test the hook against a real store, filled with the same action that Live and Hi
 ([`useStatusMetricChartData.test.tsx`](../../src/components/views/stats-session/monitored_filters/charts/hooks/__tests__/useStatusMetricChartData.test.tsx)):
 
 ```tsx
+const selectedKeys = ["fps"];
 const store = configureStore({
   reducer: { monitoredFilter: monitoredFilterReducer },
 });
@@ -172,9 +173,9 @@ const { result } = renderHook(
 );
 ```
 
-Check what the chart receives: the times and columns of `data` after the window cut, and the
-reference of `series`, which must stay the same when a new point arrives and change when the
-curves change. Put the test in `charts/hooks/__tests__/`; for how to run it and what makes a test
+Check what the chart receives: the times and columns of `data` after the window cut (add a
+point older than the window to see it cut), and the reference of `series`, which must stay the same
+when a new point arrives and change when the curves change. Put the test in `charts/hooks/__tests__/`; for how to run it and what makes a test
 useful, see [Run and add tests](testing.md#add-a-unit-test).
 
 ## Add a new metric
@@ -198,7 +199,7 @@ If the value is not in the store yet, add it once and both modes get it.
 
 ## Expected result
 
-The chart works in Live and in History, with the same time axis. Changing the window redraws it at
-once, without new data. After a seek in History, the chart starts with at most about 20 seconds of
+The chart works in Live and in History, with times counted from the start of the GPAC
+session. Changing the window redraws it at once, without new data. After a seek in History, the chart starts with at most about 20 seconds of
 points and fills up as playback goes on; see
 [Seek](../architecture/history-replay.md#seek).
